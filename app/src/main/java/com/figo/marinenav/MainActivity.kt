@@ -413,7 +413,9 @@ class MainActivity : AppCompatActivity() {
         }
 
         // Recharge automatiquement les cartes déjà chargées lors d'une session précédente.
-        loadCharts(ChartStore.list(this))
+        // Sans recentrage sur le centre de la carte : au démarrage, l'affichage reste sur le
+        // dernier point GPS connu, ou sur Bastia par défaut.
+        loadCharts(ChartStore.list(this), centerOnChart = false)
 
         panel = SidePanelController(
             activity = this,
@@ -1615,7 +1617,12 @@ class MainActivity : AppCompatActivity() {
      * ne comblent que ses trous de couverture (utile pour une carte détaillée d'un mouillage
      * posée sur une carte plus large qui couvre le reste de la zone).
      */
-    private fun loadCharts(files: List<File>) {
+    /**
+     * [centerOnChart] : vrai pour recentrer la carte sur le centre inscrit dans le fichier
+     * MBTiles (utile après un changement de cartes dans les réglages) ; faux au démarrage, où
+     * l'affichage reste sur le dernier point GPS connu ou sur le point par défaut (Bastia).
+     */
+    private fun loadCharts(files: List<File>, centerOnChart: Boolean = true) {
         if (files.isEmpty()) {
             currentChartFiles = emptyList()
             currentChartInfos = emptyList()
@@ -1670,10 +1677,12 @@ class MainActivity : AppCompatActivity() {
             binding.mapView.tileProvider = provider
             binding.mapView.setUseDataConnection(false)
 
-            val firstWithCenter = infos.firstOrNull { it.centerLat != null && it.centerLon != null }
-            if (firstWithCenter?.centerLat != null && firstWithCenter.centerLon != null) {
-                binding.mapView.controller.setCenter(GeoPoint(firstWithCenter.centerLat, firstWithCenter.centerLon))
-                binding.mapView.controller.setZoom((firstWithCenter.centerZoom ?: firstWithCenter.minZoom).toDouble())
+            if (centerOnChart) {
+                val firstWithCenter = infos.firstOrNull { it.centerLat != null && it.centerLon != null }
+                if (firstWithCenter?.centerLat != null && firstWithCenter.centerLon != null) {
+                    binding.mapView.controller.setCenter(GeoPoint(firstWithCenter.centerLat, firstWithCenter.centerLon))
+                    binding.mapView.controller.setZoom((firstWithCenter.centerZoom ?: firstWithCenter.minZoom).toDouble())
+                }
             }
             binding.mapView.invalidate()
 
