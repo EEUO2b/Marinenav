@@ -423,8 +423,9 @@ class MainActivity : AppCompatActivity() {
             connectGateway = gatewaySource || panelsOpen || prefs.garminEnabled,
             phoneData = panelsOpen && !gatewayPositionActive(),
         )
-        // L'écran reste allumé tant que le pilote est affiché (cockpit).
-        if (pilotOpen) {
+        // L'écran reste allumé si l'option est cochée dans les réglages, ou tant que le pilote
+        // est affiché (cockpit).
+        if (pilotOpen || prefs.keepScreenOn) {
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         } else {
             window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)

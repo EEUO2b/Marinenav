@@ -66,6 +66,7 @@ class SettingsActivity : AppCompatActivity() {
             ThemeMode.DARK -> binding.radioThemeDark.isChecked = true
         }
         binding.checkShowCompass.isChecked = prefs.showCompass
+        binding.checkKeepScreenOn.isChecked = prefs.keepScreenOn
         binding.checkShowLogs.isChecked = prefs.showLogs
         binding.checkGarmin.isChecked = prefs.garminEnabled
         setupScaleSeekBars()
@@ -98,6 +99,7 @@ class SettingsActivity : AppCompatActivity() {
                 else -> ThemeMode.SYSTEM
             }
             prefs.showCompass = binding.checkShowCompass.isChecked
+            prefs.keepScreenOn = binding.checkKeepScreenOn.isChecked
             prefs.showLogs = binding.checkShowLogs.isChecked
             prefs.garminEnabled = binding.checkGarmin.isChecked
             prefs.blockScale = 0.7f + binding.seekBlockScale.progress / 100f

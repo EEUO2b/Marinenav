@@ -146,6 +146,11 @@ class AppPrefs(context: Context) {
         get() = prefs.getBoolean(KEY_GARMIN, false)
         set(value) = prefs.edit().putBoolean(KEY_GARMIN, value).apply()
 
+    /** L'écran reste allumé en permanence pendant que l'appli est ouverte (réglage).
+    var keepScreenOn: Boolean
+        get() = prefs.getBoolean(KEY_KEEP_SCREEN_ON, false)
+        set(value) = prefs.edit().putBoolean(KEY_KEEP_SCREEN_ON, value).apply()
+
     companion object {
         private const val KEY_PANEL_FRAC_LAND = "panel_fraction_land"
         private const val KEY_PANEL_FRAC_PORT = "panel_fraction_port"
@@ -158,6 +163,7 @@ class AppPrefs(context: Context) {
         private const val KEY_COMPASS_SCALE = "pilot_compass_scale"
         private const val KEY_BLOCK_SCALE = "pilot_block_scale"
         private const val KEY_GARMIN = "garmin_enabled"
+        private const val KEY_KEEP_SCREEN_ON = "keep_screen_on"
         private const val ORDER_SEPARATOR = "\u0001"
         private const val KEY_CHART_ORDER = "chart_order"
         private const val KEY_NAV_BANNER_FIELDS = "nav_banner_fields"

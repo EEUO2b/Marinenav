@@ -152,6 +152,7 @@
     <string name="demo_started">Mode démo : bateau et pilote simulés. Active « Montre Garmin » dans les réglages pour envoyer la démo à la montre.</string>
     <string name="demo_started_watch">Mode démo : bateau et pilote simulés, envoyés aussi à la montre.</string>
     <string name="demo_stopped">Mode démo arrêté.</string>
-    <string name="crash_report_title">Plantage precedent</string>
+    <string name="crash_report_title">Plantage précédent</string>
     <string name="crash_report_copy">Copier</string>
+    <string name="settings_keep_screen_on">Garder l\'écran allumé</string>
 </resources>
