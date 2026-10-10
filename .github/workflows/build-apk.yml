@@ -5,6 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -23,15 +26,36 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Keystore de débogage (signature de la variante beta)
+      - name: Clé de signature persistante
         run: |
-          mkdir -p "$HOME/.android"
-          keytool -genkeypair -keystore "$HOME/.android/debug.keystore" \
-            -storepass android -alias androiddebugkey -keypass android \
-            -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 9999 || true
+          # Même clé à chaque build -> les nouveaux APK s'installent EN MISE À JOUR du précédent.
+          # La clé est générée au premier build puis versionnée dans le dépôt en base64
+          # (app/beta-key.b64) ; les builds suivants la réutilisent (signature stable).
+          if [ -f app/beta-key.b64 ]; then
+            base64 -d app/beta-key.b64 > app/beta-key.jks
+            echo "Clé existante réutilisée : signature stable."
+          else
+            keytool -genkeypair -keystore app/beta-key.jks \
+              -storepass marinavbeta -alias marinavbeta -keypass marinavbeta \
+              -dname "CN=MarineNav Beta,O=MarineNav,C=FR" -keyalg RSA -keysize 2048 -validity 10000
+            base64 -w 0 app/beta-key.jks > app/beta-key.b64
+            echo "Nouvelle clé générée (validité 10000 jours) : versionnée à la fin du build."
+          fi
 
       - name: Compilation des APK
-        run: gradle --no-daemon assembleBetaDebug assembleBetaRelease assembleStableDebug
+        run: gradle --no-daemon -PversionCode=$GITHUB_RUN_NUMBER assembleBetaDebug assembleBetaRelease assembleStableDebug
+
+      - name: Versionner la clé de signature (premier build seulement)
+        run: |
+          if git ls-files --error-unmatch app/beta-key.b64 >/dev/null 2>&1; then
+            echo "Clé déjà versionnée."
+          else
+            git config user.name "ci-marinenav"
+            git config user.email "ci-marinenav@users.noreply.github.com"
+            git add app/beta-key.b64
+            git commit -m "CI: clé de signature beta persistante [skip ci]"
+            git push origin HEAD:main
+          fi
 
       - name: Upload des APK
         uses: actions/upload-artifact@v4

@@ -18,7 +18,9 @@ android {
         applicationId "com.figo.marinenav"
         minSdk 26
         targetSdk 34
-        versionCode 3
+        // versionCode : numéro du run GitHub passé par la CI (-PversionCode=N), pour que chaque
+        // nouvel APK s'installe en mise à jour du précédent ; 3 en local (valeur historique).
+        versionCode Math.max(3, (project.findProperty('versionCode') ?: '3').toString().toInteger())
         versionName "V3"
     }
 

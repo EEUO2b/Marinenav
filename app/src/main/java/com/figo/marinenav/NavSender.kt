@@ -52,13 +52,16 @@ object NavSender {
             String.format(Locale.US, "%.0f", initialBearingDeg(from, target)),
             if (sogKn != null && sogKn.isFinite()) String.format(Locale.US, "%.1f", sogKn) else "",
             if (arrived) "A" else "V",
+            // Indicateur de mode NMEA 2.3 (A = autonome) : champ supplémentaire attendu par les
+            // pilotes Raymarine — sans lui, le mode Track peut refuser ou mal interpréter la phrase.
+            "A",
         )
         return sentence(fields)
     }
 
     /** Phrase RMB « void » : envoyée une fois à l'arrêt de la navigation — plus de route à suivre. */
     fun rmbVoid(): String = sentence(
-        listOf("GPRMB", "V", "", "", "", "", "", "", "", "", "", "", "V")
+        listOf("GPRMB", "V", "", "", "", "", "", "", "", "", "", "", "V", "N")
     )
 
     /** Assemble une phrase NMEA 0183 : $ + champs séparés par des virgules + *checksum. */
