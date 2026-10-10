@@ -267,8 +267,17 @@ class MainActivity : AppCompatActivity() {
         // Le contrôle de zoom intégré d'osmdroid est désactivé : on utilise nos propres boutons
         // fabZoomIn/fabZoomOut (à gauche), dont on maîtrise la position sur tous les écrans.
         binding.mapView.setBuiltInZoomControls(false)
-        binding.mapView.controller.setZoom(defaultZoom)
-        binding.mapView.controller.setCenter(defaultCenter)
+        // Au démarrage, la carte se cale sur le dernier point GPS connu de la session
+        // précédente, avec son dernier niveau de zoom ; sinon sur la zone par défaut (Corse).
+        val lastLat = prefs.lastKnownLatitude
+        val lastLon = prefs.lastKnownLongitude
+        if (!lastLat.isNaN() && !lastLon.isNaN()) {
+            binding.mapView.controller.setZoom(prefs.lastKnownZoom.takeIf { it > 0.0 } ?: defaultZoom)
+            binding.mapView.controller.setCenter(GeoPoint(lastLat, lastLon))
+        } else {
+            binding.mapView.controller.setZoom(defaultZoom)
+            binding.mapView.controller.setCenter(defaultCenter)
+        }
         headingOverlay = HeadingArrowOverlay(resources.displayMetrics.density)
         binding.mapView.overlays.add(headingOverlay)
         // Pas de source en ligne par défaut : tant qu'aucun MBTiles n'est chargé, la carte reste vide (grise).
@@ -387,7 +396,8 @@ class MainActivity : AppCompatActivity() {
             setNavMenuExpanded(false)
         }
 
-        binding.fabCenterMe.setOnClickListener {
+        // Position GPS : bouton toujours visible à côté des boutons de zoom (ex-menu Navigation).
+        binding.fabLocate.setOnClickListener {
             val here = currentPosition()
             if (here != null) {
                 followPausedUntil = 0L
@@ -395,7 +405,6 @@ class MainActivity : AppCompatActivity() {
             } else {
                 Toast.makeText(this, getString(R.string.permission_needed), Toast.LENGTH_SHORT).show()
             }
-            setNavMenuExpanded(false)
         }
 
         binding.fabTrackToggle.setOnClickListener {
@@ -736,12 +745,11 @@ class MainActivity : AppCompatActivity() {
         setNavInfoTopMargin(withToolbar = false)
     }
 
-    /** Déplie ou replie « Position GPS » et « Trace » au-dessus du bouton Navigation. */
+    /** Déplie ou replie « Démarrer » et « Trace » au-dessus du bouton Navigation. */
     private fun setNavMenuExpanded(expanded: Boolean) {
         navMenuExpanded = expanded
         val visibility = if (expanded && controlsVisible) View.VISIBLE else View.GONE
         binding.fabNavMode.visibility = visibility
-        binding.fabCenterMe.visibility = visibility
         binding.fabTrackToggle.visibility = visibility
     }
 
@@ -1692,6 +1700,13 @@ class MainActivity : AppCompatActivity() {
 
     override fun onPause() {
         super.onPause()
+        // Mémorise le dernier point GPS connu et le niveau de zoom : le prochain démarrage
+        // ouvrira la carte directement à cet endroit.
+        currentPosition()?.let {
+            prefs.lastKnownLatitude = it.latitude
+            prefs.lastKnownLongitude = it.longitude
+        }
+        prefs.lastKnownZoom = binding.mapView.zoomLevelDouble
         binding.mapView.onPause()
         locationOverlay?.disableMyLocation()
         controlsHandler.removeCallbacks(anchorOverlayRunnable)

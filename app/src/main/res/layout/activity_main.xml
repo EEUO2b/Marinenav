@@ -89,24 +89,25 @@
                 app:layout_constraintBottom_toTopOf="@id/fabNavigation"
                 app:layout_constraintEnd_toEndOf="parent" />
 
-            <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
-                android:id="@+id/fabCenterMe"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="16dp"
-                android:layout_marginBottom="12dp"
-                android:text="@string/locate_label"
-                android:textColor="@color/white"
-                android:visibility="gone"
-                app:icon="@drawable/ic_locate"
-                app:iconTint="@color/white"
-                app:backgroundTint="@color/marine_blue"
-                app:layout_constraintBottom_toTopOf="@id/fabNavMode"
-                app:layout_constraintEnd_toEndOf="parent" />
-
             <!-- Zoom avant / arrière : boutons à nous plutôt que le contrôle intégré d'osmdroid, pour
                  être sûrs qu'ils restent à gauche et ne se retrouvent jamais sous les boutons de
                  navigation de droite (fabNavigation, fabNavMode…), y compris en mode paysage. -->
+            <!-- Position GPS : bouton toujours visible, au-dessus des boutons de zoom
+                 (il était auparavant dans le menu déroulant du bouton Navigation). -->
+            <com.google.android.material.floatingactionbutton.FloatingActionButton
+                android:id="@+id/fabLocate"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginBottom="12dp"
+                android:contentDescription="@string/locate_label"
+                app:fabSize="mini"
+                app:srcCompat="@drawable/ic_locate"
+                app:tint="@color/white"
+                app:backgroundTint="@color/marine_blue"
+                app:layout_constraintBottom_toTopOf="@id/fabZoomIn"
+                app:layout_constraintStart_toStartOf="parent" />
+
             <com.google.android.material.floatingactionbutton.FloatingActionButton
                 android:id="@+id/fabZoomIn"
                 android:layout_width="wrap_content"
@@ -147,7 +148,7 @@
                 app:icon="@drawable/ic_record"
                 app:iconTint="@color/white"
                 app:backgroundTint="@color/marine_blue"
-                app:layout_constraintBottom_toTopOf="@id/fabCenterMe"
+                app:layout_constraintBottom_toTopOf="@id/fabNavMode"
                 app:layout_constraintEnd_toEndOf="parent" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>

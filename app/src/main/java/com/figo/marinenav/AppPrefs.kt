@@ -194,6 +194,22 @@ class AppPrefs(context: Context) {
         get() = prefs.getInt(KEY_ANCHOR_LAST_GRACE, 5)
         set(value) = prefs.edit().putInt(KEY_ANCHOR_LAST_GRACE, value).apply()
 
+    // --- Dernière position connue (pour ouvrir la carte au bon endroit au démarrage) ---
+
+    /** Dernier point GPS connu, mémorisé à la fermeture de la carte. NaN = aucun. */
+    var lastKnownLatitude: Double
+        get() = prefs.getString(KEY_LAST_LAT, null)?.toDoubleOrNull() ?: Double.NaN
+        set(value) = prefs.edit().putString(KEY_LAST_LAT, value.toString()).apply()
+
+    var lastKnownLongitude: Double
+        get() = prefs.getString(KEY_LAST_LON, null)?.toDoubleOrNull() ?: Double.NaN
+        set(value) = prefs.edit().putString(KEY_LAST_LON, value.toString()).apply()
+
+    /** Dernier niveau de zoom de la carte (0 = jamais mémorisé). */
+    var lastKnownZoom: Double
+        get() = prefs.getFloat(KEY_LAST_ZOOM, 0f).toDouble()
+        set(value) = prefs.edit().putFloat(KEY_LAST_ZOOM, value.toFloat()).apply()
+
     companion object {
         private const val KEY_PANEL_FRAC_LAND = "panel_fraction_land"
         private const val KEY_PANEL_FRAC_PORT = "panel_fraction_port"
@@ -217,6 +233,9 @@ class AppPrefs(context: Context) {
         private const val KEY_ANCHOR_SMTP_PASS = "anchor_smtp_pass"
         private const val KEY_ANCHOR_LAST_RADIUS = "anchor_last_radius"
         private const val KEY_ANCHOR_LAST_GRACE = "anchor_last_grace"
+        private const val KEY_LAST_LAT = "last_known_lat"
+        private const val KEY_LAST_LON = "last_known_lon"
+        private const val KEY_LAST_ZOOM = "last_known_zoom"
         private const val ORDER_SEPARATOR = "\u0001"
         private const val KEY_CHART_ORDER = "chart_order"
         private const val KEY_NAV_BANNER_FIELDS = "nav_banner_fields"
