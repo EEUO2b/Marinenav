@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.location.LocationManager
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.content.res.Configuration as AndroidConfiguration
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -124,6 +125,16 @@ class MainActivity : AppCompatActivity() {
         override fun run() {
             updateAnchorOverlay()
             if (AnchorWatchService.active) controlsHandler.postDelayed(this, 2000)
+        }
+    }
+
+    // Couleur du bouton Position GPS : vert quand une position est reçue (fix récent du GPS du
+    // téléphone ou position de la passerelle), rouge sinon. Vérification périodique légère
+    // pendant que la carte est affichée.
+    private val locateColorRunnable = object : Runnable {
+        override fun run() {
+            updateLocateButtonColor()
+            controlsHandler.postDelayed(this, LOCATE_COLOR_INTERVAL_MS)
         }
     }
 
@@ -767,6 +778,22 @@ class MainActivity : AppCompatActivity() {
     /** Position actuelle, peu importe la source configurée (GPS interne ou passerelle). */
     private fun currentPosition(): GeoPoint? =
         locationOverlay?.myLocation ?: gatewayMarker?.takeIf { it.isEnabled }?.position
+
+    /**
+     * Une position est « active » si le GPS du téléphone a fourni un fix récent (de moins de
+     * [POSITION_STALE_MS]) ou si la passerelle NMEA envoie la position du bateau.
+     */
+    private fun hasActivePosition(): Boolean {
+        val lastFix = gpsProvider?.lastKnownLocation
+        if (lastFix != null) return System.currentTimeMillis() - lastFix.time < POSITION_STALE_MS
+        return gatewayMarker?.isEnabled == true
+    }
+
+    /** Bouton Position GPS : fond vert si une position est disponible, rouge sinon. */
+    private fun updateLocateButtonColor() {
+        val colorRes = if (hasActivePosition()) R.color.gps_active_green else R.color.gps_inactive_red
+        binding.fabLocate.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(this, colorRes))
+    }
 
     /** (Re)configure la source de position selon les réglages actuels — appelé au démarrage et après les réglages. */
     private fun setupPositionSource() {
@@ -1705,6 +1732,10 @@ class MainActivity : AppCompatActivity() {
         // relance le rafraîchissement périodique du marqueur et du cercle.
         controlsHandler.removeCallbacks(anchorOverlayRunnable)
         controlsHandler.postDelayed(anchorOverlayRunnable, 300)
+        // Couleur du bouton Position GPS (vert = position reçue, rouge = aucune).
+        updateLocateButtonColor()
+        controlsHandler.removeCallbacks(locateColorRunnable)
+        controlsHandler.postDelayed(locateColorRunnable, LOCATE_COLOR_INTERVAL_MS)
     }
 
     override fun onPause() {
@@ -1719,6 +1750,7 @@ class MainActivity : AppCompatActivity() {
         binding.mapView.onPause()
         locationOverlay?.disableMyLocation()
         controlsHandler.removeCallbacks(anchorOverlayRunnable)
+        controlsHandler.removeCallbacks(locateColorRunnable)
     }
 
     override fun onDestroy() {
@@ -1735,6 +1767,8 @@ class MainActivity : AppCompatActivity() {
         private const val FOLLOW_RESUME_MS = 15_000L
         private const val MIN_SPEED_FOR_COURSE_KN = 0.5
         private const val CONTROLS_HIDE_DELAY_MS = 3000L
+        private const val LOCATE_COLOR_INTERVAL_MS = 2000L
+        private const val POSITION_STALE_MS = 2 * 60_000L
         private const val NAV_MARGIN_WITH_TOOLBAR_DP = 68
         private const val NAV_MARGIN_FULLSCREEN_DP = 12
         private const val MPS_TO_KNOTS = 1.9438444924574

@@ -2,5 +2,8 @@
     <color name="marine_blue">#0B3D5C</color>
     <color name="marine_blue_dark">#082A40</color>
     <color name="accent_orange">#FF7A00</color>
+    <!-- Bouton Position GPS : vert = position reçue, rouge = aucune position. -->
+    <color name="gps_active_green">#2FA84F</color>
+    <color name="gps_inactive_red">#D93025</color>
     <color name="white">#FFFFFF</color>
 </resources>
