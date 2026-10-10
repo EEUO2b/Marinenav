@@ -33,16 +33,49 @@ et **Pilote ST2000** (contrôle du pilote Raymarine ST2000+ via la passerelle Wi
 Reprises de l'appli pilote : `192.168.1.1`, port `2000`, **TCP**. (L'ancienne MarineNav utilisait `192.168.4.1`, `10110`, UDP.)
 Les réglages déjà enregistrés sont conservés.
 
+## Marinavbeta — bêta installable À CÔTÉ de MarineNav
+
+Le projet produit **deux applications** à partir du même code (product flavors) :
+
+| Variante | ID d'application | Nom affiché | Signature |
+|----------|------------------|-------------|-----------|
+| `stable` | `com.figo.marinenav` | MarineNav | clé de release habituelle (`release-key.jks`) |
+| `beta` | `com.figo.marinenav.beta` | Marinavbeta | `beta-key.jks` si présent, sinon keystore de débogage |
+
+L'ID d'application différent suffit pour installer les deux applis **en même temps**,
+chacune avec ses propres réglages, cartes, routes et traces. Les signatures sont
+aussi distinctes.
+
+Pour une clé de signature beta dédiée et permanente (recommandé) :
+
+```
+keytool -genkeypair -v -keystore app/beta-key.jks -alias marinavbeta -keyalg RSA -keysize 2048 -validity 10000
+```
+
+Mots de passe attendus par `app/build.gradle` : `marinavbeta` (modifiables dans le
+bloc `signingConfigs.beta`). Sans `beta-key.jks`, la variante beta est signée avec
+le keystore de débogage (`~/.android/debug.keystore`) — différent de la clé de
+release, donc les deux applis cohabitent aussi. `beta-key.jks` et `release-key.jks`
+ne sont **pas versionnés** : ces clés privées doivent rester en local.
+
 ## Compiler
 
 Projet **Views classiques** (pas de Jetpack Compose), Groovy DSL, Kotlin 1.9.24, AGP 8.5.2 : même socle que la MarineNav d'origine.
 
 ```
-./gradlew assembleDebug
+./gradlew assembleStableDebug     # MarineNav   (debug)
+./gradlew assembleBetaDebug       # Marinavbeta (debug)
+./gradlew assembleStableRelease   # MarineNav   (release, APK non signé : signer avec release-key.jks)
+./gradlew assembleBetaRelease     # Marinavbeta (release, signée automatiquement avec la clé beta)
 ./gradlew test
 ```
 
-APK : `app/build/outputs/apk/debug/`. JDK 17 et SDK Android 34 requis.
+APK : `app/build/outputs/apk/<variante>/<type>/`. JDK 17 et SDK Android 34 requis.
+
+Après un premier `git clone` :
+- `chmod +x gradlew` (le bit exécutable n'est pas conservé par Git via cette importation) ;
+- `gradle/wrapper/gradle-wrapper.jar` n'est pas dans ce dépôt (fichier binaire) : le copier
+  depuis le dossier d'origine, ou le régénérer avec `gradle wrapper`.
 
 ## À vérifier au premier essai
 
@@ -65,4 +98,6 @@ app/src/main/java/com/figo/marinenav/
   GarminBridge.kt          pont Bluetooth vers la montre Garmin
   AppPrefs.kt / SettingsActivity.kt   réglages
   (RouteStore, TrackStore, WaypointStore, ChartStore, AutoRouter, MbtilesInfo, GpxWriter : inchangés)
+
+app/src/beta/res/values/strings.xml   label « Marinavbeta » (variante beta uniquement)
 ```

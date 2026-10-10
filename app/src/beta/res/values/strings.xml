@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Variante Marinavbeta : seul le label change ici. L'identifiant d'application
+     (com.figo.marinenav.beta) et la signature sont définis dans app/build.gradle
+     (productFlavors.beta). Ce fichier remplace app_name uniquement pour la variante
+     beta, afin de distinguer les deux applis sur l'écran d'accueil. -->
+<resources>
+    <string name="app_name">Marinavbeta</string>
+</resources>

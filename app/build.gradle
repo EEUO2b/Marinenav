@@ -3,6 +3,13 @@ plugins {
     id 'org.jetbrains.kotlin.android'
 }
 
+// Clé de signature de la variante beta : volontairement différente de la clé de
+// release (release-key.jks), pour que Marinavbeta s'installe À CÔTÉ de MarineNav.
+// Priorité : app/beta-key.jks s'il existe (voir README), sinon le keystore de
+// débogage (~/.android/debug.keystore, créé automatiquement par le SDK Android).
+def betaKeyFile = file("beta-key.jks")
+def debugKeyFile = new File(System.getProperty("user.home"), ".android/debug.keystore")
+
 android {
     namespace 'com.figo.marinenav'
     compileSdk 34
@@ -13,6 +20,32 @@ android {
         targetSdk 34
         versionCode 3
         versionName "V3"
+    }
+
+    signingConfigs {
+        beta {
+            storeFile betaKeyFile.exists() ? betaKeyFile : debugKeyFile
+            storePassword betaKeyFile.exists() ? "marinavbeta" : "android"
+            keyAlias betaKeyFile.exists() ? "marinavbeta" : "androiddebugkey"
+            keyPassword betaKeyFile.exists() ? "marinavbeta" : "android"
+        }
+    }
+
+    // Deux applications dans le même code :
+    //  - stable : MarineNav   (com.figo.marinenav),      signature de release habituelle
+    //  - beta   : Marinavbeta (com.figo.marinenav.beta), signature distincte (voir ci-dessus)
+    flavorDimensions "channel"
+    productFlavors {
+        stable {
+            dimension "channel"
+        }
+        beta {
+            dimension "channel"
+            applicationIdSuffix ".beta"
+            versionNameSuffix "-beta"
+            // Nom affiché « Marinavbeta » : app/src/beta/res/values/strings.xml
+            signingConfig signingConfigs.beta
+        }
     }
 
     buildTypes {
