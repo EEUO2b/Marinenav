@@ -146,7 +146,7 @@ class AppPrefs(context: Context) {
         get() = prefs.getBoolean(KEY_GARMIN, false)
         set(value) = prefs.edit().putBoolean(KEY_GARMIN, value).apply()
 
-    /** L'écran reste allumé en permanence pendant que l'appli est ouverte (réglage).
+    /** L'écran reste allumé en permanence pendant que l'appli est ouverte (réglage). */
     var keepScreenOn: Boolean
         get() = prefs.getBoolean(KEY_KEEP_SCREEN_ON, false)
         set(value) = prefs.edit().putBoolean(KEY_KEEP_SCREEN_ON, value).apply()
