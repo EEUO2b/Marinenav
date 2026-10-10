@@ -39,3 +39,72 @@ jobs:
           name: marinenav-apks
           path: app/build/outputs/apk/**/*.apk
           if-no-files-found: error
+
+  launch-test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.7
+      - name: Keystore de debug
+        run: |
+          mkdir -p "$HOME/.android"
+          keytool -genkeypair -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 9999 || true
+      - name: AssembleBetaDebug
+        run: gradle --no-daemon assembleBetaDebug
+      - name: Test de lancement sur emulateur
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none -camera-front none
+          disable-animations: true
+          script: |
+            adb install -r app/build/outputs/apk/beta/debug/app-beta-debug.apk
+            adb logcat -c
+            adb shell am start -W -n com.figo.marinenav.beta/com.figo.marinenav.MainActivity
+            sleep 20
+            adb shell pidof com.figo.marinenav.beta > "$GITHUB_WORKSPACE/pid.txt" 2>/dev/null || echo "AUCUN_PROCESSUS" > "$GITHUB_WORKSPACE/pid.txt"
+            adb logcat -d > "$GITHUB_WORKSPACE/launch-logcat.txt"
+      - name: Verification
+        run: |
+          if grep -q "FATAL EXCEPTION" "$GITHUB_WORKSPACE/launch-logcat.txt"; then
+            echo "=== PLANTE DETECTE ==="
+            grep -A 100 "FATAL EXCEPTION" "$GITHUB_WORKSPACE/launch-logcat.txt" | head -120
+            exit 1
+          elif grep -q "AUCUN_PROCESSUS" "$GITHUB_WORKSPACE/pid.txt"; then
+            echo "APPLI FERMEE SANS EXCEPTION"
+            exit 1
+          else
+            echo "APPLI VIVANTE (pid : $(cat "$GITHUB_WORKSPACE/pid.txt"))"
+          fi
+      - name: Publication du logcat dans le depot
+        if: always()
+        run: |
+          mkdir -p ci
+          cp "$GITHUB_WORKSPACE/launch-logcat.txt" ci/ 2>/dev/null || echo "logcat absent" > ci/launch-logcat.txt
+          cp "$GITHUB_WORKSPACE/pid.txt" ci/ 2>/dev/null || echo "?" > ci/pid.txt
+          git config user.name "ci-marinenav"
+          git config user.email "ci-marinenav@users.noreply.github.com"
+          git add ci/
+          git commit -m "CI: logcat du test de lancement [skip ci]" || echo "rien a committer"
+          git push origin HEAD:main || echo "push impossible"
+      - name: Artifact logcat
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: launch-logcat
+          path: |
+            ci/launch-logcat.txt
+            ci/pid.txt

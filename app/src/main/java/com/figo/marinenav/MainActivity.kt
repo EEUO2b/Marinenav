@@ -153,6 +153,7 @@ class MainActivity : AppCompatActivity() {
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        CrashReporter.install(applicationContext)
         // osmdroid a besoin d'une configuration (user-agent + dossier de cache) avant tout usage de MapView.
         Configuration.getInstance().load(
             applicationContext,
@@ -167,6 +168,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        CrashReporter.showLastCrashOnce(this)
 
         prefs = AppPrefs(this)
 
@@ -1354,7 +1356,7 @@ class MainActivity : AppCompatActivity() {
         if (files.isEmpty()) {
             currentChartFiles = emptyList()
             currentChartInfos = emptyList()
-            binding.mapView.tileProvider = null
+            // On ne remet pas tileProvider a null : osmdroid planterait au prochain rendu (NPE).
             binding.mapView.invalidate()
             return
         }
