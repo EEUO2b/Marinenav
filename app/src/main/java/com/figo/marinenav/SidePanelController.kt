@@ -315,6 +315,7 @@ class SidePanelController(
         p.txtError.setTextColor(pal.port)
         p.txtHint.setTextColor(pal.inkDim)
         p.txtLastTx.setTextColor(pal.inkDim)
+        p.txtNavTx.setTextColor(pal.track)
         p.txtWindCaption.setTextColor(pal.ink)
         nmeaLabels.forEach { it.setTextColor(pal.inkDim) }
         nmeaValues.values.forEach { it.setTextColor(pal.ink) }
@@ -470,6 +471,9 @@ class SidePanelController(
         }
         setTextOrHide(p.txtHint, hint)
         setTextOrHide(p.txtLastTx, lastTx)
+        // Envoi RMB actif (mode navigation + Track du pilote) : affiché tant que l'envoi est frais.
+        val navTx = if (ui.navTx.isNotEmpty() && now - ui.navTxAt < 5_000) ui.navTx else null
+        setTextOrHide(p.txtNavTx, navTx)
     }
 
     private fun setTextOrHide(view: TextView, text: String?) {

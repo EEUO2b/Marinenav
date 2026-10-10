@@ -65,6 +65,9 @@ class MainActivity : AppCompatActivity() {
     private var lastGatewayError: String? = null
 
     private var navigationActive = false
+    // Vrai quand le mode navigation doit alimenter le pilote en phrases RMB : force la liaison
+    // avec la passerelle, même si le panneau pilote est fermé.
+    private var navDataNeeded = false
     private val navHandler = Handler(Looper.getMainLooper())
     private val navRunnable = object : Runnable {
         override fun run() {
@@ -420,7 +423,7 @@ class MainActivity : AppCompatActivity() {
         val pilotOpen = panel?.pilotOpen == true
         val panelsOpen = pilotOpen || panel?.nmeaOpen == true
         vm.configure(
-            connectGateway = gatewaySource || panelsOpen || prefs.garminEnabled,
+            connectGateway = gatewaySource || panelsOpen || prefs.garminEnabled || navDataNeeded,
             phoneData = panelsOpen && !gatewayPositionActive(),
         )
         // L'écran reste allumé si l'option est cochée dans les réglages, ou tant que le pilote
@@ -818,6 +821,13 @@ class MainActivity : AppCompatActivity() {
     private fun stopNavigation() {
         navigationActive = false
         navHandler.removeCallbacksAndMessages(null)
+        // Plus de route à suivre pour le pilote : une dernière phrase RMB « void » prévient le
+        // ST2000, et la liaison passerelle redevient facultative.
+        if (navDataNeeded) {
+            navDataNeeded = false
+            vm.sendNavRmb("", NavSender.rmbVoid())
+            updateConnections()
+        }
         binding.fabNavMode.setIconResource(R.drawable.ic_play)
         binding.fabNavMode.text = getString(R.string.fab_start_navigation)
         updateInfoPill()
@@ -926,6 +936,34 @@ class MainActivity : AppCompatActivity() {
         val distToArrival = here?.let { remainingRouteDistanceNm(it) } ?: Double.NaN
         val timeToNextWp = timeForDistance(distToNextWp, speedKn)
         val timeToArrival = timeForDistance(distToArrival, speedKn)
+
+        // Mode Track du pilote : l'appli joue le rôle du traceur et envoie au ST2000, à la même
+        // cadence que le bandeau, la phrase RMB du waypoint courant (waypoint visé, relèvement,
+        // distance, écart de route XTE). C'est ce que le mode Track attend pour tenir la route.
+        val needNavData = navigationActive && waypoints.isNotEmpty()
+        if (needNavData != navDataNeeded) {
+            navDataNeeded = needNavData
+            updateConnections()
+        }
+        val targetWp = waypoints.getOrNull(nextWaypointIndex)
+        if (here != null && targetWp != null && !distToNextWp.isNaN()) {
+            val originWp = waypoints.getOrNull(nextWaypointIndex - 1)
+            val navLabel = "Route → WPT " + (nextWaypointIndex + 1) + " • " +
+                "%.2f".format(distToNextWp) + " M" +
+                (if (distToNextWp < ARRIVAL_RADIUS_NM) " • arrivé" else "")
+            vm.sendNavRmb(
+                navLabel,
+                NavSender.rmb(
+                    from = here,
+                    legOrigin = originWp ?: here,
+                    originId = if (originWp != null) "WPT" + nextWaypointIndex else "START",
+                    destId = "WPT" + (nextWaypointIndex + 1),
+                    target = targetWp,
+                    sogKn = speedKn,
+                    arrived = distToNextWp < ARRIVAL_RADIUS_NM,
+                )
+            )
+        }
 
         val parts = prefs.navBannerFields.map { field ->
             when (field) {

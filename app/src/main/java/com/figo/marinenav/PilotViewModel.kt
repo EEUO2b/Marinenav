@@ -59,6 +59,9 @@ data class UiState(
     val demo: Boolean = false,
     /** Dernière commande reçue de la montre Garmin, avec son heure (vide = aucune). */
     val watchCmd: String = "",
+    /** Envoi RMB vers le pilote (mode navigation + Track) : libellé du dernier envoi, et son heure. */
+    val navTx: String = "",
+    val navTxAt: Long = 0L,
 )
 
 /**
@@ -385,6 +388,39 @@ class PilotViewModel(app: Application) : AndroidViewModel(app) {
                 t
             }
         transmit("Libre", sentence)
+    }
+
+    /**
+     * Phrase RMB du waypoint courant (mode navigation + Track du pilote) : envoyée vers la passerelle
+     * toutes les ~2 s par MainActivity, silencieusement — elle ne pollue ni le « dernier envoi » ni
+     * le journal des commandes du panneau. [label] sert uniquement à l'indicateur du panneau pilote.
+     */
+    fun sendNavRmb(label: String, sentence: String) {
+        if (demoActive) {
+            _ui.update {
+                it.copy(
+                    navTx = if (label.isEmpty()) "" else "$label (démo)",
+                    navTxAt = System.currentTimeMillis(),
+                )
+            }
+            return
+        }
+        val payload = (sentence + "\r\n").toByteArray(Charsets.US_ASCII)
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val tx = sender
+                if (tx == null) {
+                    _ui.update { it.copy(error = "Non connecté : RMB non envoyé") }
+                    return@launch
+                }
+                synchronized(writeLock) { tx(payload) }
+                _ui.update {
+                    it.copy(navTx = label, navTxAt = System.currentTimeMillis(), error = null)
+                }
+            } catch (e: Exception) {
+                _ui.update { it.copy(error = "Envoi RMB impossible : " + (e.message ?: e.javaClass.simpleName)) }
+            }
+        }
     }
 
     private fun transmit(label: String, sentence: String) {
