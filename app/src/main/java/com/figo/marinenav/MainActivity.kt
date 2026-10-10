@@ -113,6 +113,9 @@ class MainActivity : AppCompatActivity() {
     private var anchorMarker: Marker? = null
     private var anchorCircle: Polygon? = null
     private var pendingAnchorRadius = 60f
+    private var pendingAnchorGrace = 5
+    // Vrai pendant qu'on déplace le point d'ancrage avec le doigt sur la carte.
+    private var anchorDragging = false
 
     // Plusieurs cartes MBTiles peuvent être chargées en même temps : la 1ère de la liste est
     // prioritaire pour chaque tuile, les suivantes ne comblent que les trous de couverture.
@@ -161,7 +164,7 @@ class MainActivity : AppCompatActivity() {
             if (it[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
                 it[Manifest.permission.ACCESS_COARSE_LOCATION] == true
             ) {
-                startAnchorWatch(pendingAnchorRadius)
+                startAnchorWatch(pendingAnchorRadius, pendingAnchorGrace)
             } else {
                 Toast.makeText(this, getString(R.string.permission_needed), Toast.LENGTH_LONG).show()
             }
@@ -310,6 +313,10 @@ class MainActivity : AppCompatActivity() {
                 if (hitIndex != null) {
                     draggingIndex = hitIndex
                     Toast.makeText(this@MainActivity, getString(R.string.waypoint_drag_hint), Toast.LENGTH_SHORT).show()
+                } else if (AnchorWatchService.active && isNearAnchor(point)) {
+                    // Appui long sur le marqueur d'ancrage : on déplace le cercle de surveillance.
+                    anchorDragging = true
+                    Toast.makeText(this@MainActivity, getString(R.string.anchor_drag_hint), Toast.LENGTH_SHORT).show()
                 } else {
                     addWaypoint(point)
                 }
@@ -322,7 +329,7 @@ class MainActivity : AppCompatActivity() {
         // doigt pour repositionner le marqueur, au lieu de laisser la carte se déplacer.
         binding.mapView.setOnTouchListener { _, event ->
             val idx = draggingIndex
-            if (idx == null) {
+            if (idx == null && !anchorDragging) {
                 false
             } else {
                 when (event.action) {
@@ -331,16 +338,27 @@ class MainActivity : AppCompatActivity() {
                             event.x.toInt(), event.y.toInt()
                         )
                         val geoPoint = GeoPoint(raw.latitude, raw.longitude)
-                        waypoints[idx] = geoPoint
-                        waypointMarkers.getOrNull(idx)?.position = geoPoint
-                        routeLine?.setPoints(waypoints)
+                        if (idx != null) {
+                            waypoints[idx] = geoPoint
+                            waypointMarkers.getOrNull(idx)?.position = geoPoint
+                            routeLine?.setPoints(waypoints)
+                        } else {
+                            // Déplacement du point d'ancrage de l'alarme de mouillage.
+                            AnchorWatchService.relocateAnchor(geoPoint.latitude, geoPoint.longitude)
+                            updateAnchorOverlay()
+                        }
                         binding.mapView.invalidate()
                         true
                     }
                     MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                        draggingIndex = null
-                        refreshWaypointSnippets()
-                        updateInfoPill()
+                        if (idx != null) {
+                            draggingIndex = null
+                            refreshWaypointSnippets()
+                            updateInfoPill()
+                        } else {
+                            anchorDragging = false
+                            Toast.makeText(this, getString(R.string.anchor_moved), Toast.LENGTH_SHORT).show()
+                        }
                         binding.mapView.invalidate()
                         true
                     }
@@ -421,6 +439,19 @@ class MainActivity : AppCompatActivity() {
         }
         val dialogView = layoutInflater.inflate(R.layout.dialog_anchor, null)
         val radios = dialogView.findViewById<RadioGroup>(R.id.radioAnchorRadius)
+        val radiosGrace = dialogView.findViewById<RadioGroup>(R.id.radioAnchorGrace)
+        // Les derniers choix (rayon + grâce) sont mémorisés entre deux activations.
+        when (prefs.anchorLastRadius) {
+            30 -> radios.check(R.id.radioAnchor30)
+            100 -> radios.check(R.id.radioAnchor100)
+            else -> radios.check(R.id.radioAnchor60)
+        }
+        when (prefs.anchorLastGrace) {
+            0 -> radiosGrace.check(R.id.radioGrace0)
+            15 -> radiosGrace.check(R.id.radioGrace15)
+            30 -> radiosGrace.check(R.id.radioGrace30)
+            else -> radiosGrace.check(R.id.radioGrace5)
+        }
         AlertDialog.Builder(this)
             .setTitle(R.string.anchor_watch_title)
             .setView(dialogView)
@@ -430,15 +461,24 @@ class MainActivity : AppCompatActivity() {
                     R.id.radioAnchor100 -> 100f
                     else -> 60f
                 }
-                startAnchorWatchWithPermissions(pendingAnchorRadius)
+                pendingAnchorGrace = when (radiosGrace.checkedRadioButtonId) {
+                    R.id.radioGrace0 -> 0
+                    R.id.radioGrace15 -> 15
+                    R.id.radioGrace30 -> 30
+                    else -> 5
+                }
+                prefs.anchorLastRadius = pendingAnchorRadius.toInt()
+                prefs.anchorLastGrace = pendingAnchorGrace
+                startAnchorWatchWithPermissions(pendingAnchorRadius, pendingAnchorGrace)
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
     }
 
     /** Demande les autorisations utiles (position, notifications, SMS) avant de démarrer. */
-    private fun startAnchorWatchWithPermissions(radius: Float) {
+    private fun startAnchorWatchWithPermissions(radius: Float, graceMin: Int) {
         pendingAnchorRadius = radius
+        pendingAnchorGrace = graceMin
         val wanted = mutableListOf<String>()
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED)
             wanted.add(Manifest.permission.ACCESS_FINE_LOCATION)
@@ -448,12 +488,12 @@ class MainActivity : AppCompatActivity() {
         if (prefs.anchorSmsEnabled && prefs.anchorSmsNumber.isNotBlank() &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED
         ) wanted.add(Manifest.permission.SEND_SMS)
-        if (wanted.isEmpty()) startAnchorWatch(radius)
+        if (wanted.isEmpty()) startAnchorWatch(radius, graceMin)
         else anchorPermissions.launch(wanted.toTypedArray())
     }
 
     /** Démarre la surveillance : le point d'ancrage est la dernière position GPS connue du téléphone. */
-    private fun startAnchorWatch(radius: Float) {
+    private fun startAnchorWatch(radius: Float, graceMin: Int) {
         var lat = Double.NaN
         var lon = Double.NaN
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
@@ -477,6 +517,7 @@ class MainActivity : AppCompatActivity() {
                 .putExtra(AnchorWatchService.EXTRA_LAT, lat)
                 .putExtra(AnchorWatchService.EXTRA_LON, lon)
                 .putExtra(AnchorWatchService.EXTRA_RADIUS, radius)
+                .putExtra(AnchorWatchService.EXTRA_GRACE_MIN, graceMin)
         )
         Toast.makeText(this, getString(R.string.anchor_started, radius.toInt()), Toast.LENGTH_LONG).show()
         updateAnchorOverlay()
@@ -486,6 +527,19 @@ class MainActivity : AppCompatActivity() {
     private fun stopAnchorWatch() {
         stopService(Intent(this, AnchorWatchService::class.java))
         updateAnchorOverlay()
+    }
+
+    /** Le point touché est-il sur (ou juste à côté de) le marqueur du point d'ancrage ? */
+    private fun isNearAnchor(point: GeoPoint): Boolean {
+        if (!AnchorWatchService.anchorSet) return false
+        val projection = binding.mapView.projection
+        val pAnchor = projection.toPixels(GeoPoint(AnchorWatchService.anchorLat, AnchorWatchService.anchorLon), null)
+        val pTouch = projection.toPixels(point, null)
+        if (pAnchor == null || pTouch == null) return false
+        val tolerance = 36 * resources.displayMetrics.density
+        val dx = pAnchor.x - pTouch.x
+        val dy = pAnchor.y - pTouch.y
+        return dx * dx + dy * dy <= tolerance * tolerance
     }
 
     /** Affiche (ou retire) le marqueur du point d'ancrage et le cercle du rayon sur la carte. */
@@ -500,6 +554,8 @@ class MainActivity : AppCompatActivity() {
                 anchorCircle = circle
                 binding.mapView.overlays.add(circle)
                 val marker = Marker(binding.mapView)
+                marker.icon = ContextCompat.getDrawable(this, R.drawable.ic_anchor)
+                marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
                 anchorMarker = marker
                 binding.mapView.overlays.add(marker)
             }

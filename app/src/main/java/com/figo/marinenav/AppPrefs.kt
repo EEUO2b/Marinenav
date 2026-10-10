@@ -185,6 +185,15 @@ class AppPrefs(context: Context) {
         get() = prefs.getString(KEY_ANCHOR_SMTP_PASS, "") ?: ""
         set(value) = prefs.edit().putString(KEY_ANCHOR_SMTP_PASS, value).apply()
 
+    // Derniers choix de l'alarme de mouillage (mémorisés pour la prochaine activation).
+    var anchorLastRadius: Int
+        get() = prefs.getInt(KEY_ANCHOR_LAST_RADIUS, 60)
+        set(value) = prefs.edit().putInt(KEY_ANCHOR_LAST_RADIUS, value).apply()
+
+    var anchorLastGrace: Int
+        get() = prefs.getInt(KEY_ANCHOR_LAST_GRACE, 5)
+        set(value) = prefs.edit().putInt(KEY_ANCHOR_LAST_GRACE, value).apply()
+
     companion object {
         private const val KEY_PANEL_FRAC_LAND = "panel_fraction_land"
         private const val KEY_PANEL_FRAC_PORT = "panel_fraction_port"
@@ -206,6 +215,8 @@ class AppPrefs(context: Context) {
         private const val KEY_ANCHOR_SMTP_PORT = "anchor_smtp_port"
         private const val KEY_ANCHOR_SMTP_USER = "anchor_smtp_user"
         private const val KEY_ANCHOR_SMTP_PASS = "anchor_smtp_pass"
+        private const val KEY_ANCHOR_LAST_RADIUS = "anchor_last_radius"
+        private const val KEY_ANCHOR_LAST_GRACE = "anchor_last_grace"
         private const val ORDER_SEPARATOR = "\u0001"
         private const val KEY_CHART_ORDER = "chart_order"
         private const val KEY_NAV_BANNER_FIELDS = "nav_banner_fields"

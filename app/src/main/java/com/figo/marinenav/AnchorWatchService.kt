@@ -61,10 +61,10 @@ class AnchorWatchService : Service() {
         const val ACTION_STOP = "com.figo.marinenav.anchor.STOP"
         const val NOTIF_STATUS_ID = 421
         const val NOTIF_ALARM_ID = 422
+        const val EXTRA_GRACE_MIN = "anchor_grace_min"
         private const val CHANNEL_STATUS = "anchor_status"
         private const val CHANNEL_ALARM = "anchor_alarm"
 
-        private const val GRACE_MS = 5 * 60 * 1000L
         private const val GPS_LOST_MS = 3 * 60 * 1000L
         private const val ALERT_MIN_INTERVAL_MS = 10 * 60 * 1000L
         private const val CHECK_INTERVAL_MS = 30 * 1000L
@@ -96,6 +96,13 @@ class AnchorWatchService : Service() {
                 cos(Math.toRadians(lat1)) * cos(Math.toRadians(lat2)) * sin(dLon / 2) * sin(dLon / 2)
             return 2 * 6371000.0 * asin(sqrt(a))
         }
+
+        /** Déplace le point d'ancrage (glissé du marqueur sur la carte). */
+        fun relocateAnchor(lat: Double, lon: Double) {
+            anchorLat = lat
+            anchorLon = lon
+            anchorSet = true
+        }
     }
 
     private val handler = Handler(Looper.getMainLooper())
@@ -106,6 +113,7 @@ class AnchorWatchService : Service() {
     private var vibrator: Vibrator? = null
     private var started = false
     private var startedAt = 0L
+    private var graceMs = 5 * 60 * 1000L
     private var lastFixAt = 0L
     private var lastDistance: Double? = null
     private var status = STATUS_GRACE
@@ -133,15 +141,17 @@ class AnchorWatchService : Service() {
             val lat = intent?.getDoubleExtra(EXTRA_LAT, Double.NaN) ?: Double.NaN
             val lon = intent?.getDoubleExtra(EXTRA_LON, Double.NaN) ?: Double.NaN
             val radius = (intent?.getFloatExtra(EXTRA_RADIUS, 60f) ?: 60f).coerceIn(10f, 2000f)
-            startWatch(lat, lon, radius)
+            val graceMin = (intent?.getIntExtra(EXTRA_GRACE_MIN, 5) ?: 5).coerceIn(0, 240)
+            startWatch(lat, lon, radius, graceMin)
         }
         return START_STICKY
     }
 
-    private fun startWatch(lat: Double, lon: Double, radius: Float) {
+    private fun startWatch(lat: Double, lon: Double, radius: Float, graceMin: Int) {
         started = true
         active = true
         anchorRadius = radius
+        graceMs = graceMin * 60 * 1000L
         if (!lat.isNaN() && !lon.isNaN()) {
             anchorLat = lat
             anchorLon = lon
@@ -205,7 +215,7 @@ class AnchorWatchService : Service() {
     private fun evaluate() {
         if (!started) return
         val now = SystemClock.elapsedRealtime()
-        val inGrace = now - startedAt < GRACE_MS
+        val inGrace = now - startedAt < graceMs
         val fixAge = now - (if (lastFixAt == 0L) startedAt else lastFixAt)
         val gpsLost = fixAge > GPS_LOST_MS
         val dist = lastDistance
@@ -239,7 +249,7 @@ class AnchorWatchService : Service() {
     }
 
     private fun graceText(now: Long): String =
-        getString(R.string.anchor_status_grace_fmt, ((startedAt + GRACE_MS - now) / 60000L).toInt() + 1)
+        getString(R.string.anchor_status_grace_fmt, ((startedAt + graceMs - now) / 60000L).toInt() + 1)
 
     private fun okText(): String {
         val d = lastDistance

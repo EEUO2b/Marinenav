@@ -189,4 +189,13 @@
     <string name="settings_anchor_smtp_port">Port SMTP (587)</string>
     <string name="settings_anchor_smtp_user">Utilisateur SMTP (souvent votre adresse e-mail)</string>
     <string name="settings_anchor_smtp_pass">Mot de passe SMTP (mot de passe d\'application)</string>
+    <string name="anchor_radius_label">Rayon d\'alerte</string>
+    <string name="anchor_grace_label">Période de grâce avant l\'alarme (0 = immédiate)</string>
+    <string name="anchor_grace_0">0</string>
+    <string name="anchor_grace_5">5 min</string>
+    <string name="anchor_grace_15">15 min</string>
+    <string name="anchor_grace_30">30 min</string>
+    <string name="anchor_move_hint">Une fois la surveillance active, un appui long sur le marqueur d\'ancre permet de déplacer le cercle.</string>
+    <string name="anchor_drag_hint">Glissez le doigt : le point d\'ancrage suit le doigt.</string>
+    <string name="anchor_moved">Point d\'ancrage déplacé.</string>
 </resources>
