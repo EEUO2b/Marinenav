@@ -159,7 +159,7 @@
     <!-- Alarme de mouillage : le GPS du téléphone surveille la position du bateau à l'ancre -->
     <string name="menu_anchor">Alarme de mouillage</string>
     <string name="anchor_watch_title">Alarme de mouillage</string>
-    <string name="anchor_dialog_hint">Le GPS du téléphone surveille la position du bateau : s'il sort du rayon choisi autour du point d\'ancrage, l\'alarme sonne et un SMS / e-mail peut être envoyé. Le téléphone doit donc rester à bord.</string>
+    <string name="anchor_dialog_hint">Le GPS du téléphone surveille la position du bateau : s\'il sort du rayon choisi autour du point d\'ancrage, l\'alarme sonne et un SMS / e-mail peut être envoyé. Le téléphone doit donc rester à bord.</string>
     <string name="anchor_radius_30">30 m</string>
     <string name="anchor_radius_60">60 m</string>
     <string name="anchor_radius_100">100 m</string>
