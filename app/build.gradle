@@ -3,11 +3,12 @@ plugins {
     id 'org.jetbrains.kotlin.android'
 }
 
-// Clé de signature de la variante beta : volontairement différente de la clé de
-// release (release-key.jks), pour que Marinavbeta s'installe À CÔTÉ de MarineNav.
-// Priorité : app/beta-key.jks s'il existe (voir README), sinon le keystore de
+// Clé de signature de release : la même à chaque build, versionnée en base64 par la
+// CI (app/release-key.b64, reconvertie depuis l'ancienne clé beta), pour que chaque
+// nouvel APK s'installe EN MISE À JOUR du précédent.
+// Priorité : app/release-key.jks s'il existe (dépôt par la CI), sinon le keystore de
 // débogage (~/.android/debug.keystore, créé automatiquement par le SDK Android).
-def betaKeyFile = file("beta-key.jks")
+def releaseKeyFile = file("release-key.jks")
 def debugKeyFile = new File(System.getProperty("user.home"), ".android/debug.keystore")
 
 android {
@@ -15,7 +16,10 @@ android {
     compileSdk 34
 
     defaultConfig {
-        applicationId "com.figo.marinenav"
+        // Identifiant interne « marinenav2 » : différent de l'ancienne application
+        // (com.figo.marinenav) déjà installée, pour qu'elles coexistent sur le téléphone
+        // sans jamais entrer en conflit — même si les deux portent le même nom affiché.
+        applicationId "com.figo.marinenav2"
         minSdk 26
         targetSdk 34
         // versionCode : numéro du run GitHub passé par la CI (-PversionCode=N), pour que chaque
@@ -25,28 +29,11 @@ android {
     }
 
     signingConfigs {
-        beta {
-            storeFile betaKeyFile.exists() ? betaKeyFile : debugKeyFile
-            storePassword betaKeyFile.exists() ? "marinavbeta" : "android"
-            keyAlias betaKeyFile.exists() ? "marinavbeta" : "androiddebugkey"
-            keyPassword betaKeyFile.exists() ? "marinavbeta" : "android"
-        }
-    }
-
-    // Deux applications dans le même code :
-    //  - stable : MarineNav   (com.figo.marinenav),      signature de release habituelle
-    //  - beta   : Marinavbeta (com.figo.marinenav.beta), signature distincte (voir ci-dessus)
-    flavorDimensions "channel"
-    productFlavors {
-        stable {
-            dimension "channel"
-        }
-        beta {
-            dimension "channel"
-            applicationIdSuffix ".beta"
-            versionNameSuffix "-beta"
-            // Nom affiché « Marinavbeta » : app/src/beta/res/values/strings.xml
-            signingConfig signingConfigs.beta
+        release {
+            storeFile releaseKeyFile.exists() ? releaseKeyFile : debugKeyFile
+            storePassword releaseKeyFile.exists() ? "marinavbeta" : "android"
+            keyAlias releaseKeyFile.exists() ? "marinavbeta" : "androiddebugkey"
+            keyPassword releaseKeyFile.exists() ? "marinavbeta" : "android"
         }
     }
 
@@ -54,6 +41,7 @@ android {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.release
         }
     }
 

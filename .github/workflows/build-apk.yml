@@ -29,35 +29,40 @@ jobs:
       - name: Clé de signature persistante
         run: |
           # Même clé à chaque build -> les nouveaux APK s'installent EN MISE À JOUR du précédent.
-          # La clé est générée au premier build puis versionnée dans le dépôt en base64
-          # (app/beta-key.b64) ; les builds suivants la réutilisent (signature stable).
-          if [ -f app/beta-key.b64 ]; then
-            base64 -d app/beta-key.b64 > app/beta-key.jks
+          # La clé est versionnée dans le dépôt en base64 (app/release-key.b64) ; si elle
+          # n'existe pas encore, l'ancienne clé beta (app/beta-key.b64) est reconvertie pour
+          # garder exactement la même signature, sinon une nouvelle clé est générée.
+          if [ -f app/release-key.b64 ]; then
+            base64 -d app/release-key.b64 > app/release-key.jks
             echo "Clé existante réutilisée : signature stable."
+          elif [ -f app/beta-key.b64 ]; then
+            base64 -d app/beta-key.b64 > app/release-key.jks
+            base64 -w 0 app/release-key.jks > app/release-key.b64
+            echo "Ancienne clé beta reconvertie : signature inchangée."
           else
-            keytool -genkeypair -keystore app/beta-key.jks \
+            keytool -genkeypair -keystore app/release-key.jks \
               -storepass marinavbeta -alias marinavbeta -keypass marinavbeta \
-              -dname "CN=MarineNav Beta,O=MarineNav,C=FR" -keyalg RSA -keysize 2048 -validity 10000
-            base64 -w 0 app/beta-key.jks > app/beta-key.b64
+              -dname "CN=MarineNav,O=MarineNav,C=FR" -keyalg RSA -keysize 2048 -validity 10000
+            base64 -w 0 app/release-key.jks > app/release-key.b64
             echo "Nouvelle clé générée (validité 10000 jours) : versionnée à la fin du build."
           fi
 
-      - name: Compilation des APK
-        run: gradle --no-daemon -PversionCode=$GITHUB_RUN_NUMBER assembleBetaDebug assembleBetaRelease assembleStableDebug
+      - name: Compilation de l'APK de release
+        run: gradle --no-daemon -PversionCode=$GITHUB_RUN_NUMBER assembleRelease
 
       - name: Versionner la clé de signature (premier build seulement)
         run: |
-          if git ls-files --error-unmatch app/beta-key.b64 >/dev/null 2>&1; then
+          if git ls-files --error-unmatch app/release-key.b64 >/dev/null 2>&1; then
             echo "Clé déjà versionnée."
           else
             git config user.name "ci-marinenav"
             git config user.email "ci-marinenav@users.noreply.github.com"
-            git add app/beta-key.b64
-            git commit -m "CI: clé de signature beta persistante [skip ci]"
+            git add app/release-key.b64
+            git commit -m "CI: clé de signature persistante [skip ci]"
             git push origin HEAD:main
           fi
 
-      - name: Upload des APK
+      - name: Upload de l'APK
         uses: actions/upload-artifact@v4
         with:
           name: marinenav-apks
