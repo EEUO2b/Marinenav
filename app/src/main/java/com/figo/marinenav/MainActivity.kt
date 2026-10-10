@@ -157,9 +157,9 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // Point de départ par défaut tant qu'aucune carte n'est chargée (zone de navigation habituelle : Corse).
-    private val defaultCenter = GeoPoint(41.9192, 8.7386) // Ajaccio
-    private val defaultZoom = 8.0
+    // Point de départ par défaut quand aucun point GPS n'a encore été mémorisé : le port de Bastia.
+    private val defaultCenter = GeoPoint(42.7028, 9.4374) // Bastia
+    private val defaultZoom = 13.0
 
     private val requestLocationPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -268,7 +268,7 @@ class MainActivity : AppCompatActivity() {
         // fabZoomIn/fabZoomOut (à gauche), dont on maîtrise la position sur tous les écrans.
         binding.mapView.setBuiltInZoomControls(false)
         // Au démarrage, la carte se cale sur le dernier point GPS connu de la session
-        // précédente, avec son dernier niveau de zoom ; sinon sur la zone par défaut (Corse).
+        // précédente, avec son dernier niveau de zoom ; sinon sur Bastia par défaut.
         val lastLat = prefs.lastKnownLatitude
         val lastLon = prefs.lastKnownLongitude
         if (!lastLat.isNaN() && !lastLon.isNaN()) {
