@@ -1,13 +1,16 @@
 package com.figo.marinenav
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
+import android.location.LocationManager
 import android.content.pm.PackageManager
 import android.content.res.Configuration as AndroidConfiguration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Point
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -17,6 +20,7 @@ import android.view.WindowManager
 import android.graphics.Rect
 import android.view.View
 import android.widget.EditText
+import android.widget.RadioGroup
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
@@ -40,6 +44,7 @@ import org.osmdroid.tileprovider.util.SimpleRegisterReceiver
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.overlay.MapEventsOverlay
 import org.osmdroid.views.overlay.Marker
+import org.osmdroid.views.overlay.Polygon
 import org.osmdroid.views.overlay.Polyline
 import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider
 import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
@@ -104,6 +109,11 @@ class MainActivity : AppCompatActivity() {
     private var routeLine: Polyline? = null
     private var draggingIndex: Int? = null
 
+    // Alarme de mouillage : marqueur du point d'ancrage et cercle du rayon affichés sur la carte.
+    private var anchorMarker: Marker? = null
+    private var anchorCircle: Polygon? = null
+    private var pendingAnchorRadius = 60f
+
     // Plusieurs cartes MBTiles peuvent être chargées en même temps : la 1ère de la liste est
     // prioritaire pour chaque tuile, les suivantes ne comblent que les trous de couverture.
     private var currentChartFiles: List<File> = emptyList()
@@ -142,6 +152,19 @@ class MainActivity : AppCompatActivity() {
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             if (granted) enableMyLocation() else
                 Toast.makeText(this, getString(R.string.permission_needed), Toast.LENGTH_LONG).show()
+        }
+
+    // Autorisations pour l'alarme de mouillage : notifications (Android 13+) et SMS éventuels,
+    // la position étant déjà demandée par la carte. On démarre dès que la position est accordée.
+    private val anchorPermissions =
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+            if (it[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
+                it[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+            ) {
+                startAnchorWatch(pendingAnchorRadius)
+            } else {
+                Toast.makeText(this, getString(R.string.permission_needed), Toast.LENGTH_LONG).show()
+            }
         }
 
     private val openSettings =
@@ -209,6 +232,10 @@ class MainActivity : AppCompatActivity() {
                 }
                 R.id.action_goto -> {
                     startGoToPicker()
+                    true
+                }
+                R.id.action_anchor -> {
+                    showAnchorDialog()
                     true
                 }
                 R.id.action_waypoints -> {
@@ -374,6 +401,121 @@ class MainActivity : AppCompatActivity() {
         setupPositionSource()
         updateConnections()
         showControls()
+    }
+
+    // ----- Alarme de mouillage : le GPS du téléphone surveille la position du bateau. -----
+
+    /** Ouvre le dialogue de l'alarme : démarrage avec choix du rayon, ou arrêt si elle est active. */
+    private fun showAnchorDialog() {
+        if (AnchorWatchService.active) {
+            AlertDialog.Builder(this)
+                .setTitle(R.string.anchor_watch_title)
+                .setMessage(
+                    AnchorWatchService.statusText
+                        ?: getString(R.string.anchor_started, AnchorWatchService.anchorRadius.toInt())
+                )
+                .setPositiveButton(R.string.anchor_stop) { _, _ -> stopAnchorWatch() }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+            return
+        }
+        val dialogView = layoutInflater.inflate(R.layout.dialog_anchor, null)
+        val radios = dialogView.findViewById<RadioGroup>(R.id.radioAnchorRadius)
+        AlertDialog.Builder(this)
+            .setTitle(R.string.anchor_watch_title)
+            .setView(dialogView)
+            .setPositiveButton(R.string.anchor_start) { _, _ ->
+                pendingAnchorRadius = when (radios.checkedRadioButtonId) {
+                    R.id.radioAnchor30 -> 30f
+                    R.id.radioAnchor100 -> 100f
+                    else -> 60f
+                }
+                startAnchorWatchWithPermissions(pendingAnchorRadius)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    /** Demande les autorisations utiles (position, notifications, SMS) avant de démarrer. */
+    private fun startAnchorWatchWithPermissions(radius: Float) {
+        pendingAnchorRadius = radius
+        val wanted = mutableListOf<String>()
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED)
+            wanted.add(Manifest.permission.ACCESS_FINE_LOCATION)
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) wanted.add(Manifest.permission.POST_NOTIFICATIONS)
+        if (prefs.anchorSmsEnabled && prefs.anchorSmsNumber.isNotBlank() &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED
+        ) wanted.add(Manifest.permission.SEND_SMS)
+        if (wanted.isEmpty()) startAnchorWatch(radius)
+        else anchorPermissions.launch(wanted.toTypedArray())
+    }
+
+    /** Démarre la surveillance : le point d'ancrage est la dernière position GPS connue du téléphone. */
+    private fun startAnchorWatch(radius: Float) {
+        var lat = Double.NaN
+        var lon = Double.NaN
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+            try {
+                val lm = getSystemService(Context.LOCATION_SERVICE) as LocationManager
+                val last = listOf(
+                    LocationManager.GPS_PROVIDER,
+                    LocationManager.NETWORK_PROVIDER,
+                    LocationManager.PASSIVE_PROVIDER
+                ).mapNotNull { lm.getLastKnownLocation(it) }
+                    .maxByOrNull { it.time }
+                if (last != null && System.currentTimeMillis() - last.time < 15 * 60 * 1000L) {
+                    lat = last.latitude
+                    lon = last.longitude
+                }
+            } catch (_: SecurityException) { }
+        }
+        ContextCompat.startForegroundService(
+            this,
+            Intent(this, AnchorWatchService::class.java)
+                .putExtra(AnchorWatchService.EXTRA_LAT, lat)
+                .putExtra(AnchorWatchService.EXTRA_LON, lon)
+                .putExtra(AnchorWatchService.EXTRA_RADIUS, radius)
+        )
+        Toast.makeText(this, getString(R.string.anchor_started, radius.toInt()), Toast.LENGTH_LONG).show()
+        updateAnchorOverlay()
+    }
+
+    /** Arrête la surveillance de mouillage. */
+    private fun stopAnchorWatch() {
+        stopService(Intent(this, AnchorWatchService::class.java))
+        updateAnchorOverlay()
+    }
+
+    /** Affiche (ou retire) le marqueur du point d'ancrage et le cercle du rayon sur la carte. */
+    private fun updateAnchorOverlay() {
+        if (AnchorWatchService.active && AnchorWatchService.anchorSet) {
+            if (anchorCircle == null) {
+                val circle = Polygon().apply {
+                    outlinePaint.color = Color.rgb(255, 102, 0)
+                    outlinePaint.strokeWidth = 3f
+                    fillPaint.color = Color.argb(30, 255, 102, 0)
+                }
+                anchorCircle = circle
+                binding.mapView.overlays.add(circle)
+                val marker = Marker(binding.mapView)
+                anchorMarker = marker
+                binding.mapView.overlays.add(marker)
+            }
+            val center = GeoPoint(AnchorWatchService.anchorLat, AnchorWatchService.anchorLon)
+            anchorCircle?.points = Polygon.pointsAsCircle(center, AnchorWatchService.anchorRadius.toDouble())
+            anchorMarker?.position = center
+            anchorMarker?.title = getString(R.string.anchor_watch_title)
+            anchorMarker?.snippet =
+                getString(R.string.anchor_marker_snippet, AnchorWatchService.anchorRadius.toInt())
+        } else {
+            anchorCircle?.let { binding.mapView.overlays.remove(it) }
+            anchorMarker?.let { binding.mapView.overlays.remove(it) }
+            anchorCircle = null
+            anchorMarker = null
+        }
+        binding.mapView.invalidate()
     }
 
     /** La position du bateau vient de la passerelle (réglage) ou du bateau simulé (mode démo). */
@@ -1467,6 +1609,7 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         binding.mapView.onResume()
         locationOverlay?.enableMyLocation()
+        updateAnchorOverlay()
     }
 
     override fun onPause() {

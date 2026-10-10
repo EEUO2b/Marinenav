@@ -155,4 +155,38 @@
     <string name="crash_report_title">Plantage précédent</string>
     <string name="crash_report_copy">Copier</string>
     <string name="settings_keep_screen_on">Garder l\'écran allumé</string>
+
+    <!-- Alarme de mouillage : le GPS du téléphone surveille la position du bateau à l'ancre -->
+    <string name="menu_anchor">Alarme de mouillage</string>
+    <string name="anchor_watch_title">Alarme de mouillage</string>
+    <string name="anchor_dialog_hint">Le GPS du téléphone surveille la position du bateau : s'il sort du rayon choisi autour du point d\'ancrage, l\'alarme sonne et un SMS / e-mail peut être envoyé. Le téléphone doit donc rester à bord.</string>
+    <string name="anchor_radius_30">30 m</string>
+    <string name="anchor_radius_60">60 m</string>
+    <string name="anchor_radius_100">100 m</string>
+    <string name="anchor_start">Démarrer</string>
+    <string name="anchor_stop">Arrêter la surveillance</string>
+    <string name="anchor_notification_stop">Arrêter</string>
+    <string name="anchor_started">Surveillance de mouillage active (rayon %1$d m).</string>
+    <string name="anchor_status_starting">Démarrage : attente du GPS…</string>
+    <string name="anchor_status_grace_fmt">Position OK. Période de grâce : alarme possible dans %1$d min.</string>
+    <string name="anchor_status_ok_fmt">OK : %1$d m du point d\'ancrage (rayon %2$d m)</string>
+    <string name="anchor_status_alarm_fmt">HORS DU RAYON : %1$d m du point d\'ancrage !</string>
+    <string name="anchor_status_gps_lost">GPS perdu : aucune position reçue depuis plusieurs minutes !</string>
+    <string name="anchor_alert_title">Alarme de mouillage !</string>
+    <string name="anchor_alert_sms">ALERTE MOUILLAGE : le bateau est sorti du rayon de %1$d m (distance %2$d m). Position : %3$s</string>
+    <string name="anchor_alert_email_subject">Alerte mouillage : bateau hors du rayon</string>
+    <string name="anchor_alert_email_body">Le bateau est sorti du cercle de mouillage.\n\nDistance au point d\'ancrage : %1$d m (rayon : %2$d m)\nPosition : %3$s\n\n— Envoyé par MarineNav</string>
+    <string name="anchor_marker_snippet">Point d\'ancrage · rayon %1$d m</string>
+    <string name="anchor_channel_status">Surveillance de mouillage</string>
+    <string name="anchor_channel_alarm">Alarme de mouillage</string>
+    <string name="settings_anchor_title">Alarme de mouillage</string>
+    <string name="settings_anchor_hint">À activer dans le menu ⋮ de la carte une fois au mouillage. Si le bateau sort du rayon choisi, l\'alarme sonore se déclenche (et un SMS / e-mail peut être envoyé).</string>
+    <string name="settings_anchor_sms">Alerte par SMS (vers un seul numéro)</string>
+    <string name="settings_anchor_sms_number">Numéro pour les SMS (+33…)</string>
+    <string name="settings_anchor_email">Alerte par e-mail</string>
+    <string name="settings_anchor_email_to">Adresse e-mail destinataire</string>
+    <string name="settings_anchor_smtp_host">Serveur SMTP (ex. smtp.gmail.com)</string>
+    <string name="settings_anchor_smtp_port">Port SMTP (587)</string>
+    <string name="settings_anchor_smtp_user">Utilisateur SMTP (souvent votre adresse e-mail)</string>
+    <string name="settings_anchor_smtp_pass">Mot de passe SMTP (mot de passe d\'application)</string>
 </resources>

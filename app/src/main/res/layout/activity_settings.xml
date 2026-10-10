@@ -372,6 +372,77 @@
             android:textSize="12sp"
             android:alpha="0.7" />
 
+        <!-- Alarme de mouillage : le GPS du téléphone surveille la position du bateau. -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="@string/settings_anchor_title"
+            android:textStyle="bold"
+            android:textSize="16sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/settings_anchor_hint"
+            android:textSize="12sp"
+            android:alpha="0.7" />
+
+        <CheckBox
+            android:id="@+id/checkAnchorSms"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/settings_anchor_sms" />
+
+        <EditText
+            android:id="@+id/editAnchorSmsNumber"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="phone"
+            android:hint="@string/settings_anchor_sms_number" />
+
+        <CheckBox
+            android:id="@+id/checkAnchorEmail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/settings_anchor_email" />
+
+        <EditText
+            android:id="@+id/editAnchorEmailTo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textEmailAddress"
+            android:hint="@string/settings_anchor_email_to" />
+
+        <EditText
+            android:id="@+id/editSmtpHost"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textUri"
+            android:hint="@string/settings_anchor_smtp_host" />
+
+        <EditText
+            android:id="@+id/editSmtpPort"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="number"
+            android:hint="@string/settings_anchor_smtp_port" />
+
+        <EditText
+            android:id="@+id/editSmtpUser"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textEmailAddress"
+            android:hint="@string/settings_anchor_smtp_user" />
+
+        <EditText
+            android:id="@+id/editSmtpPass"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textPassword"
+            android:hint="@string/settings_anchor_smtp_pass" />
+
         <Button
             android:id="@+id/btnSave"
             android:layout_width="match_parent"

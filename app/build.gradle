@@ -89,5 +89,9 @@ dependencies {
     // Pont vers la montre Garmin (voir GarminBridge.kt et le projet séparé PiloteWatch/)
     implementation 'com.garmin.connectiq:ciq-companion-app-sdk:2.3.0'
 
+    // Envoi des e-mails d'alerte de mouillage par SMTP/TLS (voir AnchorWatchService.kt).
+    implementation 'com.sun.mail:android-mail:1.6.7'
+    implementation 'com.sun.mail:android-activation:1.6.7'
+
     testImplementation 'junit:junit:4.13.2'
 }

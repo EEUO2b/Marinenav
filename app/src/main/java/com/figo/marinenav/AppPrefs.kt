@@ -151,6 +151,40 @@ class AppPrefs(context: Context) {
         get() = prefs.getBoolean(KEY_KEEP_SCREEN_ON, false)
         set(value) = prefs.edit().putBoolean(KEY_KEEP_SCREEN_ON, value).apply()
 
+    // Alarme de mouillage : alerte SMS + e-mail si le bateau sort du rayon choisi
+    // (le rayon, lui, est choisi au moment de démarrer la surveillance).
+    var anchorSmsEnabled: Boolean
+        get() = prefs.getBoolean(KEY_ANCHOR_SMS, false)
+        set(value) = prefs.edit().putBoolean(KEY_ANCHOR_SMS, value).apply()
+
+    var anchorSmsNumber: String
+        get() = prefs.getString(KEY_ANCHOR_SMS_NUMBER, "") ?: ""
+        set(value) = prefs.edit().putString(KEY_ANCHOR_SMS_NUMBER, value).apply()
+
+    var anchorEmailEnabled: Boolean
+        get() = prefs.getBoolean(KEY_ANCHOR_EMAIL, false)
+        set(value) = prefs.edit().putBoolean(KEY_ANCHOR_EMAIL, value).apply()
+
+    var anchorEmailTo: String
+        get() = prefs.getString(KEY_ANCHOR_EMAIL_TO, "") ?: ""
+        set(value) = prefs.edit().putString(KEY_ANCHOR_EMAIL_TO, value).apply()
+
+    var anchorSmtpHost: String
+        get() = prefs.getString(KEY_ANCHOR_SMTP_HOST, "") ?: ""
+        set(value) = prefs.edit().putString(KEY_ANCHOR_SMTP_HOST, value).apply()
+
+    var anchorSmtpPort: Int
+        get() = prefs.getInt(KEY_ANCHOR_SMTP_PORT, 587)
+        set(value) = prefs.edit().putInt(KEY_ANCHOR_SMTP_PORT, value).apply()
+
+    var anchorSmtpUser: String
+        get() = prefs.getString(KEY_ANCHOR_SMTP_USER, "") ?: ""
+        set(value) = prefs.edit().putString(KEY_ANCHOR_SMTP_USER, value).apply()
+
+    var anchorSmtpPass: String
+        get() = prefs.getString(KEY_ANCHOR_SMTP_PASS, "") ?: ""
+        set(value) = prefs.edit().putString(KEY_ANCHOR_SMTP_PASS, value).apply()
+
     companion object {
         private const val KEY_PANEL_FRAC_LAND = "panel_fraction_land"
         private const val KEY_PANEL_FRAC_PORT = "panel_fraction_port"
@@ -164,6 +198,14 @@ class AppPrefs(context: Context) {
         private const val KEY_BLOCK_SCALE = "pilot_block_scale"
         private const val KEY_GARMIN = "garmin_enabled"
         private const val KEY_KEEP_SCREEN_ON = "keep_screen_on"
+        private const val KEY_ANCHOR_SMS = "anchor_sms"
+        private const val KEY_ANCHOR_SMS_NUMBER = "anchor_sms_number"
+        private const val KEY_ANCHOR_EMAIL = "anchor_email"
+        private const val KEY_ANCHOR_EMAIL_TO = "anchor_email_to"
+        private const val KEY_ANCHOR_SMTP_HOST = "anchor_smtp_host"
+        private const val KEY_ANCHOR_SMTP_PORT = "anchor_smtp_port"
+        private const val KEY_ANCHOR_SMTP_USER = "anchor_smtp_user"
+        private const val KEY_ANCHOR_SMTP_PASS = "anchor_smtp_pass"
         private const val ORDER_SEPARATOR = "\u0001"
         private const val KEY_CHART_ORDER = "chart_order"
         private const val KEY_NAV_BANNER_FIELDS = "nav_banner_fields"

@@ -10,6 +10,16 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
+    <!-- Alarme de mouillage : service de localisation en avant-plan, alarme sonore + vibration,
+         alerte SMS et e-mail si le bateau sort du rayon choisi. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.SEND_SMS" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+
     <!-- Requis à partir d'Android 11 pour que le Connect IQ Mobile SDK puisse détecter et parler à
          Garmin Connect Mobile (pont vers la montre, voir GarminBridge.kt). -->
     <queries>
@@ -26,6 +36,12 @@
         <activity
             android:name=".SettingsActivity"
             android:exported="false" />
+
+        <!-- Surveillance de mouillage : service avant-plan qui suit le GPS du téléphone. -->
+        <service
+            android:name=".AnchorWatchService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
 
         <activity
             android:name=".MainActivity"

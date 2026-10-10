@@ -34,6 +34,11 @@
         android:title="@string/menu_demo"
         app:showAsAction="never" />
 
+    <item
+        android:id="@+id/action_anchor"
+        android:title="@string/menu_anchor"
+        app:showAsAction="never" />
+
     <!-- Menu des trois petits points -->
     <item
         android:id="@+id/action_waypoints"

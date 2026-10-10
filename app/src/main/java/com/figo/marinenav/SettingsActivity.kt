@@ -69,6 +69,14 @@ class SettingsActivity : AppCompatActivity() {
         binding.checkKeepScreenOn.isChecked = prefs.keepScreenOn
         binding.checkShowLogs.isChecked = prefs.showLogs
         binding.checkGarmin.isChecked = prefs.garminEnabled
+        binding.checkAnchorSms.isChecked = prefs.anchorSmsEnabled
+        binding.editAnchorSmsNumber.setText(prefs.anchorSmsNumber)
+        binding.checkAnchorEmail.isChecked = prefs.anchorEmailEnabled
+        binding.editAnchorEmailTo.setText(prefs.anchorEmailTo)
+        binding.editSmtpHost.setText(prefs.anchorSmtpHost)
+        binding.editSmtpPort.setText(prefs.anchorSmtpPort.toString())
+        binding.editSmtpUser.setText(prefs.anchorSmtpUser)
+        binding.editSmtpPass.setText(prefs.anchorSmtpPass)
         setupScaleSeekBars()
 
         binding.editBoatName.setText(prefs.boatName)
@@ -102,6 +110,14 @@ class SettingsActivity : AppCompatActivity() {
             prefs.keepScreenOn = binding.checkKeepScreenOn.isChecked
             prefs.showLogs = binding.checkShowLogs.isChecked
             prefs.garminEnabled = binding.checkGarmin.isChecked
+            prefs.anchorSmsEnabled = binding.checkAnchorSms.isChecked
+            prefs.anchorSmsNumber = binding.editAnchorSmsNumber.text?.toString()?.trim() ?: ""
+            prefs.anchorEmailEnabled = binding.checkAnchorEmail.isChecked
+            prefs.anchorEmailTo = binding.editAnchorEmailTo.text?.toString()?.trim() ?: ""
+            prefs.anchorSmtpHost = binding.editSmtpHost.text?.toString()?.trim() ?: ""
+            prefs.anchorSmtpPort = binding.editSmtpPort.text?.toString()?.trim()?.toIntOrNull()?.takeIf { it in 1..65535 } ?: 587
+            prefs.anchorSmtpUser = binding.editSmtpUser.text?.toString()?.trim() ?: ""
+            prefs.anchorSmtpPass = binding.editSmtpPass.text?.toString() ?: ""
             prefs.blockScale = 0.7f + binding.seekBlockScale.progress / 100f
             prefs.compassScale = 0.5f + binding.seekCompassScale.progress / 100f
 
