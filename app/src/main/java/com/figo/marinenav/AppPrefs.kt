@@ -1,0 +1,173 @@
+package com.figo.marinenav
+
+import android.content.Context
+
+/**
+ * Petit wrapper autour des SharedPreferences : source de position, connexion à la passerelle NMEA
+ * (partagée entre la carte, le pilote ST2000 et l'affichage des données NMEA), paramètres du bateau
+ * et réglages d'affichage du panneau pilote.
+ */
+class AppPrefs(context: Context) {
+    private val prefs = context.getSharedPreferences("marinenav_prefs", Context.MODE_PRIVATE)
+
+    enum class Source { INTERNAL, GATEWAY }
+    enum class Protocol { TCP, UDP }
+
+    var source: Source
+        get() = if (prefs.getString(KEY_SOURCE, "internal") == "gateway") Source.GATEWAY else Source.INTERNAL
+        set(value) = prefs.edit()
+            .putString(KEY_SOURCE, if (value == Source.GATEWAY) "gateway" else "internal")
+            .apply()
+
+    var gatewayHost: String
+        get() = prefs.getString(KEY_HOST, "192.168.1.1") ?: "192.168.1.1"
+        set(value) = prefs.edit().putString(KEY_HOST, value).apply()
+
+    var gatewayPort: Int
+        get() = prefs.getInt(KEY_PORT, 2000)
+        set(value) = prefs.edit().putInt(KEY_PORT, value).apply()
+
+    /** Port d'écoute du téléphone, utilisé seulement en UDP ; par défaut le même que le port de la passerelle. */
+    var gatewayListenPort: Int
+        get() = prefs.getInt(KEY_LISTEN_PORT, 0).takeIf { it in 1..65535 } ?: gatewayPort
+        set(value) = prefs.edit().putInt(KEY_LISTEN_PORT, value).apply()
+
+    var gatewayProtocol: Protocol
+        get() = if (prefs.getString(KEY_PROTOCOL, "tcp") == "udp") Protocol.UDP else Protocol.TCP
+        set(value) = prefs.edit()
+            .putString(KEY_PROTOCOL, if (value == Protocol.TCP) "tcp" else "udp")
+            .apply()
+
+    // --- Paramètres bateau ---
+
+    var boatName: String
+        get() = prefs.getString(KEY_BOAT_NAME, "") ?: ""
+        set(value) = prefs.edit().putString(KEY_BOAT_NAME, value).apply()
+
+    var boatLengthM: Float
+        get() = prefs.getFloat(KEY_BOAT_LENGTH, 0f)
+        set(value) = prefs.edit().putFloat(KEY_BOAT_LENGTH, value).apply()
+
+    var boatDraftM: Float
+        get() = prefs.getFloat(KEY_BOAT_DRAFT, 0f)
+        set(value) = prefs.edit().putFloat(KEY_BOAT_DRAFT, value).apply()
+
+    /** Vitesse de croisière en nœuds, utilisée pour estimer la durée d'une route en préparation. */
+    var cruisingSpeedKn: Float
+        get() = prefs.getFloat(KEY_CRUISING_SPEED, 6f)
+        set(value) = prefs.edit().putFloat(KEY_CRUISING_SPEED, value).apply()
+
+    /**
+     * Ordre de priorité des cartes MBTiles chargées, par nom de fichier (la 1ère de la liste est
+     * prioritaire à l'affichage et pour le routage). Les noms sont séparés par un caractère qui
+     * ne peut pas apparaître dans un nom de fichier Android, pour ne pas dépendre d'un séparateur
+     * qu'un nom de carte pourrait contenir.
+     */
+    var chartOrder: List<String>
+        get() = prefs.getString(KEY_CHART_ORDER, null)
+            ?.split(ORDER_SEPARATOR)
+            ?.filter { it.isNotEmpty() }
+            ?: emptyList()
+        set(value) = prefs.edit().putString(KEY_CHART_ORDER, value.joinToString(ORDER_SEPARATOR)).apply()
+
+    // --- Éléments affichés dans le bandeau du mode navigation ---
+
+    /** Un des 6 renseignements qu'on peut choisir d'afficher dans le bandeau navigation. */
+    enum class NavField { SPEED, TIME_NEXT_WP, DIST_NEXT_WP, TIME_ARRIVAL, DIST_ARRIVAL, ETA_CLOCK }
+
+    /**
+     * Jusqu'à 3 éléments à afficher dans le bandeau navigation, dans l'ordre choisi par
+     * l'utilisateur. Par défaut : vitesse, distance avant arrivée, temps avant arrivée — ce que
+     * montrait le bandeau avant que ce choix existe.
+     */
+    var navBannerFields: List<NavField>
+        get() {
+            val saved = prefs.getString(KEY_NAV_BANNER_FIELDS, null)
+                ?.split(ORDER_SEPARATOR)
+                ?.mapNotNull { name -> NavField.values().firstOrNull { it.name == name } }
+            return if (saved.isNullOrEmpty()) {
+                listOf(NavField.SPEED, NavField.DIST_ARRIVAL, NavField.TIME_ARRIVAL)
+            } else {
+                saved.take(3)
+            }
+        }
+        set(value) = prefs.edit()
+            .putString(KEY_NAV_BANNER_FIELDS, value.take(3).joinToString(ORDER_SEPARATOR) { it.name })
+            .apply()
+
+    // --- Panneau pilote / données NMEA ---
+
+    /** Apparence de l'appli : suit le téléphone, clair ou sombre (s'applique à toute l'appli). */
+    var themeMode: ThemeMode
+        get() = ThemeMode.fromName(prefs.getString(KEY_THEME, null))
+        set(value) = prefs.edit().putString(KEY_THEME, value.name).apply()
+
+    /** Le panneau du pilote automatique est ouvert (réaffiché au prochain lancement). */
+    var pilotPanelOpen: Boolean
+        get() = prefs.getBoolean(KEY_PILOT_OPEN, false)
+        set(value) = prefs.edit().putBoolean(KEY_PILOT_OPEN, value).apply()
+
+    /** Le panneau des données NMEA est ouvert. */
+    var nmeaPanelOpen: Boolean
+        get() = prefs.getBoolean(KEY_NMEA_OPEN, false)
+        set(value) = prefs.edit().putBoolean(KEY_NMEA_OPEN, value).apply()
+
+    /** Messages de diagnostic (dernier envoi, état du pilote non partagé) sous les boutons. */
+    var showLogs: Boolean
+        get() = prefs.getBoolean(KEY_SHOW_LOGS, true)
+        set(value) = prefs.edit().putBoolean(KEY_SHOW_LOGS, value).apply()
+
+    /** Boussole affichée (sinon le cap s'affiche en grands chiffres). */
+    var showCompass: Boolean
+        get() = prefs.getBoolean(KEY_SHOW_COMPASS, true)
+        set(value) = prefs.edit().putBoolean(KEY_SHOW_COMPASS, value).apply()
+
+    /** Taille de la boussole dans le bloc (1,0 = normale). */
+    var compassScale: Float
+        get() = prefs.getFloat(KEY_COMPASS_SCALE, 1f).coerceIn(0.5f, 1.4f)
+        set(value) = prefs.edit().putFloat(KEY_COMPASS_SCALE, value.coerceIn(0.5f, 1.4f)).apply()
+
+    /** Taille de tout le bloc d'instruments du pilote (1,0 = normale). */
+    var blockScale: Float
+        get() = prefs.getFloat(KEY_BLOCK_SCALE, 1f).coerceIn(0.7f, 1.5f)
+        set(value) = prefs.edit().putFloat(KEY_BLOCK_SCALE, value.coerceIn(0.7f, 1.5f)).apply()
+
+    /** Part de l'écran occupée par le panneau en paysage (largeur) et en portrait (hauteur), réglée en faisant glisser la séparation. */
+    var panelFractionLand: Float
+        get() = prefs.getFloat(KEY_PANEL_FRAC_LAND, 0.45f).coerceIn(0.25f, 0.70f)
+        set(value) = prefs.edit().putFloat(KEY_PANEL_FRAC_LAND, value.coerceIn(0.25f, 0.70f)).apply()
+
+    var panelFractionPort: Float
+        get() = prefs.getFloat(KEY_PANEL_FRAC_PORT, 0.55f).coerceIn(0.20f, 0.75f)
+        set(value) = prefs.edit().putFloat(KEY_PANEL_FRAC_PORT, value.coerceIn(0.20f, 0.75f)).apply()
+
+    /** Synchronisation avec la montre Garmin (PiloteWatch), désactivée par défaut. */
+    var garminEnabled: Boolean
+        get() = prefs.getBoolean(KEY_GARMIN, false)
+        set(value) = prefs.edit().putBoolean(KEY_GARMIN, value).apply()
+
+    companion object {
+        private const val KEY_PANEL_FRAC_LAND = "panel_fraction_land"
+        private const val KEY_PANEL_FRAC_PORT = "panel_fraction_port"
+        private const val KEY_LISTEN_PORT = "gateway_listen_port"
+        private const val KEY_THEME = "theme_mode"
+        private const val KEY_PILOT_OPEN = "pilot_panel_open"
+        private const val KEY_NMEA_OPEN = "nmea_panel_open"
+        private const val KEY_SHOW_LOGS = "pilot_show_logs"
+        private const val KEY_SHOW_COMPASS = "pilot_show_compass"
+        private const val KEY_COMPASS_SCALE = "pilot_compass_scale"
+        private const val KEY_BLOCK_SCALE = "pilot_block_scale"
+        private const val KEY_GARMIN = "garmin_enabled"
+        private const val ORDER_SEPARATOR = "\u0001"
+        private const val KEY_CHART_ORDER = "chart_order"
+        private const val KEY_NAV_BANNER_FIELDS = "nav_banner_fields"
+        private const val KEY_SOURCE = "position_source"
+        private const val KEY_HOST = "gateway_host"
+        private const val KEY_PORT = "gateway_port"
+        private const val KEY_PROTOCOL = "gateway_protocol"
+        private const val KEY_BOAT_NAME = "boat_name"
+        private const val KEY_BOAT_LENGTH = "boat_length_m"
+        private const val KEY_BOAT_DRAFT = "boat_draft_m"
+        private const val KEY_CRUISING_SPEED = "cruising_speed_kn"
+    }
+}

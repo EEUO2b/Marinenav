@@ -1,0 +1,244 @@
+package com.figo.marinenav
+
+import android.net.Uri
+import android.os.Bundle
+import android.view.Gravity
+import android.view.View
+import android.widget.Button
+import android.widget.CheckBox
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.widget.SeekBar
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import com.figo.marinenav.databinding.ActivitySettingsBinding
+
+class SettingsActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivitySettingsBinding
+    private lateinit var prefs: AppPrefs
+
+    // Sélection multiple : on peut charger plusieurs cartes MBTiles d'un coup, par ex. une carte
+    // détaillée d'un mouillage posée sur une carte plus large qui couvre le reste de la zone.
+    private val pickMbtilesFiles =
+        registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris: List<Uri> ->
+            if (uris.isEmpty()) return@registerForActivityResult
+            var ok = 0
+            uris.forEach { uri -> if (ChartStore.addFrom(this, uri) != null) ok++ }
+            val message = if (ok > 0) R.string.settings_chart_saved else R.string.chart_load_error
+            Toast.makeText(this, getString(message), Toast.LENGTH_SHORT).show()
+            refreshChartList()
+        }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivitySettingsBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        title = getString(R.string.menu_settings)
+
+        prefs = AppPrefs(this)
+
+        binding.btnLoadChart.setOnClickListener {
+            pickMbtilesFiles.launch(arrayOf("*/*"))
+        }
+        refreshChartList()
+
+        if (prefs.source == AppPrefs.Source.GATEWAY) {
+            binding.radioSourceGateway.isChecked = true
+        } else {
+            binding.radioSourceInternal.isChecked = true
+        }
+        binding.editHost.setText(prefs.gatewayHost)
+        binding.editPort.setText(prefs.gatewayPort.toString())
+        if (prefs.gatewayProtocol == AppPrefs.Protocol.TCP) {
+            binding.radioProtocolTcp.isChecked = true
+        } else {
+            binding.radioProtocolUdp.isChecked = true
+        }
+
+        val stored = prefs.gatewayListenPort
+        if (stored != prefs.gatewayPort) binding.editListenPort.setText(stored.toString())
+
+        when (prefs.themeMode) {
+            ThemeMode.SYSTEM -> binding.radioThemeSystem.isChecked = true
+            ThemeMode.LIGHT -> binding.radioThemeLight.isChecked = true
+            ThemeMode.DARK -> binding.radioThemeDark.isChecked = true
+        }
+        binding.checkShowCompass.isChecked = prefs.showCompass
+        binding.checkShowLogs.isChecked = prefs.showLogs
+        binding.checkGarmin.isChecked = prefs.garminEnabled
+        setupScaleSeekBars()
+
+        binding.editBoatName.setText(prefs.boatName)
+        if (prefs.boatLengthM > 0f) binding.editBoatLength.setText(prefs.boatLengthM.toString())
+        if (prefs.boatDraftM > 0f) binding.editBoatDraft.setText(prefs.boatDraftM.toString())
+        binding.editCruisingSpeed.setText(prefs.cruisingSpeedKn.toString())
+        setupNavFieldCheckboxes()
+
+        binding.btnSave.setOnClickListener {
+            prefs.source = if (binding.radioSourceGateway.isChecked)
+                AppPrefs.Source.GATEWAY else AppPrefs.Source.INTERNAL
+            binding.editHost.text?.toString()?.trim()?.takeIf { it.isNotEmpty() }?.let {
+                prefs.gatewayHost = it
+            }
+            binding.editPort.text?.toString()?.trim()?.toIntOrNull()?.let {
+                prefs.gatewayPort = it
+            }
+            prefs.gatewayProtocol = if (binding.radioProtocolTcp.isChecked)
+                AppPrefs.Protocol.TCP else AppPrefs.Protocol.UDP
+
+            // Vide = même port que la passerelle (enregistré à 0).
+            prefs.gatewayListenPort = binding.editListenPort.text?.toString()?.trim()
+                ?.toIntOrNull()?.takeIf { it in 1..65535 } ?: 0
+
+            prefs.themeMode = when {
+                binding.radioThemeLight.isChecked -> ThemeMode.LIGHT
+                binding.radioThemeDark.isChecked -> ThemeMode.DARK
+                else -> ThemeMode.SYSTEM
+            }
+            prefs.showCompass = binding.checkShowCompass.isChecked
+            prefs.showLogs = binding.checkShowLogs.isChecked
+            prefs.garminEnabled = binding.checkGarmin.isChecked
+            prefs.blockScale = 0.7f + binding.seekBlockScale.progress / 100f
+            prefs.compassScale = 0.5f + binding.seekCompassScale.progress / 100f
+
+            prefs.boatName = binding.editBoatName.text?.toString()?.trim() ?: ""
+            binding.editBoatLength.text?.toString()?.trim()?.toFloatOrNull()?.let {
+                prefs.boatLengthM = it
+            }
+            binding.editBoatDraft.text?.toString()?.trim()?.toFloatOrNull()?.let {
+                prefs.boatDraftM = it
+            }
+            binding.editCruisingSpeed.text?.toString()?.trim()?.toFloatOrNull()?.let {
+                prefs.cruisingSpeedKn = it
+            }
+            prefs.navBannerFields = navFieldCheckboxPairs().filter { it.first.isChecked }.map { it.second }
+            finish()
+        }
+    }
+
+    /** Curseurs de taille du bloc pilote (70-150 %) et de la boussole (50-140 %), avec leur valeur en clair. */
+    private fun setupScaleSeekBars() {
+        fun bind(seek: SeekBar, label: TextView, base: Float, current: Float, formatRes: Int) {
+            seek.progress = Math.round((current - base) * 100f).coerceIn(0, seek.max)
+            label.text = getString(formatRes, Math.round((base + seek.progress / 100f) * 100f))
+            seek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(bar: SeekBar?, progress: Int, fromUser: Boolean) {
+                    label.text = getString(formatRes, Math.round((base + progress / 100f) * 100f))
+                }
+
+                override fun onStartTrackingTouch(bar: SeekBar?) {}
+
+                override fun onStopTrackingTouch(bar: SeekBar?) {}
+            })
+        }
+        bind(binding.seekBlockScale, binding.txtBlockScale, 0.7f, prefs.blockScale, R.string.settings_block_scale_fmt)
+        bind(binding.seekCompassScale, binding.txtCompassScale, 0.5f, prefs.compassScale, R.string.settings_compass_scale_fmt)
+    }
+
+    /**
+     * Les 6 cases à cocher du bandeau navigation, dans le même ordre que les CheckBox du layout
+     * (et donc que [AppPrefs.NavField]) : c'est cet ordre qui détermine l'ordre d'affichage dans
+     * le bandeau une fois les cases sauvegardées.
+     */
+    private fun navFieldCheckboxPairs(): List<Pair<CheckBox, AppPrefs.NavField>> = listOf(
+        binding.checkNavFieldSpeed to AppPrefs.NavField.SPEED,
+        binding.checkNavFieldTimeNextWp to AppPrefs.NavField.TIME_NEXT_WP,
+        binding.checkNavFieldDistNextWp to AppPrefs.NavField.DIST_NEXT_WP,
+        binding.checkNavFieldTimeArrival to AppPrefs.NavField.TIME_ARRIVAL,
+        binding.checkNavFieldDistArrival to AppPrefs.NavField.DIST_ARRIVAL,
+        binding.checkNavFieldEtaClock to AppPrefs.NavField.ETA_CLOCK
+    )
+
+    /**
+     * Pré-coche les cases déjà choisies, et limite la sélection à 3 éléments maximum (et 1
+     * minimum) en repoussant tout de suite un choix qui dépasserait cette limite, avec un petit
+     * message d'explication.
+     */
+    private fun setupNavFieldCheckboxes() {
+        val pairs = navFieldCheckboxPairs()
+        val current = prefs.navBannerFields
+        pairs.forEach { (box, field) -> box.isChecked = field in current }
+
+        pairs.forEach { (box, _) ->
+            box.setOnCheckedChangeListener { button, isChecked ->
+                val checkedCount = pairs.count { it.first.isChecked }
+                when {
+                    isChecked && checkedCount > 3 -> {
+                        button.isChecked = false
+                        Toast.makeText(this, getString(R.string.settings_nav_fields_max_reached), Toast.LENGTH_SHORT).show()
+                    }
+                    !isChecked && checkedCount == 0 -> {
+                        button.isChecked = true
+                        Toast.makeText(this, getString(R.string.settings_nav_fields_min_reached), Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+        }
+    }
+
+    /** Reconstruit la liste des cartes chargées affichée sous le bouton "Charger une carte". */
+    private fun refreshChartList() {
+        val container = binding.chartListContainer
+        container.removeAllViews()
+        val charts = ChartStore.list(this)
+
+        if (charts.isEmpty()) {
+            container.addView(TextView(this).apply {
+                text = getString(R.string.settings_chart_list_empty)
+                textSize = 13f
+                alpha = 0.7f
+            })
+            return
+        }
+
+        val density = resources.displayMetrics.density
+        charts.forEachIndexed { index, file ->
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(0, (4 * density).toInt(), 0, (4 * density).toInt())
+            }
+
+            val label = TextView(this).apply {
+                // La 1ère carte de la liste est signalée : c'est elle qui est prioritaire.
+                text = if (index == 0) "★ ${file.name}" else file.name
+                textSize = 14f
+                ellipsize = android.text.TextUtils.TruncateAt.MIDDLE
+                maxLines = 1
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            row.addView(label)
+
+            if (index > 0) {
+                row.addView(Button(this).apply {
+                    text = "↑"
+                    contentDescription = getString(R.string.settings_chart_move_up)
+                    minWidth = 0
+                    minimumWidth = 0
+                    setPadding((12 * density).toInt(), 0, (12 * density).toInt(), 0)
+                    setOnClickListener {
+                        ChartStore.moveUp(this@SettingsActivity, file)
+                        refreshChartList()
+                    }
+                })
+            }
+
+            row.addView(Button(this).apply {
+                text = getString(R.string.action_delete)
+                setOnClickListener {
+                    ChartStore.remove(this@SettingsActivity, file)
+                    Toast.makeText(
+                        this@SettingsActivity,
+                        getString(R.string.settings_chart_removed_fmt, file.name),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    refreshChartList()
+                }
+            })
+
+            container.addView(row)
+        }
+    }
+}
