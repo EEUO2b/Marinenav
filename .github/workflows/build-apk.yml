@@ -1,4 +1,4 @@
-name: Build APK Marinavbeta
+name: Build APK
 
 on:
   push:
@@ -8,59 +8,34 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
-      - name: Récupérer le projet
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: '17'
 
-      - name: Gradle 8.7 (le wrapper jar nest pas versionné)
+      - name: Gradle 8.7 (le wrapper jar n'est pas versionné)
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: "8.7"
+          gradle-version: '8.7'
 
-      - name: Keystore de signature beta
+      - name: Keystore de débogage (signature de la variante beta)
         run: |
           mkdir -p "$HOME/.android"
-          if [ ! -f "$HOME/.android/debug.keystore" ]; then
-            keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" \
-              -storepass android -alias androiddebugkey -keypass android \
-              -dname "CN=Android Debug,O=Android,C=US" \
-              -keyalg RSA -keysize 2048 -validity 10000
-          fi
+          keytool -genkeypair -keystore "$HOME/.android/debug.keystore" \
+            -storepass android -alias androiddebugkey -keypass android \
+            -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 9999 || true
 
-      - name: Compiler Marinavbeta (debug)
-        run: gradle assembleBetaDebug --no-daemon
+      - name: Compilation des APK
+        run: gradle --no-daemon assembleBetaDebug assembleBetaRelease assembleStableDebug
 
-      - name: Compiler Marinavbeta (release, signature beta)
-        run: gradle assembleBetaRelease --no-daemon
-
-      - name: Regrouper les APK
-        run: |
-          mkdir -p apk
-          find app/build/outputs/apk -name '*.apk' -exec cp {} apk/ \
-          ls -la apk/
-
-      - name: Téléverser les artefacts (onglet Actions)
+      - name: Upload des APK
         uses: actions/upload-artifact@v4
         with:
-          name: marinavbeta-apk
-          path: apk/*.apk
+          name: marinenav-apks
+          path: app/build/outputs/apk/**/*.apk
           if-no-files-found: error
-
-      - name: Publier une release avec les APK
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          TAG="marinavbeta-b${GITHUB_RUN_NUMBER}"
-          gh release create "$TAG" apk/*.apk \
-            --title "Marinavbeta build ${GITHUB_RUN_NUMBER}" \
-            --notes "APK Marinavbeta compilé automatiquement.
-          ID d application : com.figo.marinenav.beta — installable À CÔTÉ de MarineNav.
-          Signature : keystore de débogage (ou app/beta-key.jks sil est ajouté au dépôt)."
