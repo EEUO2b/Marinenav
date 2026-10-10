@@ -117,6 +117,16 @@ class MainActivity : AppCompatActivity() {
     // Vrai pendant qu'on déplace le point d'ancrage avec le doigt sur la carte.
     private var anchorDragging = false
 
+    // Le service démarre et s'arrête de façon asynchrone : on rafraîchit le marqueur et le cercle
+    // de mouillage périodiquement tant que la surveillance est active, et une dernière fois
+    // après l'arrêt, pour que l'affichage suive l'état réel du service (companion object).
+    private val anchorOverlayRunnable = object : Runnable {
+        override fun run() {
+            updateAnchorOverlay()
+            if (AnchorWatchService.active) controlsHandler.postDelayed(this, 2000)
+        }
+    }
+
     // Plusieurs cartes MBTiles peuvent être chargées en même temps : la 1ère de la liste est
     // prioritaire pour chaque tuile, les suivantes ne comblent que les trous de couverture.
     private var currentChartFiles: List<File> = emptyList()
@@ -521,12 +531,20 @@ class MainActivity : AppCompatActivity() {
         )
         Toast.makeText(this, getString(R.string.anchor_started, radius.toInt()), Toast.LENGTH_LONG).show()
         updateAnchorOverlay()
+        // Le service publie son état (point d'ancrage, rayon) de façon asynchrone : on rafraîchit
+        // la carte périodiquement jusqu'à l'arrêt de la surveillance.
+        controlsHandler.removeCallbacks(anchorOverlayRunnable)
+        controlsHandler.postDelayed(anchorOverlayRunnable, 300)
     }
 
     /** Arrête la surveillance de mouillage. */
     private fun stopAnchorWatch() {
         stopService(Intent(this, AnchorWatchService::class.java))
         updateAnchorOverlay()
+        // L'arrêt du service est asynchrone : ce rafraîchissement différé retire le marqueur et
+        // le cercle dès que la surveillance est réellement inactive.
+        controlsHandler.removeCallbacks(anchorOverlayRunnable)
+        controlsHandler.postDelayed(anchorOverlayRunnable, 300)
     }
 
     /** Le point touché est-il sur (ou juste à côté de) le marqueur du point d'ancrage ? */
@@ -1666,12 +1684,17 @@ class MainActivity : AppCompatActivity() {
         binding.mapView.onResume()
         locationOverlay?.enableMyLocation()
         updateAnchorOverlay()
+        // Si la surveillance tourne (ou vient d'être arrêtée depuis sa notification), on
+        // relance le rafraîchissement périodique du marqueur et du cercle.
+        controlsHandler.removeCallbacks(anchorOverlayRunnable)
+        controlsHandler.postDelayed(anchorOverlayRunnable, 300)
     }
 
     override fun onPause() {
         super.onPause()
         binding.mapView.onPause()
         locationOverlay?.disableMyLocation()
+        controlsHandler.removeCallbacks(anchorOverlayRunnable)
     }
 
     override fun onDestroy() {
