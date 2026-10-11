@@ -384,18 +384,14 @@ class MainActivity : AppCompatActivity() {
             setNavMenuExpanded(false)
         }
 
-        binding.fabAnchor.setOnClickListener {
-            showAnchorDialog()
-            setNavMenuExpanded(false)
-        }
-
         binding.fabSettings.setOnClickListener {
             openSettings.launch(Intent(this, SettingsActivity::class.java))
             setNavMenuExpanded(false)
         }
 
-        // « Autres… » : l'ancien menu ⋮ (routes, enregistrés, mode démo).
-        binding.fabMore.setOnClickListener { anchor ->
+        // « Cartographie » : mouillage, routes, enregistrés (waypoints, traces) et mode démo,
+        // regroupés dans un seul bouton pour que le menu déroulant tienne en paysage.
+        binding.fabCarto.setOnClickListener { anchor ->
             val popup = PopupMenu(this, anchor)
             popup.menuInflater.inflate(R.menu.main_menu, popup.menu)
             popup.menu.findItem(R.id.action_demo)?.setTitle(
@@ -403,6 +399,7 @@ class MainActivity : AppCompatActivity() {
             )
             popup.setOnMenuItemClickListener { item ->
                 when (item.itemId) {
+                    R.id.action_anchor -> { showAnchorDialog(); true }
                     R.id.action_auto_route -> { startAutoRoutePicker(); true }
                     R.id.action_goto -> { startGoToPicker(); true }
                     R.id.action_load_route -> { promptLoadRoute(); true }
@@ -756,9 +753,8 @@ class MainActivity : AppCompatActivity() {
         binding.fabTrackToggle.visibility = visibility
         binding.fabPilot.visibility = visibility
         binding.fabNmea.visibility = visibility
-        binding.fabAnchor.visibility = visibility
+        binding.fabCarto.visibility = visibility
         binding.fabSettings.visibility = visibility
-        binding.fabMore.visibility = visibility
     }
 
     /** Croix « Effacer la route » : visible seulement quand une route est tracée à l'écran. */

@@ -2,10 +2,16 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <!-- Menu « Autres… » du bouton Navigation : actions moins fréquentes.
-         Les actions courantes (démarrer, trace, pilote, NMEA, mouillage, réglages) sont
-         des boutons du menu déroulant Navigation ; la croix d'effacement de la route
-         apparaît sur la carte, seulement quand une route est tracée. -->
+    <!-- Menu du bouton « Cartographie » (menu déroulant Navigation) : mouillage, routes,
+         enregistrés (waypoints, traces) et mode démo regroupés pour tenir en paysage.
+         Les actions courantes (démarrer, trace, pilote, NMEA, réglages) restent des
+         boutons directs ; la croix d'effacement de la route est dans la colonne des zooms. -->
+
+    <!-- Alarme de mouillage : accès direct, c'est une action ponctuelle mais urgente. -->
+    <item
+        android:id="@+id/action_anchor"
+        android:title="@string/menu_anchor"
+        app:showAsAction="never" />
 
     <!-- Préparer une navigation : tracer ou charger une route. -->
     <item
