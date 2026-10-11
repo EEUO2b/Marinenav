@@ -9,7 +9,12 @@
         android:orientation="vertical"
         android:padding="24dp">
 
-        <TextView
+                <LinearLayout
+            android:id="@+id/sectionCharts"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+<TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/settings_chart_title"
@@ -42,14 +47,16 @@
             android:layout_marginTop="4dp"
             android:orientation="vertical" />
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginTop="16dp"
-            android:layout_marginBottom="16dp"
-            android:background="#33000000" />
 
-        <TextView
+        </LinearLayout>
+
+
+                <LinearLayout
+            android:id="@+id/sectionBoat"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+<TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/settings_boat_title"
@@ -143,14 +150,16 @@
             android:layout_height="wrap_content"
             android:text="@string/nav_field_label_eta_clock" />
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginTop="16dp"
-            android:layout_marginBottom="16dp"
-            android:background="#33000000" />
 
-        <TextView
+        </LinearLayout>
+
+
+                <LinearLayout
+            android:id="@+id/sectionGateway"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+<TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/settings_source_title"
@@ -176,12 +185,7 @@
                 android:text="@string/settings_source_gateway" />
         </RadioGroup>
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginTop="16dp"
-            android:layout_marginBottom="16dp"
-            android:background="#33000000" />
+
 
         <TextView
             android:layout_width="wrap_content"
@@ -243,19 +247,29 @@
             android:textSize="12sp"
             android:alpha="0.7" />
 
-        <View
+
+        </LinearLayout>
+
+
+                <LinearLayout
+            android:id="@+id/sectionDisplay"
             android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginTop="16dp"
-            android:layout_marginBottom="16dp"
-            android:background="#33000000" />
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+<TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/settings_display_title"
+            android:textStyle="bold"
+            android:textSize="16sp" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
             android:text="@string/settings_pilot_title"
             android:textStyle="bold"
-            android:textSize="16sp" />
+            android:textSize="14sp" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -344,14 +358,16 @@
             android:layout_marginTop="8dp"
             android:text="@string/settings_show_logs" />
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginTop="16dp"
-            android:layout_marginBottom="16dp"
-            android:background="#33000000" />
 
-        <TextView
+        </LinearLayout>
+
+
+                <LinearLayout
+            android:id="@+id/sectionWatch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+<TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/settings_garmin_title"
@@ -372,8 +388,15 @@
             android:textSize="12sp"
             android:alpha="0.7" />
 
+
+        </LinearLayout>
         <!-- Alarme de mouillage : le GPS du téléphone surveille la position du bateau. -->
-        <TextView
+                <LinearLayout
+            android:id="@+id/sectionAnchor"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+<TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
@@ -443,7 +466,9 @@
             android:inputType="textPassword"
             android:hint="@string/settings_anchor_smtp_pass" />
 
-        <Button
+        
+        </LinearLayout>
+<Button
             android:id="@+id/btnSave"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

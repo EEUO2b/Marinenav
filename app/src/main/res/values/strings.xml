@@ -135,6 +135,8 @@
 
     <string name="settings_pilot_title">Pilote et données NMEA</string>
     <string name="settings_pilot_hint">Ouvre le panneau depuis les icônes de la barre : il s\'affiche à droite de la carte en paysage, en dessous en portrait.</string>
+    <string name="settings_display_title">Affichage</string>
+    <string name="settings_section_gateway">Passerelle NMEA</string>
     <string name="settings_theme_title">Thème</string>
     <string name="settings_theme_system">Auto (suit le téléphone)</string>
     <string name="settings_theme_light">Clair</string>

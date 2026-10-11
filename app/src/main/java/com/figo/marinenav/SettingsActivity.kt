@@ -1,5 +1,6 @@
 package com.figo.marinenav
 
+import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.view.Gravity
@@ -19,6 +20,16 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var binding: ActivitySettingsBinding
     private lateinit var prefs: AppPrefs
 
+    companion object {
+        const val EXTRA_SECTION = "section"
+        const val SECTION_CHARTS = "charts"
+        const val SECTION_BOAT = "boat"
+        const val SECTION_GATEWAY = "gateway"
+        const val SECTION_DISPLAY = "display"
+        const val SECTION_WATCH = "watch"
+        const val SECTION_ANCHOR = "anchor"
+    }
+
     // Sélection multiple : on peut charger plusieurs cartes MBTiles d'un coup, par ex. une carte
     // détaillée d'un mouillage posée sur une carte plus large qui couvre le reste de la zone.
     private val pickMbtilesFiles =
@@ -33,9 +44,52 @@ class SettingsActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // Sans extra : menu des catégories de réglages ; chaque bouton rouvre cette même
+        // activité avec la section demandée.
+        val section = intent.getStringExtra(EXTRA_SECTION)
+        if (section == null) {
+            val menu = ActivitySettingsMenuBinding.inflate(layoutInflater)
+            setContentView(menu.root)
+            title = getString(R.string.menu_settings)
+            fun open(key: String) {
+                startActivity(Intent(this, SettingsActivity::class.java).putExtra(EXTRA_SECTION, key))
+            }
+            menu.btnSectionCharts.setOnClickListener { open(SECTION_CHARTS) }
+            menu.btnSectionBoat.setOnClickListener { open(SECTION_BOAT) }
+            menu.btnSectionGateway.setOnClickListener { open(SECTION_GATEWAY) }
+            menu.btnSectionDisplay.setOnClickListener { open(SECTION_DISPLAY) }
+            menu.btnSectionWatch.setOnClickListener { open(SECTION_WATCH) }
+            menu.btnSectionAnchor.setOnClickListener { open(SECTION_ANCHOR) }
+            return
+        }
+
         binding = ActivitySettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        title = getString(R.string.menu_settings)
+        title = getString(
+            when (section) {
+                SECTION_CHARTS -> R.string.settings_chart_title
+                SECTION_BOAT -> R.string.settings_boat_title
+                SECTION_GATEWAY -> R.string.settings_section_gateway
+                SECTION_DISPLAY -> R.string.settings_display_title
+                SECTION_WATCH -> R.string.settings_garmin_title
+                SECTION_ANCHOR -> R.string.settings_anchor_title
+                else -> R.string.menu_settings
+            }
+        )
+        // Une seule section visible : les autres sont masquées. Elles ont été réinitialisées
+        // depuis les préférences, donc « Enregistrer » les réécrit à l'identique (aucun risque).
+        val sectionViews = listOf(
+            SECTION_CHARTS to binding.sectionCharts,
+            SECTION_BOAT to binding.sectionBoat,
+            SECTION_GATEWAY to binding.sectionGateway,
+            SECTION_DISPLAY to binding.sectionDisplay,
+            SECTION_WATCH to binding.sectionWatch,
+            SECTION_ANCHOR to binding.sectionAnchor,
+        )
+        sectionViews.forEach { (key, view) ->
+            view.visibility = if (key == section) View.VISIBLE else View.GONE
+        }
 
         prefs = AppPrefs(this)
 

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Accueil des Réglages : une entrée par catégorie ; chaque bouton ouvre SettingsActivity
+     avec la section correspondante (les autres sections sont alors masquées). -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <Button
+            android:id="@+id/btnSectionCharts"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="start|center_vertical"
+            android:padding="16dp"
+            android:textSize="16sp"
+            android:text="@string/settings_chart_title" />
+
+        <Button
+            android:id="@+id/btnSectionBoat"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="start|center_vertical"
+            android:padding="16dp"
+            android:textSize="16sp"
+            android:text="@string/settings_boat_title" />
+
+        <Button
+            android:id="@+id/btnSectionGateway"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="start|center_vertical"
+            android:padding="16dp"
+            android:textSize="16sp"
+            android:text="@string/settings_section_gateway" />
+
+        <Button
+            android:id="@+id/btnSectionDisplay"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="start|center_vertical"
+            android:padding="16dp"
+            android:textSize="16sp"
+            android:text="@string/settings_display_title" />
+
+        <Button
+            android:id="@+id/btnSectionWatch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="start|center_vertical"
+            android:padding="16dp"
+            android:textSize="16sp"
+            android:text="@string/settings_garmin_title" />
+
+        <Button
+            android:id="@+id/btnSectionAnchor"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="start|center_vertical"
+            android:padding="16dp"
+            android:textSize="16sp"
+            android:text="@string/settings_anchor_title" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:gravity="center"
+            android:alpha="0.5"
+            android:textSize="12sp"
+            android:text="@string/app_version_label" />
+
+    </LinearLayout>
+</ScrollView>
