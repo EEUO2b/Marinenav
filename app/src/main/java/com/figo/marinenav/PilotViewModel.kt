@@ -85,6 +85,7 @@ class PilotViewModel(app: Application) : AndroidViewModel(app) {
         app = app,
         onCommand = { cmd -> onWatchCommand(cmd) },
         onTack = { toPort -> onWatchTack(toPort) },
+        onUnknown = { text -> onWatchRaw(text) },
     )
     val garminStatus: StateFlow<GarminStatus> = garminBridge.status
 
@@ -351,6 +352,12 @@ class PilotViewModel(app: Application) : AndroidViewModel(app) {
                 delay(150)
             }
         }
+    }
+
+    /** Message de la montre qui n'a pas pu être interprété (diagnostic) : tracé dans le journal. */
+    private fun onWatchRaw(text: String) {
+        val stamp = LocalTime.now().format(TIME_FORMAT)
+        _txLog.update { listOf("$stamp  Montre -> $text") + it.take(14) }
     }
 
     /** Commande reçue de la montre Garmin : mémorisée (affichée dans le panneau et le journal), puis exécutée. */

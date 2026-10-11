@@ -41,6 +41,8 @@ class GarminBridge(
     private val onCommand: (PilotCommand) -> Unit,
     /** Appelé pour un virement de bord (true = bâbord/gauche, false = tribord/droite) — PilotViewModel.tack(). */
     private val onTack: (Boolean) -> Unit,
+    /** Diagnostic : message reçu de la montre mais non interprétable — tracé dans le journal. */
+    private val onUnknown: (String) -> Unit = {},
 ) {
 
     // Doit correspondre à l'id déclaré dans manifest.xml du projet PiloteWatch.
@@ -163,11 +165,21 @@ class GarminBridge(
                     message: MutableList<Any>,
                     status: ConnectIQ.IQMessageStatus,
                 ) {
-                    val cmdName = (message.firstOrNull() as? Map<*, *>)?.get("cmd") as? String ?: return
+                    // Diagnostic : tout message de la montre qui ne se traduit pas en commande
+                    // connue part vers onUnknown, pour distinguer « la montre n'envoie rien »
+                    // (rien dans le journal) de « le message arrive mais est illisible ».
+                    val cmdName = (message.firstOrNull() as? Map<*, *>)?.get("cmd") as? String
+                    if (cmdName == null) {
+                        onUnknown("message illisible (${message.joinToString().take(60)})")
+                        return
+                    }
                     when (cmdName) {
                         "TACK_PORT" -> onTack(true)
                         "TACK_STARBOARD" -> onTack(false)
-                        else -> runCatching { PilotCommand.valueOf(cmdName) }.getOrNull()?.let(onCommand)
+                        else -> {
+                            val cmd = runCatching { PilotCommand.valueOf(cmdName) }.getOrNull()
+                            if (cmd != null) onCommand(cmd) else onUnknown("commande inconnue : $cmdName")
+                        }
                     }
                 }
             })
