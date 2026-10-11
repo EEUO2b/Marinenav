@@ -748,13 +748,10 @@ class MainActivity : AppCompatActivity() {
     /** Déplie ou replie les actions au-dessus du bouton Navigation. */
     private fun setNavMenuExpanded(expanded: Boolean) {
         navMenuExpanded = expanded
-        val visibility = if (expanded && controlsVisible) View.VISIBLE else View.GONE
-        binding.fabNavMode.visibility = visibility
-        binding.fabTrackToggle.visibility = visibility
-        binding.fabPilot.visibility = visibility
-        binding.fabNmea.visibility = visibility
-        binding.fabCarto.visibility = visibility
-        binding.fabSettings.visibility = visibility
+        // Le menu déroulant est une colonne déroulante (ScrollView) : on bascule le conteneur
+        // entier d'un seul coup ; les boutons qu'il contient restent visibles.
+        binding.navMenuScroll.visibility =
+            if (expanded && controlsVisible) View.VISIBLE else View.GONE
     }
 
     /** Croix « Effacer la route » : visible seulement quand une route est tracée à l'écran. */
