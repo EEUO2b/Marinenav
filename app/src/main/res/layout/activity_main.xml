@@ -63,9 +63,9 @@
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent" />
 
-                        <!-- Menu déroulant du bouton « Navigation » : colonne déroulante entre le haut de
-                 l'écran et le bouton Navigation ; on la fait défiler du doigt si elle ne tient
-                 pas (petit écran ou mode paysage). -->
+                                    <!-- Menu déroulant du bouton « Navigation » : les boutons s'empilent juste au-dessus
+                 du bouton ; si la colonne est trop haute (petit écran, paysage), elle se fait
+                 défiler du doigt. -->
             <ScrollView
                 android:id="@+id/navMenuScroll"
                 android:layout_width="wrap_content"
@@ -80,86 +80,74 @@
                 <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_gravity="bottom"
                     android:orientation="vertical"
                     android:gravity="end">
 
-        <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+                    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
                         android:id="@+id/fabSettings"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginEnd="16dp"
                         android:layout_marginBottom="12dp"
                         android:text="@string/menu_settings"
                         android:textColor="@color/white"
                         app:icon="@android:drawable/ic_menu_manage"
                         app:iconTint="@color/white"
-                        app:backgroundTint="@color/marine_blue"
-                    />
+                        app:backgroundTint="@color/marine_blue" />
 
-        <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+                    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
                         android:id="@+id/fabCarto"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginEnd="16dp"
                         android:layout_marginBottom="12dp"
                         android:text="@string/menu_cartography"
                         android:textColor="@color/white"
                         app:icon="@android:drawable/ic_menu_mapmode"
                         app:iconTint="@color/white"
-                        app:backgroundTint="@color/marine_blue"
-                    />
+                        app:backgroundTint="@color/marine_blue" />
 
-        <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+                    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
                         android:id="@+id/fabNmea"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginEnd="16dp"
                         android:layout_marginBottom="12dp"
                         android:text="@string/menu_nmea"
                         android:textColor="@color/white"
                         app:icon="@drawable/ic_nmea"
                         app:iconTint="@color/white"
-                        app:backgroundTint="@color/marine_blue"
-                    />
+                        app:backgroundTint="@color/marine_blue" />
 
-        <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+                    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
                         android:id="@+id/fabPilot"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginEnd="16dp"
                         android:layout_marginBottom="12dp"
                         android:text="@string/menu_pilot"
                         android:textColor="@color/white"
                         app:icon="@drawable/ic_pilot"
                         app:iconTint="@color/white"
-                        app:backgroundTint="@color/marine_blue"
-                    />
+                        app:backgroundTint="@color/marine_blue" />
 
-        <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+                    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
                         android:id="@+id/fabTrackToggle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginEnd="16dp"
                         android:layout_marginBottom="12dp"
                         android:text="@string/track_start_label"
                         android:textColor="@color/white"
                         app:icon="@drawable/ic_record"
                         app:iconTint="@color/white"
-                        app:backgroundTint="@color/marine_blue"
-                    />
+                        app:backgroundTint="@color/marine_blue" />
 
-        <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+                    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
                         android:id="@+id/fabNavMode"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginEnd="16dp"
-                        android:layout_marginBottom="12dp"
                         android:text="@string/fab_start_navigation"
                         android:textColor="@color/white"
                         app:icon="@drawable/ic_play"
                         app:iconTint="@color/white"
-                        app:backgroundTint="@color/marine_blue"
-                    />
+                        app:backgroundTint="@color/marine_blue" />
                 </LinearLayout>
             </ScrollView>
 
