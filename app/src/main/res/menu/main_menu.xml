@@ -2,41 +2,10 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <!-- Barre d'outils : actions rapides toujours visibles (ou si la place le permet).
-         Panneaux pilote et données NMEA : s'ouvrent à la demande, à droite (paysage)
-         ou en bas (portrait) de la carte. -->
-    <item
-        android:id="@+id/action_pilot"
-        android:title="@string/menu_pilot"
-        android:icon="@drawable/ic_pilot"
-        app:showAsAction="always" />
-
-    <item
-        android:id="@+id/action_nmea"
-        android:title="@string/menu_nmea"
-        android:icon="@drawable/ic_nmea"
-        app:showAsAction="always" />
-
-    <item
-        android:id="@+id/action_clear_route"
-        android:title="@string/menu_clear_route"
-        android:icon="@android:drawable/ic_menu_close_clear_cancel"
-        app:showAsAction="ifRoom" />
-
-    <item
-        android:id="@+id/action_settings"
-        android:title="@string/menu_settings"
-        android:icon="@android:drawable/ic_menu_manage"
-        app:showAsAction="ifRoom" />
-
-    <!-- Menu des trois petits points : items regroupés par usage.
-         Les identifiants des items sont inchangés (le code de MainActivity n'a pas bougé). -->
-
-    <!-- Mouillage : accès direct, c'est une action ponctuelle mais urgente. -->
-    <item
-        android:id="@+id/action_anchor"
-        android:title="@string/menu_anchor"
-        app:showAsAction="never" />
+    <!-- Menu « Autres… » du bouton Navigation : actions moins fréquentes.
+         Les actions courantes (démarrer, trace, pilote, NMEA, mouillage, réglages) sont
+         des boutons du menu déroulant Navigation ; la croix d'effacement de la route
+         apparaît sur la carte, seulement quand une route est tracée. -->
 
     <!-- Préparer une navigation : tracer ou charger une route. -->
     <item
