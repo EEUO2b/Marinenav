@@ -29,6 +29,17 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent" />
 
+            <com.google.android.material.appbar.MaterialToolbar
+                android:id="@+id/toolbar"
+                android:layout_width="0dp"
+                android:layout_height="?attr/actionBarSize"
+                android:background="#CC082A40"
+                app:titleTextColor="@color/white"
+                android:title="@string/app_name"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent" />
+
             <!-- Bandeau du mode navigation : vitesse, distance et temps restants — masqué si non actif.
                  Largeur au contenu (pas toute la largeur en paysage) ; la marge du haut est ajustée par
                  le code selon que la barre d'outils est visible ou masquée (plein écran). -->
@@ -36,7 +47,7 @@
                 android:id="@+id/navInfoText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="68dp"
                 android:layout_marginStart="12dp"
                 android:layout_marginEnd="12dp"
                 android:background="@drawable/bg_status_pill"
@@ -49,7 +60,7 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent" />
 
-            <!-- Bouton « Navigation » : déplie le menu déroulant au-dessus de lui. -->
+            <!-- Bouton « Navigation » : déplie « Position GPS » et « Trace » au-dessus de lui. -->
             <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
                 android:id="@+id/fabNavigation"
                 android:layout_width="wrap_content"
@@ -63,109 +74,24 @@
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent" />
 
-                        <!-- Menu déroulant du bouton « Navigation » : colonne déroulante entre le haut de
-                 l'écran et le bouton Navigation ; on la fait défiler du doigt si elle ne tient
-                 pas (petit écran ou mode paysage). -->
-            <ScrollView
-                android:id="@+id/navMenuScroll"
+            <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+                android:id="@+id/fabNavMode"
                 android:layout_width="wrap_content"
-                android:layout_height="0dp"
-                android:layout_marginTop="12dp"
+                android:layout_height="wrap_content"
                 android:layout_marginEnd="16dp"
+                android:layout_marginBottom="12dp"
+                android:text="@string/fab_start_navigation"
+                android:textColor="@color/white"
                 android:visibility="gone"
-                app:layout_constraintTop_toTopOf="parent"
+                app:icon="@drawable/ic_play"
+                app:iconTint="@color/white"
+                app:backgroundTint="@color/marine_blue"
                 app:layout_constraintBottom_toTopOf="@id/fabNavigation"
-                app:layout_constraintEnd_toEndOf="parent">
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:gravity="end">
-
-        <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
-                        android:id="@+id/fabSettings"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="16dp"
-                        android:layout_marginBottom="12dp"
-                        android:text="@string/menu_settings"
-                        android:textColor="@color/white"
-                        app:icon="@android:drawable/ic_menu_manage"
-                        app:iconTint="@color/white"
-                        app:backgroundTint="@color/marine_blue"
-                    />
-
-        <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
-                        android:id="@+id/fabCarto"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="16dp"
-                        android:layout_marginBottom="12dp"
-                        android:text="@string/menu_cartography"
-                        android:textColor="@color/white"
-                        app:icon="@android:drawable/ic_menu_mapmode"
-                        app:iconTint="@color/white"
-                        app:backgroundTint="@color/marine_blue"
-                    />
-
-        <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
-                        android:id="@+id/fabNmea"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="16dp"
-                        android:layout_marginBottom="12dp"
-                        android:text="@string/menu_nmea"
-                        android:textColor="@color/white"
-                        app:icon="@drawable/ic_nmea"
-                        app:iconTint="@color/white"
-                        app:backgroundTint="@color/marine_blue"
-                    />
-
-        <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
-                        android:id="@+id/fabPilot"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="16dp"
-                        android:layout_marginBottom="12dp"
-                        android:text="@string/menu_pilot"
-                        android:textColor="@color/white"
-                        app:icon="@drawable/ic_pilot"
-                        app:iconTint="@color/white"
-                        app:backgroundTint="@color/marine_blue"
-                    />
-
-        <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
-                        android:id="@+id/fabTrackToggle"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="16dp"
-                        android:layout_marginBottom="12dp"
-                        android:text="@string/track_start_label"
-                        android:textColor="@color/white"
-                        app:icon="@drawable/ic_record"
-                        app:iconTint="@color/white"
-                        app:backgroundTint="@color/marine_blue"
-                    />
-
-        <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
-                        android:id="@+id/fabNavMode"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="16dp"
-                        android:layout_marginBottom="12dp"
-                        android:text="@string/fab_start_navigation"
-                        android:textColor="@color/white"
-                        app:icon="@drawable/ic_play"
-                        app:iconTint="@color/white"
-                        app:backgroundTint="@color/marine_blue"
-                    />
-                </LinearLayout>
-            </ScrollView>
+                app:layout_constraintEnd_toEndOf="parent" />
 
             <!-- Zoom avant / arrière : boutons à nous plutôt que le contrôle intégré d'osmdroid, pour
                  être sûrs qu'ils restent à gauche et ne se retrouvent jamais sous les boutons de
-                 navigation de droite, y compris en mode paysage. -->
+                 navigation de droite (fabNavigation, fabNavMode…), y compris en mode paysage. -->
             <!-- Position GPS : bouton toujours visible, au-dessus des boutons de zoom
                  (il était auparavant dans le menu déroulant du bouton Navigation). -->
             <com.google.android.material.floatingactionbutton.FloatingActionButton
@@ -180,24 +106,6 @@
                 app:tint="@color/white"
                 app:backgroundTint="@color/marine_blue"
                 app:layout_constraintBottom_toTopOf="@id/fabZoomIn"
-                app:layout_constraintStart_toStartOf="parent" />
-
-            <!-- Effacer la route : croix dans la colonne des boutons de zoom (elle était en haut
-                 à gauche, en conflit avec le bandeau de navigation), affichée seulement quand
-                 une route est tracée sur la carte. -->
-            <com.google.android.material.floatingactionbutton.FloatingActionButton
-                android:id="@+id/fabClearRoute"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:layout_marginBottom="12dp"
-                android:contentDescription="@string/menu_clear_route"
-                android:visibility="gone"
-                app:fabSize="mini"
-                app:srcCompat="@android:drawable/ic_menu_close_clear_cancel"
-                app:tint="@color/white"
-                app:backgroundTint="@color/marine_blue"
-                app:layout_constraintBottom_toTopOf="@id/fabLocate"
                 app:layout_constraintStart_toStartOf="parent" />
 
             <com.google.android.material.floatingactionbutton.FloatingActionButton
@@ -228,16 +136,20 @@
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintStart_toStartOf="parent" />
 
-            
-
-            
-            
-
-            
-
-            
-
-            
+            <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+                android:id="@+id/fabTrackToggle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="16dp"
+                android:layout_marginBottom="12dp"
+                android:text="@string/track_start_label"
+                android:textColor="@color/white"
+                android:visibility="gone"
+                app:icon="@drawable/ic_record"
+                app:iconTint="@color/white"
+                app:backgroundTint="@color/marine_blue"
+                app:layout_constraintBottom_toTopOf="@id/fabNavMode"
+                app:layout_constraintEnd_toEndOf="parent" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 

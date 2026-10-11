@@ -2,54 +2,67 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <!-- Menu du bouton « Cartographie » (menu déroulant Navigation) : mouillage, routes,
-         enregistrés (waypoints, traces) et mode démo regroupés pour tenir en paysage.
-         Les actions courantes (démarrer, trace, pilote, NMEA, réglages) restent des
-         boutons directs ; la croix d'effacement de la route est dans la colonne des zooms. -->
-
-    <!-- Alarme de mouillage : accès direct, c'est une action ponctuelle mais urgente. -->
+    <!-- Boutons toujours visibles dans la barre -->
     <item
-        android:id="@+id/action_anchor"
-        android:title="@string/menu_anchor"
-        app:showAsAction="never" />
+        android:id="@+id/action_settings"
+        android:title="@string/menu_settings"
+        android:icon="@android:drawable/ic_menu_manage"
+        app:showAsAction="always" />
 
-    <!-- Préparer une navigation : tracer ou charger une route. -->
     <item
-        android:id="@+id/submenu_route"
-        android:title="@string/menu_sub_route"
-        app:showAsAction="never">
-        <menu>
-            <item
-                android:id="@+id/action_auto_route"
-                android:title="@string/action_auto_route" />
-            <item
-                android:id="@+id/action_goto"
-                android:title="@string/menu_goto" />
-            <item
-                android:id="@+id/action_load_route"
-                android:title="@string/action_load_route" />
-        </menu>
-    </item>
+        android:id="@+id/action_clear_route"
+        android:title="@string/menu_clear_route"
+        android:icon="@android:drawable/ic_menu_close_clear_cancel"
+        app:showAsAction="always" />
 
-    <!-- Données enregistrées pendant les navigations précédentes. -->
+    <!-- Panneaux pilote et données NMEA : s'ouvrent à la demande, à droite (paysage) ou en bas (portrait) -->
     <item
-        android:id="@+id/submenu_saved"
-        android:title="@string/menu_sub_saved"
-        app:showAsAction="never">
-        <menu>
-            <item
-                android:id="@+id/action_waypoints"
-                android:title="@string/menu_waypoints" />
-            <item
-                android:id="@+id/action_tracks"
-                android:title="@string/menu_tracks" />
-        </menu>
-    </item>
+        android:id="@+id/action_pilot"
+        android:title="@string/menu_pilot"
+        android:icon="@drawable/ic_pilot"
+        app:showAsAction="ifRoom" />
+
+    <item
+        android:id="@+id/action_nmea"
+        android:title="@string/menu_nmea"
+        android:icon="@drawable/ic_nmea"
+        app:showAsAction="ifRoom" />
 
     <!-- Mode démo : données simulées pour tester l'affichage et la montre (jamais mémorisé). -->
     <item
         android:id="@+id/action_demo"
         android:title="@string/menu_demo"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_anchor"
+        android:title="@string/menu_anchor"
+        app:showAsAction="never" />
+
+    <!-- Menu des trois petits points -->
+    <item
+        android:id="@+id/action_waypoints"
+        android:title="@string/menu_waypoints"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_tracks"
+        android:title="@string/menu_tracks"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_load_route"
+        android:title="@string/action_load_route"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_auto_route"
+        android:title="@string/action_auto_route"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_goto"
+        android:title="@string/menu_goto"
         app:showAsAction="never" />
 
 </menu>

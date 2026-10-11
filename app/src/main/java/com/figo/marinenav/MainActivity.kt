@@ -21,7 +21,6 @@ import android.view.WindowManager
 import android.graphics.Rect
 import android.view.View
 import android.widget.EditText
-import android.widget.PopupMenu
 import android.widget.RadioGroup
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -223,6 +222,58 @@ class MainActivity : AppCompatActivity() {
 
         prefs = AppPrefs(this)
 
+        binding.toolbar.inflateMenu(R.menu.main_menu)
+        binding.toolbar.setOnMenuItemClickListener { item ->
+            when (item.itemId) {
+                R.id.action_settings -> {
+                    openSettings.launch(Intent(this, SettingsActivity::class.java))
+                    true
+                }
+                R.id.action_demo -> {
+                    toggleDemo()
+                    item.setTitle(if (vm.demoActive) R.string.menu_demo_stop else R.string.menu_demo)
+                    true
+                }
+                R.id.action_pilot -> {
+                    panel?.togglePilot()
+                    true
+                }
+                R.id.action_nmea -> {
+                    panel?.toggleNmea()
+                    true
+                }
+                R.id.action_clear_route -> {
+                    clearWaypoints()
+                    true
+                }
+                R.id.action_load_route -> {
+                    promptLoadRoute()
+                    true
+                }
+                R.id.action_auto_route -> {
+                    startAutoRoutePicker()
+                    true
+                }
+                R.id.action_goto -> {
+                    startGoToPicker()
+                    true
+                }
+                R.id.action_anchor -> {
+                    showAnchorDialog()
+                    true
+                }
+                R.id.action_waypoints -> {
+                    showSavedWaypoints()
+                    true
+                }
+                R.id.action_tracks -> {
+                    showSavedTracks()
+                    true
+                }
+                else -> false
+            }
+        }
+
         binding.mapView.setMultiTouchControls(true)
         // Le contrôle de zoom intégré d'osmdroid est désactivé : on utilise nos propres boutons
         // fabZoomIn/fabZoomOut (à gauche), dont on maîtrise la position sur tous les écrans.
@@ -372,49 +423,6 @@ class MainActivity : AppCompatActivity() {
             setNavMenuExpanded(false)
         }
 
-        // Ancienne barre d'outils : pilote, NMEA, mouillage et réglages deviennent des
-        // boutons du menu déroulant du bouton Navigation.
-        binding.fabPilot.setOnClickListener {
-            panel?.togglePilot()
-            setNavMenuExpanded(false)
-        }
-
-        binding.fabNmea.setOnClickListener {
-            panel?.toggleNmea()
-            setNavMenuExpanded(false)
-        }
-
-        binding.fabSettings.setOnClickListener {
-            openSettings.launch(Intent(this, SettingsActivity::class.java))
-            setNavMenuExpanded(false)
-        }
-
-        // « Cartographie » : mouillage, routes, enregistrés (waypoints, traces) et mode démo,
-        // regroupés dans un seul bouton pour que le menu déroulant tienne en paysage.
-        binding.fabCarto.setOnClickListener { anchor ->
-            val popup = PopupMenu(this, anchor)
-            popup.menuInflater.inflate(R.menu.main_menu, popup.menu)
-            popup.menu.findItem(R.id.action_demo)?.setTitle(
-                if (vm.demoActive) R.string.menu_demo_stop else R.string.menu_demo
-            )
-            popup.setOnMenuItemClickListener { item ->
-                when (item.itemId) {
-                    R.id.action_anchor -> { showAnchorDialog(); true }
-                    R.id.action_auto_route -> { startAutoRoutePicker(); true }
-                    R.id.action_goto -> { startGoToPicker(); true }
-                    R.id.action_load_route -> { promptLoadRoute(); true }
-                    R.id.action_waypoints -> { showSavedWaypoints(); true }
-                    R.id.action_tracks -> { showSavedTracks(); true }
-                    R.id.action_demo -> { toggleDemo(); true }
-                    else -> false
-                }
-            }
-            popup.show()
-        }
-
-        // Croix « Effacer la route » sur la carte : visible seulement quand une route est tracée.
-        binding.fabClearRoute.setOnClickListener { clearWaypoints() }
-
         // Recharge automatiquement les cartes déjà chargées lors d'une session précédente.
         // Sans recentrage sur le centre de la carte : au démarrage, l'affichage reste sur le
         // dernier point GPS connu, ou sur Bastia par défaut.
@@ -437,6 +445,9 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.demoBadge.visibility = if (vm.demoActive) View.VISIBLE else View.GONE
+        if (vm.demoActive) {
+            binding.toolbar.menu.findItem(R.id.action_demo)?.setTitle(R.string.menu_demo_stop)
+        }
         setupPositionSource()
         updateConnections()
         showControls()
@@ -731,33 +742,37 @@ class MainActivity : AppCompatActivity() {
 
     private fun showControls() {
         controlsVisible = true
+        binding.toolbar.visibility = View.VISIBLE
         binding.fabNavigation.visibility = View.VISIBLE
         setNavMenuExpanded(navMenuExpanded)
-        updateClearRouteButton()
+        setNavInfoTopMargin(withToolbar = true)
         controlsHandler.removeCallbacks(hideControlsRunnable)
         controlsHandler.postDelayed(hideControlsRunnable, CONTROLS_HIDE_DELAY_MS)
     }
 
     private fun hideControls() {
         controlsVisible = false
+        binding.toolbar.visibility = View.INVISIBLE
         binding.fabNavigation.visibility = View.INVISIBLE
         setNavMenuExpanded(false)
-        updateClearRouteButton()
+        setNavInfoTopMargin(withToolbar = false)
     }
 
-    /** Déplie ou replie les actions au-dessus du bouton Navigation. */
+    /** Déplie ou replie « Démarrer » et « Trace » au-dessus du bouton Navigation. */
     private fun setNavMenuExpanded(expanded: Boolean) {
         navMenuExpanded = expanded
-        // Le menu déroulant est une colonne déroulante (ScrollView) : on bascule le conteneur
-        // entier d'un seul coup ; les boutons qu'il contient restent visibles.
-        binding.navMenuScroll.visibility =
-            if (expanded && controlsVisible) View.VISIBLE else View.GONE
+        val visibility = if (expanded && controlsVisible) View.VISIBLE else View.GONE
+        binding.fabNavMode.visibility = visibility
+        binding.fabTrackToggle.visibility = visibility
     }
 
-    /** Croix « Effacer la route » : visible seulement quand une route est tracée à l'écran. */
-    private fun updateClearRouteButton() {
-        binding.fabClearRoute.visibility =
-            if (waypoints.isNotEmpty() && controlsVisible) View.VISIBLE else View.GONE
+    /** Remonte le bandeau de navigation quand la barre d'outils est masquée (plein écran). */
+    private fun setNavInfoTopMargin(withToolbar: Boolean) {
+        val marginDp = if (withToolbar) NAV_MARGIN_WITH_TOOLBAR_DP else NAV_MARGIN_FULLSCREEN_DP
+        val marginPx = (marginDp * resources.displayMetrics.density).toInt()
+        val params = binding.navInfoText.layoutParams as ConstraintLayout.LayoutParams
+        params.topMargin = marginPx
+        binding.navInfoText.layoutParams = params
     }
 
     /** Position actuelle, peu importe la source configurée (GPS interne ou passerelle). */
@@ -880,7 +895,6 @@ class MainActivity : AppCompatActivity() {
         routeLine?.setPoints(waypoints)
         binding.mapView.invalidate()
         updateInfoPill()
-        updateClearRouteButton()
 
         if (announce && segmentNm != null) {
             val cruisingSpeed = prefs.cruisingSpeedKn
@@ -1342,7 +1356,6 @@ class MainActivity : AppCompatActivity() {
         routeLine = null
         binding.mapView.invalidate()
         updateInfoPill()
-        updateClearRouteButton()
     }
 
     // --- Trace enregistrée ---
@@ -1756,6 +1769,8 @@ class MainActivity : AppCompatActivity() {
         private const val CONTROLS_HIDE_DELAY_MS = 3000L
         private const val LOCATE_COLOR_INTERVAL_MS = 2000L
         private const val POSITION_STALE_MS = 2 * 60_000L
+        private const val NAV_MARGIN_WITH_TOOLBAR_DP = 68
+        private const val NAV_MARGIN_FULLSCREEN_DP = 12
         private const val MPS_TO_KNOTS = 1.9438444924574
         private const val ARRIVAL_RADIUS_NM = 0.1
     }
