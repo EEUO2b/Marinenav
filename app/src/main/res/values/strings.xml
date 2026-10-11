@@ -96,6 +96,8 @@
     <string name="zoom_out_label">Zoom arrière</string>
     <string name="app_version_label">MarineNav — V2 (carte + pilote ST2000 + données NMEA)</string>
     <string name="menu_waypoints">Waypoints</string>
+    <string name="menu_sub_route">Route et destination</string>
+    <string name="menu_sub_saved">Enregistrés (waypoints, traces)</string>
     <string name="menu_goto">Aller vers…</string>
     <string name="goto_tap_destination">Touche la destination sur la carte</string>
     <string name="waypoints_saved_title">Waypoints sauvegardés</string>
