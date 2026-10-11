@@ -14,6 +14,7 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import com.figo.marinenav.databinding.ActivitySettingsBinding
+import com.figo.marinenav.databinding.ActivitySettingsMenuBinding
 
 class SettingsActivity : AppCompatActivity() {
 
