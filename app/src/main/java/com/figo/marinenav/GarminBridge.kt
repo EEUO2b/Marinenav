@@ -122,6 +122,12 @@ class GarminBridge(
     private fun onDeviceStatus(d: IQDevice, deviceStatus: IQDevice.IQDeviceStatus) {
         if (deviceStatus != IQDevice.IQDeviceStatus.CONNECTED) {
             _status.value = GarminStatus.DEVICE_NOT_CONNECTED
+            // Garmin Connect Mobile ne relaie plus les événements AppMessage enregistrés sur une
+            // session Bluetooth précédente : après une déconnexion/reconnexion de la montre, les
+            // données poussées vers la montre continuaient d'arriver (elles ne dépendent pas de
+            // cet enregistrement) mais ses commandes n'étaient plus jamais reçues. On oublie
+            // l'ancien enregistrement pour en refaire un propre à la reconnexion (CONNECTED).
+            commandsRegistered = false
             return
         }
         val existing = iqApp
