@@ -587,9 +587,9 @@ class MainActivity : AppCompatActivity() {
         if (AnchorWatchService.active && AnchorWatchService.anchorSet) {
             if (anchorCircle == null) {
                 val circle = Polygon().apply {
-                    outlinePaint.color = Color.rgb(255, 102, 0)
+                    outlinePaint.color = Color.rgb(240, 169, 59)
                     outlinePaint.strokeWidth = 3f
-                    fillPaint.color = Color.argb(30, 255, 102, 0)
+                    fillPaint.color = Color.argb(30, 240, 169, 59)
                 }
                 anchorCircle = circle
                 binding.mapView.overlays.add(circle)
@@ -886,7 +886,7 @@ class MainActivity : AppCompatActivity() {
 
         if (routeLine == null) {
             val line = Polyline().apply {
-                outlinePaint.color = Color.parseColor("#FF7A00")
+                outlinePaint.color = Color.parseColor("#F0A93B")
                 outlinePaint.strokeWidth = 6f
             }
             binding.mapView.overlays.add(line)

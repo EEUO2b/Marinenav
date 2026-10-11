@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bandeau « mode démo » : pilule ambre arrondie, comme les boutons du thème Pilote ST2000. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#FFF0A93B" />
+    <corners android:radius="18dp" />
+</shape>

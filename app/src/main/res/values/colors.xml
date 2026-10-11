@@ -1,9 +1,13 @@
 <resources>
-    <color name="marine_blue">#0B3D5C</color>
-    <color name="marine_blue_dark">#082A40</color>
-    <color name="accent_orange">#FF7A00</color>
+    <color name="marine_blue">#0F7C99</color>
+    <color name="marine_blue_dark">#0D1B26</color>
+    <!-- Palette alignée sur le thème de l'application Pilote ST2000 : bleu nuit, teal et ambre. -->
+    <color name="accent_orange">#F0A93B</color>
+    <color name="marine_bg">#0D1B26</color>
+    <color name="panel_navy">#15293A</color>
+    <color name="on_accent">#07131C</color>
     <!-- Bouton Position GPS : vert = position reçue, rouge = aucune position. -->
-    <color name="gps_active_green">#2FA84F</color>
-    <color name="gps_inactive_red">#D93025</color>
+    <color name="gps_active_green">#3DB87A</color>
+    <color name="gps_inactive_red">#E5484D</color>
     <color name="white">#FFFFFF</color>
 </resources>
