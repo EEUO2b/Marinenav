@@ -34,7 +34,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.figo.marinenav.databinding.ActivityMainBinding
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.osmdroid.config.Configuration
 import org.osmdroid.events.MapEventsReceiver
 import org.osmdroid.tileprovider.MapTileProviderArray
@@ -75,6 +77,9 @@ class MainActivity : AppCompatActivity() {
     // avec la passerelle, même si le panneau pilote est fermé.
     private var navDataNeeded = false
     private val navHandler = Handler(Looper.getMainLooper())
+
+    /** Affiche le temps de chargement d'une carte : rafraîchit chaque seconde l'indicateur pendant l'ouverture des MBTiles. */
+    private val chartLoadingHandler = Handler(Looper.getMainLooper())
     private val navRunnable = object : Runnable {
         override fun run() {
             if (navigationActive) {
@@ -197,7 +202,7 @@ class MainActivity : AppCompatActivity() {
             vm.reloadSettings()
             vm.setGarminEnabled(prefs.garminEnabled)
             setupPositionSource()
-            loadCharts(ChartStore.list(this))
+            lifecycleScope.launch { loadCharts(ChartStore.list(this@MainActivity)) }
             panel?.onSettingsChanged()
             updateConnections()
         }
@@ -426,7 +431,7 @@ class MainActivity : AppCompatActivity() {
         // Recharge automatiquement les cartes déjà chargées lors d'une session précédente.
         // Sans recentrage sur le centre de la carte : au démarrage, l'affichage reste sur le
         // dernier point GPS connu, ou sur Bastia par défaut.
-        loadCharts(ChartStore.list(this), centerOnChart = false)
+        lifecycleScope.launch { loadCharts(ChartStore.list(this), centerOnChart = false) }
 
         panel = SidePanelController(
             activity = this,
@@ -1649,7 +1654,7 @@ class MainActivity : AppCompatActivity() {
      * MBTiles (utile après un changement de cartes dans les réglages) ; faux au démarrage, où
      * l'affichage reste sur le dernier point GPS connu ou sur le point par défaut (Bastia).
      */
-    private fun loadCharts(files: List<File>, centerOnChart: Boolean = true) {
+    private suspend fun loadCharts(files: List<File>, centerOnChart: Boolean = true) {
         if (files.isEmpty()) {
             currentChartFiles = emptyList()
             currentChartInfos = emptyList()
@@ -1657,19 +1662,29 @@ class MainActivity : AppCompatActivity() {
             binding.mapView.invalidate()
             return
         }
+        showChartLoading()
         try {
-            val infos = ArrayList<MbtilesInfo>()
-            val archives = ArrayList<org.osmdroid.tileprovider.modules.IArchiveFile>()
-            var failedCount = 0
-            for (file in files) {
-                try {
-                    infos.add(MbtilesInfo.read(file))
-                    archives.add(MBTilesFileArchive.getDatabaseFileArchive(file))
-                } catch (e: Exception) {
-                    failedCount++ // carte illisible : on continue avec les autres plutôt que tout bloquer
+            // Ouverture des MBTiles hors du thread principal : les grosses cartes peuvent prendre
+            // plusieurs secondes, et l'indicateur (avec son compte à rebours visuel) doit rester fluide.
+            val loaded = withContext(Dispatchers.IO) {
+                val infos = ArrayList<MbtilesInfo>()
+                val archives = ArrayList<org.osmdroid.tileprovider.modules.IArchiveFile>()
+                var failedCount = 0
+                for (file in files) {
+                    try {
+                        infos.add(MbtilesInfo.read(file))
+                        archives.add(MBTilesFileArchive.getDatabaseFileArchive(file))
+                    } catch (e: Exception) {
+                        failedCount++ // carte illisible : on continue avec les autres plutôt que tout bloquer
+                    }
                 }
+                Triple(infos, archives, failedCount)
             }
+            val infos = loaded.first
+            val archives = loaded.second
+            val failedCount = loaded.third
             if (infos.isEmpty()) {
+                hideChartLoadingSilently()
                 Toast.makeText(this, getString(R.string.chart_load_error), Toast.LENGTH_LONG).show()
                 return
             }
@@ -1715,11 +1730,55 @@ class MainActivity : AppCompatActivity() {
 
             currentChartFiles = files
             currentChartInfos = infos
+            hideChartLoading()
             if (failedCount > 0) {
                 Toast.makeText(this, getString(R.string.chart_load_error), Toast.LENGTH_SHORT).show()
             }
         } catch (e: Exception) {
+            hideChartLoadingSilently()
             Toast.makeText(this, getString(R.string.chart_load_error), Toast.LENGTH_LONG).show()
+        }
+    }
+
+    /**
+     * Montre l'indicateur « Chargement de la carte… » et lance un compte du temps écoulé, mis à
+     * jour chaque seconde jusqu'à [hideChartLoading].
+     */
+    private fun showChartLoading() {
+        val indicator = binding.chartLoadingIndicator
+        val startedAt = SystemClock.uptimeMillis()
+        indicator.tag = startedAt
+        indicator.visibility = View.VISIBLE
+        binding.chartLoadingText.text = getString(R.string.chart_loading)
+        chartLoadingHandler.post(object : Runnable {
+            override fun run() {
+                if (indicator.visibility == View.VISIBLE) {
+                    val seconds = (SystemClock.uptimeMillis() - startedAt) / 1000
+                    binding.chartLoadingText.text = getString(R.string.chart_loading_elapsed_fmt, seconds)
+                    chartLoadingHandler.postDelayed(this, 1000)
+                }
+            }
+        })
+    }
+
+    /** Masque l'indicateur sans afficher le temps total (erreur de chargement). */
+    private fun hideChartLoadingSilently() {
+        chartLoadingHandler.removeCallbacksAndMessages(null)
+        binding.chartLoadingIndicator.visibility = View.GONE
+    }
+
+    /**
+     * Masque l'indicateur et, si le chargement a duré au moins une seconde, affiche le temps
+     * total en toast (ex. « Carte chargée en 3 s »).
+     */
+    private fun hideChartLoading() {
+        val indicator = binding.chartLoadingIndicator
+        val startedAt = indicator.tag as? Long
+        chartLoadingHandler.removeCallbacksAndMessages(null)
+        indicator.visibility = View.GONE
+        val seconds = startedAt?.let { (SystemClock.uptimeMillis() - it) / 1000 } ?: 0L
+        if (seconds >= 1) {
+            Toast.makeText(this, getString(R.string.chart_loaded_in_fmt, seconds), Toast.LENGTH_SHORT).show()
         }
     }
 
