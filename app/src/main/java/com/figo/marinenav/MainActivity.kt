@@ -431,7 +431,7 @@ class MainActivity : AppCompatActivity() {
         // Recharge automatiquement les cartes déjà chargées lors d'une session précédente.
         // Sans recentrage sur le centre de la carte : au démarrage, l'affichage reste sur le
         // dernier point GPS connu, ou sur Bastia par défaut.
-        lifecycleScope.launch { loadCharts(ChartStore.list(this), centerOnChart = false) }
+        lifecycleScope.launch { loadCharts(ChartStore.list(this@MainActivity), centerOnChart = false) }
 
         panel = SidePanelController(
             activity = this,
