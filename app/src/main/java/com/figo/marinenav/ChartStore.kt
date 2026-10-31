@@ -3,6 +3,7 @@ package com.figo.marinenav
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
+import android.widget.Toast
 import java.io.File
 
 /**
@@ -59,7 +60,8 @@ object ChartStore {
      * copié, ou null en cas d'échec.
      */
     fun addFrom(context: Context, uri: Uri): File? {
-        return try {
+        val startedAt = android.os.SystemClock.uptimeMillis()
+        val copied = try {
             val raw = displayName(context, uri)?.trim().takeUnless { it.isNullOrEmpty() } ?: "carte.mbtiles"
             val base = if (raw.endsWith(".mbtiles", ignoreCase = true)) raw else "$raw.mbtiles"
             var destFile = File(dir(context), base)
@@ -82,6 +84,13 @@ object ChartStore {
         } catch (e: Exception) {
             null
         }
+        if (copied != null) {
+            val seconds = (android.os.SystemClock.uptimeMillis() - startedAt) / 1000
+            if (seconds >= 1) {
+                Toast.makeText(context, context.getString(R.string.chart_loading_copied_fmt, copied.name, seconds), Toast.LENGTH_SHORT).show()
+            }
+        }
+        return copied
     }
 
     /** Supprime une carte chargée. Renvoie true si le fichier a bien été effacé. */

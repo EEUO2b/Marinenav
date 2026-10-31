@@ -13,6 +13,10 @@ import android.widget.SeekBar
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.figo.marinenav.databinding.ActivitySettingsBinding
 import com.figo.marinenav.databinding.ActivitySettingsMenuBinding
 
@@ -36,11 +40,19 @@ class SettingsActivity : AppCompatActivity() {
     private val pickMbtilesFiles =
         registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris: List<Uri> ->
             if (uris.isEmpty()) return@registerForActivityResult
-            var ok = 0
-            uris.forEach { uri -> if (ChartStore.addFrom(this, uri) != null) ok++ }
-            val message = if (ok > 0) R.string.settings_chart_saved else R.string.chart_load_error
-            Toast.makeText(this, getString(message), Toast.LENGTH_SHORT).show()
-            refreshChartList()
+            binding.btnLoadChart.isEnabled = false
+            binding.btnLoadChart.text = getString(R.string.chart_loading)
+            lifecycleScope.launch(Dispatchers.Default) {
+                var ok = 0
+                uris.forEach { uri -> if (ChartStore.addFrom(this@SettingsActivity, uri) != null) ok++ }
+                withContext(Dispatchers.Main) {
+                    binding.btnLoadChart.isEnabled = true
+                    binding.btnLoadChart.text = getString(R.string.btn_load_chart)
+                    val message = if (ok > 0) R.string.settings_chart_saved else R.string.chart_load_error
+                    Toast.makeText(this@SettingsActivity, getString(message), Toast.LENGTH_SHORT).show()
+                    refreshChartList()
+                }
+            }
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {

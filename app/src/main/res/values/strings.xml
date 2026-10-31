@@ -5,6 +5,10 @@
     <string name="btn_toggle_track">Démarrer/arrêter la trace</string>
     <string name="no_chart_loaded">Aucune carte chargée — appuie sur le dossier pour choisir un fichier .mbtiles</string>
     <string name="chart_loaded_fmt">Carte chargée : %1$s (zoom %2$d–%3$d)</string>
+    <string name="chart_loading">Chargement de la carte\u2026</string>
+    <string name="chart_loading_elapsed_fmt">Chargement de la carte\u2026 %1$d s</string>
+    <string name="chart_loaded_in_fmt">Carte chargée en %1$d s</string>
+    <string name="chart_loading_copied_fmt">Carte « %1$s » copiée en %2$d s</string>
     <string name="chart_load_error">Impossible de lire ce fichier comme une carte MBTiles</string>
     <string name="permission_needed">Autorise la localisation pour voir ta position sur la carte</string>
 
