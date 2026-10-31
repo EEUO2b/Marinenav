@@ -92,6 +92,9 @@ class MainActivity : AppCompatActivity() {
     // Mode navigation : la carte suit le bateau et une flèche montre son cap en direct.
     private lateinit var headingOverlay: HeadingArrowOverlay
 
+    // Cibles AIS reçues de la passerelle : triangles orientés sur la carte, fiche d'infos au tap.
+    private lateinit var aisOverlay: AisTargetsOverlay
+
     /** Le suivi est suspendu jusqu'à cet instant (SystemClock.uptimeMillis) après un déplacement manuel de la carte. */
     private var followPausedUntil = 0L
     private var touchStartedOnMap = false
@@ -296,6 +299,8 @@ class MainActivity : AppCompatActivity() {
         }
         headingOverlay = HeadingArrowOverlay(resources.displayMetrics.density)
         binding.mapView.overlays.add(headingOverlay)
+        aisOverlay = AisTargetsOverlay(resources.displayMetrics.density)
+        binding.mapView.overlays.add(aisOverlay)
         // Pas de source en ligne par défaut : tant qu'aucun MBTiles n'est chargé, la carte reste vide (grise).
         binding.mapView.setUseDataConnection(false)
 
@@ -308,6 +313,14 @@ class MainActivity : AppCompatActivity() {
                 // native d'osmdroid qui ne réagit que sur les pixels exacts de l'icône. On ne le
                 // fait que hors sélection d'un point de route auto/aller à, pour ne pas gêner ce choix.
                 if (autoRouteStep == 0) {
+                    // Tap sur une cible AIS : affiche sa fiche d'informations.
+                    val touchPx = Point()
+                    binding.mapView.projection.toPixels(point, touchPx)
+                    val aisHit = aisOverlay.hitTest(touchPx, binding.mapView, 56f * resources.displayMetrics.density)
+                    if (aisHit != null) {
+                        showAisTargetDialog(aisHit)
+                        return true
+                    }
                     val hitIndex = findNearbyWaypointIndex(point)
                     if (hitIndex != null) {
                         waypointMarkers.getOrNull(hitIndex)?.let { showWaypointDialog(it) }
@@ -445,7 +458,10 @@ class MainActivity : AppCompatActivity() {
         // Position, route et vitesse issues de la passerelle : alimentent le bateau sur la carte.
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                vm.ui.collect { onNmeaState(it) }
+                vm.ui.collect {
+                    onNmeaState(it)
+                    onAisTargets(it.aisTargets)
+                }
             }
         }
 
@@ -704,6 +720,84 @@ class MainActivity : AppCompatActivity() {
         marker.isEnabled = true
         g.cog?.let { marker.rotation = it.toFloat() }
         binding.mapView.invalidate()
+    }
+
+    /** Recopie les cibles AIS reçues dans l'overlay de la carte (triangles orientés). */
+    private fun onAisTargets(targets: Map<Int, AisTarget>) {
+        aisOverlay.targets = targets
+        binding.mapView.invalidate()
+    }
+
+    /** Fiche d'infos d'une cible AIS : nom, MMSI, position, route/vitesse, dimensions, destination... */
+    private fun showAisTargetDialog(t: AisTarget) {
+        val title = t.name ?: getString(R.string.ais_target_title, t.mmsi)
+        val lines = mutableListOf<String>()
+        lines.add(getString(R.string.ais_mmsi_fmt, t.mmsi))
+        if (t.lat != null && t.lon != null) {
+            lines.add(getString(R.string.ais_position_fmt, formatLatLon(t.lat, t.lon)))
+        }
+        t.callsign?.let { lines.add(getString(R.string.ais_callsign_fmt, it)) }
+        t.shipType?.let { lines.add(getString(R.string.ais_ship_type_fmt, aisShipTypeLabel(it))) }
+        val cog = t.cog
+        val sog = t.sog
+        if (cog != null || sog != null) {
+            val cogTxt = cog?.let { "%.0f°".format(it) } ?: "--"
+            val sogTxt = sog?.let { "%.1f nd".format(it) } ?: "--"
+            lines.add(getString(R.string.ais_move_fmt, cogTxt, sogTxt))
+        }
+        if (t.heading != null) lines.add(getString(R.string.ais_heading_fmt, "%.0f°".format(t.heading)))
+        t.status?.let { lines.add(getString(R.string.ais_status_fmt, aisStatusLabel(it))) }
+        t.destination?.let { lines.add(getString(R.string.ais_destination_fmt, it)) }
+        if (t.lengthM != null || t.beamM != null) {
+            lines.add(getString(R.string.ais_size_fmt, t.lengthM ?: 0, t.beamM ?: 0))
+        }
+        t.draughtM?.let { lines.add(getString(R.string.ais_draught_fmt, "%.1f".format(it))) }
+        if (t.positionAt > 0) {
+            val ageS = ((System.currentTimeMillis() - t.positionAt) / 1000).toInt()
+            lines.add(getString(R.string.ais_age_fmt, ageS))
+        }
+        AlertDialog.Builder(this)
+            .setTitle(title)
+            .setMessage(lines.joinToString("\n"))
+            .setNegativeButton(android.R.string.ok, null)
+            .show()
+    }
+
+    /** Coordonnées en degrés décimaux lisibles (ex. 42.70° N, 9.44° E). */
+    private fun formatLatLon(lat: Double, lon: Double): String {
+        fun one(v: Double, pos: String, neg: String) =
+            "%.4f°%s".format(kotlin.math.abs(v), if (v >= 0) pos else neg)
+        return "${one(lat, "N", "S")}, ${one(lon, "E", "O")}"
+    }
+
+    private fun aisStatusLabel(status: Int): String = when (status) {
+        0 -> getString(R.string.ais_status_0)
+        1 -> getString(R.string.ais_status_1)
+        2 -> getString(R.string.ais_status_2)
+        3 -> getString(R.string.ais_status_3)
+        4 -> getString(R.string.ais_status_4)
+        5 -> getString(R.string.ais_status_5)
+        6 -> getString(R.string.ais_status_6)
+        7 -> getString(R.string.ais_status_7)
+        8 -> getString(R.string.ais_status_8)
+        else -> getString(R.string.ais_status_other)
+    }
+
+    private fun aisShipTypeLabel(type: Int): String = when (type) {
+        in 20..29 -> getString(R.string.ais_ship_wig)
+        30 -> getString(R.string.ais_ship_fishing)
+        31, 32 -> getString(R.string.ais_ship_towing)
+        33 -> getString(R.string.ais_ship_dredging)
+        34 -> getString(R.string.ais_ship_diving)
+        35 -> getString(R.string.ais_ship_military)
+        36 -> getString(R.string.ais_ship_sailing)
+        37 -> getString(R.string.ais_ship_pleasure)
+        in 40..49 -> getString(R.string.ais_ship_hsc)
+        in 50..59 -> getString(R.string.ais_ship_special)
+        in 60..69 -> getString(R.string.ais_ship_passenger)
+        in 70..79 -> getString(R.string.ais_ship_cargo)
+        in 80..89 -> getString(R.string.ais_ship_tanker)
+        else -> getString(R.string.ais_ship_other, type)
     }
 
     /** Tout appui sur l'écran réaffiche la barre/les boutons ; le 1er appui après une disparition

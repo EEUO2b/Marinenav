@@ -27,6 +27,7 @@ et **Pilote ST2000** (contrôle du pilote Raymarine ST2000+ via la passerelle Wi
 - L'écran reste allumé tant que le panneau pilote est ouvert.
 - **Réglages** : connexion (adresse, port, TCP/UDP, port d'écoute UDP), thème Auto/Clair/Sombre, boussole, tailles, messages de diagnostic, montre Garmin.
 - La passerelle NMEA lit désormais aussi la position dans RMC **et** GGA, plus VTG, HDT/HDM/HDG, MWV/VWR/VWT et MTW.
+- **Cibles AIS** (phrases `!AIVDM` / `!AIVDO` reçues de la passerelle) : chaque navire est affiché sur la carte sous forme de **triangle orienté** dans sa direction (cap vrai, sinon route fond), avec son nom à côté quand il est connu ; gris quand il est à l'ancre ou amarré. Un **appui sur le triangle** ouvre sa fiche : MMSI, position, indicatif, type de navire, route et vitesse, cap, état de navigation, destination, dimensions, tirant d'eau et ancienneté de la position. Les cibles sans message depuis 5 minutes disparaissent. En **mode démo**, deux cibles fictives (un cargo et un voilier à l'ancre) permettent de tester l'affichage.
 
 ## Valeurs par défaut de connexion
 
@@ -92,6 +93,8 @@ app/src/main/java/com/figo/marinenav/
   SidePanelController.kt   panneau latéral : pilote + données NMEA + journal des trames
   PilotViewModel.kt        liaison passerelle, décodage NMEA/SeaTalk, envoi des commandes, GPS du téléphone, Garmin
   Nmea.kt / SeaTalk.kt     décodage des phrases NMEA 0183 et des datagrammes SeaTalk
+  Ais.kt                   décodage des phrases AIS (!AIVDM/!AIVDO) : cibles suivies
+  AisTargetsOverlay.kt     triangles orientés des cibles AIS dessinés sur la carte
   InstrumentViews.kt       boussole et rose des vents (Canvas)
   PilotPalette.kt          couleurs clair/sombre et choix du thème
   PhoneGps.kt              GPS interne du téléphone

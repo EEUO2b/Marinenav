@@ -62,6 +62,8 @@ data class UiState(
     /** Envoi RMB vers le pilote (mode navigation + Track) : libellé du dernier envoi, et son heure. */
     val navTx: String = "",
     val navTxAt: Long = 0L,
+    /** Cibles AIS reçues de la passerelle (clé = MMSI), affichées sur la carte. */
+    val aisTargets: Map<Int, AisTarget> = emptyMap(),
 )
 
 /**
@@ -114,6 +116,11 @@ class PilotViewModel(app: Application) : AndroidViewModel(app) {
     val rxTypes: StateFlow<Map<String, String>> = _rxTypes
     private val _txLog = MutableStateFlow<List<String>>(emptyList())
     val txLog: StateFlow<List<String>> = _txLog
+
+    // Cibles AIS courante (clé = MMSI) : alimentées par les phrases !AIVDM/!AIVDO de la passerelle,
+    // ou simulées en mode démo. Les cibles sans position récente sont retirées périodiquement.
+    private val aisTargets = HashMap<Int, AisTarget>()
+    private var lastAisPrune = 0L
 
     private var job: Job? = null
 
@@ -275,6 +282,7 @@ class PilotViewModel(app: Application) : AndroidViewModel(app) {
             }
             stalkWindAngle = null
             stalkWindSpeed = null
+            synchronized(aisTargets) { aisTargets.clear() }
             _ui.value = loadState()
             if (wantGateway) connect()
             refreshPhoneGps()
@@ -299,9 +307,52 @@ class PilotViewModel(app: Application) : AndroidViewModel(app) {
                 windTrue = WindData(snap.trueAngle, snap.trueSpeed, now),
                 waterTemp = snap.waterTemp,
                 waterTempAt = now,
+                aisTargets = demoAisTargets(snap, now),
             )
         }
         garminBridge.pushStatus(_ui.value, now)
+    }
+
+    /**
+     * Deux cibles AIS fictives pour le mode démo : un cargo qui avance vers le nord-est et un
+     * voilier à l'ancre, pour voir les triangles et leurs fiches d'infos sans réseau AIS.
+     */
+    private fun demoAisTargets(snap: DemoSnapshot, now: Long): Map<Int, AisTarget> {
+        val dLat = 0.02
+        val dLon = 0.03
+        val cargo = AisTarget(
+            mmsi = 244710402,
+            lat = snap.lat + dLat,
+            lon = snap.lon + dLon,
+            cog = 45.0,
+            heading = 42.0,
+            sog = 12.4,
+            status = 0,
+            name = "DEMO CARGO",
+            callsign = "DEMO1",
+            shipType = 70,
+            destination = "BASTIA",
+            lengthM = 180,
+            beamM = 28,
+            draughtM = 7.2,
+            positionAt = now,
+        )
+        val sailboat = AisTarget(
+            mmsi = 250051062,
+            lat = snap.lat - dLat,
+            lon = snap.lon - dLon * 0.5,
+            cog = null,
+            heading = null,
+            sog = 0.0,
+            status = 5,
+            name = "DEMO VOILIER",
+            callsign = "DEMO2",
+            shipType = 36,
+            lengthM = 12,
+            beamM = 4,
+            positionAt = now,
+        )
+        return mapOf(cargo.mmsi to cargo, sailboat.mmsi to sailboat)
     }
 
     /** Commande du pilote en démo : appliquée au pilote simulé, tracée dans le journal, affichage mis à jour aussitôt. */
@@ -583,6 +634,38 @@ class PilotViewModel(app: Application) : AndroidViewModel(app) {
         val frame = stalk?.let { SeaTalkCodec.decodePilotFrame(it) }
         val pilotHeading = frame?.heading ?: stalk?.let { SeaTalkCodec.decodeHeading9C(it) }
         val nmea = if (stalk == null) Nmea.parse(line) else null
+        // Phrases AIS (!AIVDM/!AIVDO) : cibles affichées sur la carte, indépendamment du reste.
+        val ais = AisDecoder.parse(line, now)
+        if (ais != null) {
+            synchronized(aisTargets) {
+                val old = aisTargets[ais.mmsi]
+                aisTargets[ais.mmsi] = when (ais) {
+                    is AisUpdate.Position -> (old ?: AisTarget(ais.mmsi)).copy(
+                        lat = ais.lat,
+                        lon = ais.lon,
+                        cog = ais.cog,
+                        heading = ais.heading,
+                        sog = ais.sog,
+                        status = ais.status,
+                        positionAt = ais.at,
+                    )
+                    is AisUpdate.Static -> (old ?: AisTarget(ais.mmsi)).copy(
+                        name = ais.name ?: old?.name,
+                        callsign = ais.callsign ?: old?.callsign,
+                        shipType = ais.shipType ?: old?.shipType,
+                        destination = ais.destination ?: old?.destination,
+                        lengthM = ais.lengthM ?: old?.lengthM,
+                        beamM = ais.beamM ?: old?.beamM,
+                        draughtM = ais.draughtM ?: old?.draughtM,
+                    )
+                }
+                if (now - lastAisPrune > AisDecoder.TARGET_STALE_MS / 2) {
+                    lastAisPrune = now
+                    AisDecoder.prune(aisTargets, now)
+                }
+            }
+            _ui.update { st -> st.copy(aisTargets = synchronized(aisTargets) { aisTargets.toMap() }) }
+        }
 
         // Vent apparent en SeaTalk brut (datagrammes 10/11), reçus en deux trames séparées à combiner.
         // Ignoré dès que des phrases NMEA de vent arrivent (celles-ci sont prioritaires, voir plus bas).
