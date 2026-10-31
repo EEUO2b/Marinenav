@@ -103,7 +103,7 @@ class AisTest {
     @Test
     fun rejectBadChecksumAndNonAis() {
         assertNull(AisDecoder.parse("!AIVDM,1,1,,B,177KQJ5000G?tO`K>RA1wUbN0TKH,0*00"))
-        assertNull(AisDecoder.parse("$GPRMC,123519,A,4807.038,N,01131.000,E,022.4,084.4,230394,003.1,W*6A"))
+        assertNull(AisDecoder.parse("\$GPRMC,123519,A,4807.038,N,01131.000,E,022.4,084.4,230394,003.1,W*6A"))
         assertNull(AisDecoder.parse("!AIVDM,1,1,,B,15M67FC000G?ufbE>FepT@3n00R20,0*60")) // type 21 non géré mais checksum ok -> null quand même
     }
 
