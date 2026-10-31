@@ -211,13 +211,13 @@
     <string name="ais_status_fmt">État : %1$s</string>
     <string name="ais_destination_fmt">Destination : %1$s</string>
     <string name="ais_size_fmt">Taille : %1$d m × %2$d m</string>
-    <string name="ais_draught_fmt">Tirant d'eau : %1$s m</string>
+    <string name="ais_draught_fmt">Tirant d\'eau : %1$s m</string>
     <string name="ais_age_fmt">Position reçue il y a %1$d s</string>
     <string name="ais_status_0">Moteur en marche</string>
-    <string name="ais_status_1">À l'ancre</string>
+    <string name="ais_status_1">À l\'ancre</string>
     <string name="ais_status_2">Non maître de sa manœuvre</string>
     <string name="ais_status_3">Manœuvrabilité restreinte</string>
-    <string name="ais_status_4">Contraint par son tirant d'eau</string>
+    <string name="ais_status_4">Contraint par son tirant d\'eau</string>
     <string name="ais_status_5">Amarré</string>
     <string name="ais_status_6">Échoué</string>
     <string name="ais_status_7">En pêche</string>
