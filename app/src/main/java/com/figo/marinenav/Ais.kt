@@ -166,19 +166,18 @@ object AisDecoder {
         if (bits.size < 38) return null
         val type = uint(bits, 0, 6)
         val mmsi = uint(bits, 8, 30)
-        // Rapports de position. Types 1/2/3 et 18 : lon 61, lat 89, COG 116, HDG 128 ; SOG 50 pour la
-        // classe A (types 1/2/3, avec état de navigation en 38) et 46 pour la classe B (type 18).
-        // Type 19 : mêmes champs que la classe B décalés de -4 bits (SOG 46, lon 57, lat 85, COG 112, HDG 124).
+        // Rapports de position. Classe A (types 1/2/3) : SOG 50, lon 61, lat 89, COG 116, HDG 128,
+        // + état de navigation en 38. Classe B (types 18 et 19) : SOG 46, lon 57, lat 85, COG 112,
+        // HDG 124, sans état de navigation.
         return when (type) {
             1, 2, 3, 18, 19 -> {
                 if (bits.size < 168) return null
-                val shift = if (type == 19) -4 else 0
-                val sogOff = if (type == 18 || type == 19) 46 else 50
-                val sogRaw = uint(bits, sogOff, 10)
-                val lonRaw = sint(bits, 61 + shift, 28)
-                val latRaw = sint(bits, 89 + shift, 27)
-                val cogRaw = uint(bits, 116 + shift, 12)
-                val hdgRaw = uint(bits, 128 + shift, 9)
+                val classeB = type == 18 || type == 19
+                val sogRaw = uint(bits, if (classeB) 46 else 50, 10)
+                val lonRaw = sint(bits, if (classeB) 57 else 61, 28)
+                val latRaw = sint(bits, if (classeB) 85 else 89, 27)
+                val cogRaw = uint(bits, if (classeB) 112 else 116, 12)
+                val hdgRaw = uint(bits, if (classeB) 124 else 128, 9)
                 // 0x6791AC0 = 181 degrés, 0x3412140 = 91 degrés : position « non disponible ».
                 if (lonRaw == 0x6791AC0 || latRaw == 0x3412140) return null
                 AisUpdate.Position(
@@ -188,7 +187,7 @@ object AisDecoder {
                     cog = if (cogRaw == 3600) null else cogRaw / 10.0,
                     heading = if (hdgRaw == 511) null else hdgRaw.toDouble(),
                     sog = if (sogRaw == 1023) null else sogRaw / 10.0,
-                    status = if (type == 1 || type == 2 || type == 3) uint(bits, 38, 4) else null,
+                    status = if (classeB) null else uint(bits, 38, 4),
                     at = now,
                 )
             }
