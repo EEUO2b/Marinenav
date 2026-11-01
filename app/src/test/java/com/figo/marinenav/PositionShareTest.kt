@@ -30,7 +30,7 @@ class PositionShareTest {
 
     @Test
     fun decodePeersList() {
-        val (peer, ids) = PositionShare.decode("{\"t\":\"peers\",\"ids\":[\"alpha\",\"beta\"]}")
+        val (peer, ids) = PositionShare.decode("""{"t":"peers","ids":["alpha","beta"]}""")
         assertNull(peer)
         assertEquals(listOf("alpha", "beta"), ids)
     }
@@ -38,8 +38,8 @@ class PositionShareTest {
     @Test
     fun decodeRejectsGarbage() {
         assertNull(PositionShare.decode("pas du json").first)
-        assertNull(PositionShare.decode("{\"t\":\"pos\"}").first) // sans lat/lon
-        assertNull(PositionShare.decode("{\"t\":\"hello\",\"id\":\"x\"}").first)
+        assertNull(PositionShare.decode("""{"t":"pos"}""").first) // sans lat/lon
+        assertNull(PositionShare.decode("""{"t":"hello","id":"x"}""").first)
     }
 
     @Test

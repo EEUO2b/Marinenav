@@ -88,8 +88,8 @@ object PositionShare {
         val pattern = """${Regex.escape(key)}"\s*:\s*"([^"]*)"""
         val m = Regex(pattern).find(line) ?: return null
         var v = m.groupValues[1]
+        v = v.replace("\\\\", "\\")   // \\ -> \ d'abord
         v = v.replace("\\\"", "\"")   // \" -> "
-        v = v.replace("\\\\", "\\")   // \\ -> \
         return v
     }
 
