@@ -77,7 +77,7 @@ object PositionShare {
             }
             "peers" -> {
                 val section = line.substringAfter("\"ids\":[", "").substringBefore("]")
-                val ids = Regex(""""([^"]*)"""").findAll(section).map { it.groupValues[1] }.toList()
+                val ids = Regex("""([^"]*)""").findAll(section).map { it.groupValues[1] }.toList()
                 null to ids
             }
             else -> null to emptyList()
