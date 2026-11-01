@@ -33,6 +33,7 @@ class SettingsActivity : AppCompatActivity() {
         const val SECTION_DISPLAY = "display"
         const val SECTION_WATCH = "watch"
         const val SECTION_ANCHOR = "anchor"
+        const val SECTION_SHARE = "share"
     }
 
     // Sélection multiple : on peut charger plusieurs cartes MBTiles d'un coup, par ex. une carte
@@ -74,6 +75,7 @@ class SettingsActivity : AppCompatActivity() {
             menu.btnSectionDisplay.setOnClickListener { open(SECTION_DISPLAY) }
             menu.btnSectionWatch.setOnClickListener { open(SECTION_WATCH) }
             menu.btnSectionAnchor.setOnClickListener { open(SECTION_ANCHOR) }
+            menu.btnSectionShare.setOnClickListener { open(SECTION_SHARE) }
             return
         }
 
@@ -87,6 +89,7 @@ class SettingsActivity : AppCompatActivity() {
                 SECTION_DISPLAY -> R.string.settings_display_title
                 SECTION_WATCH -> R.string.settings_garmin_title
                 SECTION_ANCHOR -> R.string.settings_anchor_title
+                SECTION_SHARE -> R.string.settings_share_title
                 else -> R.string.menu_settings
             }
         )
@@ -99,6 +102,7 @@ class SettingsActivity : AppCompatActivity() {
             SECTION_DISPLAY to binding.sectionDisplay,
             SECTION_WATCH to binding.sectionWatch,
             SECTION_ANCHOR to binding.sectionAnchor,
+            SECTION_SHARE to binding.sectionShare,
         )
         sectionViews.forEach { (key, view) ->
             view.visibility = if (key == section) View.VISIBLE else View.GONE
@@ -146,6 +150,10 @@ class SettingsActivity : AppCompatActivity() {
         binding.editSmtpPass.setText(prefs.anchorSmtpPass)
         setupScaleSeekBars()
 
+        binding.checkShareEnabled.isChecked = prefs.shareEnabled
+        binding.editShareName.setText(prefs.shareName)
+        binding.editShareHost.setText(prefs.shareHost)
+        binding.editSharePort.setText(prefs.sharePort.toString())
         binding.editBoatName.setText(prefs.boatName)
         if (prefs.boatLengthM > 0f) binding.editBoatLength.setText(prefs.boatLengthM.toString())
         if (prefs.boatDraftM > 0f) binding.editBoatDraft.setText(prefs.boatDraftM.toString())
@@ -208,6 +216,10 @@ class SettingsActivity : AppCompatActivity() {
                 binding.radioBoatIconMotor.isChecked -> AppPrefs.BoatIcon.MOTOR
                 else -> AppPrefs.BoatIcon.SAIL
             }
+            prefs.shareEnabled = binding.checkShareEnabled.isChecked
+            prefs.shareName = binding.editShareName.text?.toString()?.trim() ?: ""
+            prefs.shareHost = binding.editShareHost.text?.toString()?.trim() ?: ""
+            prefs.sharePort = binding.editSharePort.text?.toString()?.trim()?.toIntOrNull()?.takeIf { it in 1..65535 } ?: 8400
             prefs.navBannerFields = navFieldCheckboxPairs().filter { it.first.isChecked }.map { it.second }
             finish()
         }

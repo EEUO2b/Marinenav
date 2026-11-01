@@ -517,5 +517,66 @@
             android:textSize="12sp"
             android:text="@string/app_version_label" />
 
-    </LinearLayout>
+    
+        <LinearLayout
+            android:id="@+id/sectionShare"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/settings_share_title"
+                android:textStyle="bold"
+                android:textSize="16sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:layout_marginBottom="6dp"
+                android:text="@string/settings_share_hint"
+                android:textSize="12sp"
+                android:alpha="0.7" />
+
+            <CheckBox
+                android:id="@+id/checkShareEnabled"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/settings_share_enabled" />
+
+            <EditText
+                android:id="@+id/editShareName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:hint="@string/settings_share_name"
+                android:inputType="text" />
+
+            <EditText
+                android:id="@+id/editShareHost"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:hint="@string/settings_share_host"
+                android:inputType="textUri" />
+
+            <EditText
+                android:id="@+id/editSharePort"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:hint="@string/settings_share_port"
+                android:inputType="number" />
+
+            <TextView
+                android:id="@+id/txtShareStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:textSize="12sp"
+                android:alpha="0.7" />
+        </LinearLayout>
+</LinearLayout>
 </ScrollView>

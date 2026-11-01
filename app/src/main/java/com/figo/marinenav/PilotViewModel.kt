@@ -64,6 +64,10 @@ data class UiState(
     val navTxAt: Long = 0L,
     /** Cibles AIS reçues de la passerelle (clé = MMSI), affichées sur la carte. */
     val aisTargets: Map<Int, AisTarget> = emptyMap(),
+    /** Autres utilisateurs vus via le relais de partage (clé = nom), affichés sur la carte. */
+    val sharePeers: Map<String, PositionShare.Peer> = emptyMap(),
+    /** État de la connexion au relais de partage : "" = coupé, sinon libellé (connecté / erreur…). */
+    val shareStatus: String = "",
 )
 
 /**
@@ -122,6 +126,13 @@ class PilotViewModel(app: Application) : AndroidViewModel(app) {
     private val aisTargets = HashMap<Int, AisTarget>()
     private var lastAisPrune = 0L
 
+    // Partage de position via relais Internet (auto-hébergé) : envoi périodique de ma position,
+    // réception des positions des autres. Indépendant de la passerelle du bateau.
+    private val sharePeers = HashMap<String, PositionShare.Peer>()
+    private var shareJob: Job? = null
+    @Volatile private var shareSocket: Socket? = null
+    @Volatile private var shareOut: java.io.OutputStreamWriter? = null
+
     private var job: Job? = null
 
     // Mode démo : données simulées pour tester l'affichage et la montre sans bateau. Volontairement
@@ -177,6 +188,7 @@ class PilotViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Relit les réglages (connexion, source de position) après un passage par l'écran Réglages. */
     fun reloadSettings() {
+        refreshShare()
         val old = _ui.value
         val fresh = loadState()
         val connectionChanged = old.host != fresh.host || old.port != fresh.port ||
@@ -363,6 +375,96 @@ class PilotViewModel(app: Application) : AndroidViewModel(app) {
         _ui.update { it.copy(lastTx = line, error = null) }
         _txLog.update { listOf("$stamp  $line") + it.take(14) }
         publishDemo(System.currentTimeMillis())
+    }
+
+    // ------------------------------------------------------------------------------------------
+    // Partage de position via relais Internet (auto-hébergé)
+    // ------------------------------------------------------------------------------------------
+
+    /** (Re)démarre ou coupe la connexion au relais selon les réglages. */
+    fun refreshShare() {
+        if (prefs.shareEnabled && prefs.shareHost.isNotEmpty() && prefs.shareName.isNotEmpty()) {
+            startShare()
+        } else {
+            stopShare()
+        }
+    }
+
+    private fun startShare() {
+        stopShare()
+        shareJob = viewModelScope.launch(Dispatchers.IO) {
+            val host = prefs.shareHost
+            val port = prefs.sharePort
+            val name = prefs.shareName
+            try {
+                val socket = Socket()
+                socket.connect(InetSocketAddress(host, port), 8000)
+                socket.soTimeout = 15_000
+                val out = java.io.OutputStreamWriter(socket.getOutputStream(), Charsets.UTF_8)
+                synchronized(sharePeers) { sharePeers.clear() }
+                shareSocket = socket
+                shareOut = out
+                _ui.update { it.copy(shareStatus = "connecté à $host:$port") }
+                out.write(PositionShare.encodeHello(name)); out.write('
+'); out.flush()
+                // Boucle de lecture : positions reçues du relais.
+                val reader = java.io.BufferedReader(java.io.InputStreamReader(socket.getInputStream(), Charsets.UTF_8))
+                var line: String?
+                while (isActive && run { line = reader.readLine(); line != null }) {
+                    val l = line!!
+                    val (peer, _) = PositionShare.decode(l)
+                    if (peer != null && peer.id != name) {
+                        synchronized(sharePeers) {
+                            sharePeers[peer.id] = peer
+                            PositionShare.prune(sharePeers, System.currentTimeMillis())
+                            _ui.update { st -> st.copy(sharePeers = sharePeers.toMap()) }
+                        }
+                    }
+                }
+            } catch (e: Exception) {
+                if (isActive) _ui.update { it.copy(shareStatus = "erreur : ${e.message?.take(80) ?: e.javaClass.simpleName}") }
+            } finally {
+                shareSocket = null
+                shareOut = null
+                synchronized(sharePeers) { sharePeers.clear() }
+                if (isActive) _ui.update { it.copy(sharePeers = emptyMap(), shareStatus = "") }
+            }
+        }
+        // Envoi périodique de ma position (toutes les 5 s), tant que la connexion vit.
+        viewModelScope.launch(Dispatchers.IO) {
+            while (isActive) {
+                delay(5000)
+                val out = shareOut ?: continue
+                val g = _ui.value.gps
+                val lat = g?.lat
+                val lon = g?.lon
+                if (lat != null && lon != null && g.fix) {
+                    try {
+                        val msg = PositionShare.encodePosition(
+                            prefs.shareName, lat, lon,
+                            g.cog?.toDouble(), g.sog, _ui.value.compass?.toDouble(),
+                            System.currentTimeMillis(),
+                        )
+                        out.write(msg); out.write('
+'); out.flush()
+                    } catch (_: Exception) { break }
+                }
+            }
+        }
+    }
+
+    private fun stopShare() {
+        shareJob?.cancel()
+        shareJob = null
+        try {
+            shareOut?.write(PositionShare.encodeBye(prefs.shareName)); shareOut?.write('
+'); shareOut?.flush()
+        } catch (_: Exception) {}
+        try { shareSocket?.close() } catch (_: Exception) {}
+        shareSocket = null
+        shareOut = null
+        synchronized(sharePeers) { sharePeers.clear() }
+        _ui.update { it.copy(sharePeers = emptyMap(), shareStatus = "") }
     }
 
     // ------------------------------------------------------------------------------------------

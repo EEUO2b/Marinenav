@@ -95,6 +95,9 @@ class MainActivity : AppCompatActivity() {
     // Cibles AIS reçues de la passerelle : triangles orientés sur la carte, fiche d'infos au tap.
     private lateinit var aisOverlay: AisTargetsOverlay
 
+    // Autres utilisateurs vus via le relais de partage : losanges bleus avec le nom, fiche au tap.
+    private lateinit var peersOverlay: PeersOverlay
+
     /** Le suivi est suspendu jusqu'à cet instant (SystemClock.uptimeMillis) après un déplacement manuel de la carte. */
     private var followPausedUntil = 0L
     private var touchStartedOnMap = false
@@ -301,6 +304,8 @@ class MainActivity : AppCompatActivity() {
         binding.mapView.overlays.add(headingOverlay)
         aisOverlay = AisTargetsOverlay(resources.displayMetrics.density)
         binding.mapView.overlays.add(aisOverlay)
+        peersOverlay = PeersOverlay(resources.displayMetrics.density)
+        binding.mapView.overlays.add(peersOverlay)
         // Pas de source en ligne par défaut : tant qu'aucun MBTiles n'est chargé, la carte reste vide (grise).
         binding.mapView.setUseDataConnection(false)
 
@@ -319,6 +324,11 @@ class MainActivity : AppCompatActivity() {
                     val aisHit = aisOverlay.hitTest(touchPx, binding.mapView, 56f * resources.displayMetrics.density)
                     if (aisHit != null) {
                         showAisTargetDialog(aisHit)
+                        return true
+                    }
+                    val peerHit = peersOverlay.hitTest(touchPx, binding.mapView, 56f * resources.displayMetrics.density)
+                    if (peerHit != null) {
+                        showPeerDialog(peerHit)
                         return true
                     }
                     val hitIndex = findNearbyWaypointIndex(point)
@@ -461,6 +471,7 @@ class MainActivity : AppCompatActivity() {
                 vm.ui.collect {
                     onNmeaState(it)
                     onAisTargets(it.aisTargets)
+                    onSharePeers(it.sharePeers)
                 }
             }
         }
@@ -471,6 +482,7 @@ class MainActivity : AppCompatActivity() {
         }
         setupPositionSource()
         updateConnections()
+        vm.refreshShare()
         showControls()
     }
 
@@ -726,6 +738,32 @@ class MainActivity : AppCompatActivity() {
     private fun onAisTargets(targets: Map<Int, AisTarget>) {
         aisOverlay.targets = targets
         binding.mapView.invalidate()
+    }
+
+    /** Recopie les autres utilisateurs du relais de partage dans l'overlay (losanges bleus). */
+    private fun onSharePeers(peers: Map<String, PositionShare.Peer>) {
+        peersOverlay.peers = peers
+        binding.mapView.invalidate()
+    }
+
+    /** Fiche d'infos d'un autre utilisateur : nom, position, route/vitesse, âge du message. */
+    private fun showPeerDialog(p: PositionShare.Peer) {
+        val lines = mutableListOf<String>()
+        lines.add(getString(R.string.share_peer_name_fmt, p.id))
+        lines.add(getString(R.string.ais_position_fmt, formatLatLon(p.lat, p.lon)))
+        val cogTxt = p.cog?.let { "%.0f°".format(it) } ?: "--"
+        val sogTxt = p.sog?.let { "%.1f nd".format(it) } ?: "--"
+        lines.add(getString(R.string.ais_move_fmt, cogTxt, sogTxt))
+        p.heading?.let { lines.add(getString(R.string.ais_heading_fmt, "%.0f°".format(it))) }
+        if (p.at > 0) {
+            val ageS = ((System.currentTimeMillis() - p.at) / 1000).toInt()
+            lines.add(getString(R.string.ais_age_fmt, ageS))
+        }
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.share_peer_title))
+            .setMessage(lines.joinToString("\n"))
+            .setNegativeButton(android.R.string.ok, null)
+            .show()
     }
 
     /** Fiche d'infos d'une cible AIS : nom, MMSI, position, route/vitesse, dimensions, destination... */

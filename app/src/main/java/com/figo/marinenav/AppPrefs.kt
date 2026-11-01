@@ -38,6 +38,28 @@ class AppPrefs(context: Context) {
             .putString(KEY_PROTOCOL, if (value == Protocol.TCP) "tcp" else "udp")
             .apply()
 
+    // --- Partage de position (relais Internet auto-hébergé) ---
+
+    /** Partage de ma position activé (envoi vers le relais). */
+    var shareEnabled: Boolean
+        get() = prefs.getBoolean(KEY_SHARE_ENABLED, false)
+        set(value) = prefs.edit().putBoolean(KEY_SHARE_ENABLED, value).apply()
+
+    /** Adresse du relais de partage (hôte ou IP), ex. relais.example.org. */
+    var shareHost: String
+        get() = prefs.getString(KEY_SHARE_HOST, "") ?: ""
+        set(value) = prefs.edit().putString(KEY_SHARE_HOST, value.trim()).apply()
+
+    /** Port TCP du relais. */
+    var sharePort: Int
+        get() = prefs.getInt(KEY_SHARE_PORT, 8400).takeIf { it in 1..65535 } ?: 8400
+        set(value) = prefs.edit().putInt(KEY_SHARE_PORT, value).apply()
+
+    /** Mon nom affiché chez les autres utilisateurs du relais. */
+    var shareName: String
+        get() = prefs.getString(KEY_SHARE_NAME, "") ?: ""
+        set(value) = prefs.edit().putString(KEY_SHARE_NAME, value.trim()).apply()
+
     // --- Paramètres bateau ---
 
     /** Icône du bateau affichée sur la carte (proue vers le haut, la rotation suit le cap). */
@@ -248,6 +270,10 @@ class AppPrefs(context: Context) {
         private const val KEY_LAST_LON = "last_known_lon"
         private const val KEY_LAST_ZOOM = "last_known_zoom"
         private const val ORDER_SEPARATOR = "\u0001"
+        private const val KEY_SHARE_ENABLED = "share_enabled"
+        private const val KEY_SHARE_HOST = "share_host"
+        private const val KEY_SHARE_PORT = "share_port"
+        private const val KEY_SHARE_NAME = "share_name"
         private const val KEY_CHART_ORDER = "chart_order"
         private const val KEY_NAV_BANNER_FIELDS = "nav_banner_fields"
         private const val KEY_SOURCE = "position_source"

@@ -245,4 +245,13 @@
     <string name="settings_boat_icon_sail">Voile (icône de base)</string>
     <string name="settings_boat_icon_sailboat">Voilier</string>
     <string name="settings_boat_icon_motor">Bateau à moteur (hors-bord)</string>
+    <!-- Partage de position entre utilisateurs (relais Internet auto-hébergé) -->
+    <string name="settings_share_title">Partage de position (communautaire)</string>
+    <string name="settings_share_hint">Envoie ta position à un relais Internet que tu héberges (voir tools/share-relay.py) pour voir les autres utilisateurs sur ta carte. Rien ne passe par un serveur tiers.</string>
+    <string name="settings_share_enabled">Partager ma position</string>
+    <string name="settings_share_name">Mon nom affiché aux autres</string>
+    <string name="settings_share_host">Adresse du relais (hôte ou IP)</string>
+    <string name="settings_share_port">Port du relais</string>
+    <string name="share_peer_title">Utilisateur</string>
+    <string name="share_peer_name_fmt">Nom : %1$s</string>
 </resources>
