@@ -77,7 +77,7 @@ object PositionShare {
             }
             "peers" -> {
                 val section = line.substringAfter("\"ids\":[", "").substringBefore("]")
-                val ids = Regex("""([^"]*)""").findAll(section).map { it.groupValues[1] }.toList()
+                val ids = Regex(""""([^"]*)"""").findAll(section).map { it.groupValues[1] }.toList()
                 null to ids
             }
             else -> null to emptyList()
@@ -85,7 +85,7 @@ object PositionShare {
     }
 
     fun jsonString(line: String, key: String): String? {
-        val pattern = """${Regex.escape(key)}"\s*:\s*"([^"]*)"""
+        val pattern = """${Regex.escape(key)}"\s*:\s*"((?:[^"\\]|\\.)*)"""
         val m = Regex(pattern).find(line) ?: return null
         var v = m.groupValues[1]
         v = v.replace("\\\\", "\\")   // \\ -> \ d'abord
