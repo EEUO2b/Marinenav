@@ -40,6 +40,17 @@ class AppPrefs(context: Context) {
 
     // --- Paramètres bateau ---
 
+    /** Icône du bateau affichée sur la carte (proue vers le haut, la rotation suit le cap). */
+    enum class BoatIcon(val label: String, val drawable: Int) {
+        SAIL("Voile (icône de base)", R.drawable.ic_boat_sail),
+        SAILBOAT("Voilier", R.drawable.ic_boat_sailboat),
+        MOTOR("Bateau à moteur", R.drawable.ic_boat_motor);
+    }
+
+    var boatIcon: BoatIcon
+        get() = BoatIcon.values().firstOrNull { it.name == prefs.getString(KEY_BOAT_ICON, null) } ?: BoatIcon.SAIL
+        set(value) = prefs.edit().putString(KEY_BOAT_ICON, value.name).apply()
+
     var boatName: String
         get() = prefs.getString(KEY_BOAT_NAME, "") ?: ""
         set(value) = prefs.edit().putString(KEY_BOAT_NAME, value).apply()
@@ -243,6 +254,7 @@ class AppPrefs(context: Context) {
         private const val KEY_HOST = "gateway_host"
         private const val KEY_PORT = "gateway_port"
         private const val KEY_PROTOCOL = "gateway_protocol"
+        private const val KEY_BOAT_ICON = "boat_icon"
         private const val KEY_BOAT_NAME = "boat_name"
         private const val KEY_BOAT_LENGTH = "boat_length_m"
         private const val KEY_BOAT_DRAFT = "boat_draft_m"

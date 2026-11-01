@@ -160,20 +160,26 @@ object AisDecoder {
         return sb.toString().trimEnd().trimEnd('@')
     }
 
-    private fun decodePayload(bits: BooleanArray, fillBits: Int, now: Long): AisUpdate? {
+    private fun decodePayload(rawBits: BooleanArray, fillBits: Int, now: Long): AisUpdate? {
+        // Bits de remplissage du dernier caractère six-bit : on ne garde que les bits utiles.
+        val bits = if (fillBits in 1..5 && rawBits.size >= fillBits) rawBits.copyOfRange(0, rawBits.size - fillBits) else rawBits
         if (bits.size < 38) return null
         val type = uint(bits, 0, 6)
         val mmsi = uint(bits, 8, 30)
+        // Rapports de position. Classe A (types 1/2/3) : SOG 50, lon 61, lat 89, COG 116, HDG 128,
+        // + état de navigation en 38. Classe B (types 18 et 19) : SOG 46, lon 57, lat 85, COG 112,
+        // HDG 124, sans état de navigation.
         return when (type) {
-            1, 2, 3 -> {
+            1, 2, 3, 18, 19 -> {
                 if (bits.size < 168) return null
-                val lonRaw = sint(bits, 61, 28)
-                val latRaw = sint(bits, 89, 27)
+                val classeB = type == 18 || type == 19
+                val sogRaw = uint(bits, if (classeB) 46 else 50, 10)
+                val lonRaw = sint(bits, if (classeB) 57 else 61, 28)
+                val latRaw = sint(bits, if (classeB) 85 else 89, 27)
+                val cogRaw = uint(bits, if (classeB) 112 else 116, 12)
+                val hdgRaw = uint(bits, if (classeB) 124 else 128, 9)
                 // 0x6791AC0 = 181 degrés, 0x3412140 = 91 degrés : position « non disponible ».
                 if (lonRaw == 0x6791AC0 || latRaw == 0x3412140) return null
-                val cogRaw = uint(bits, 116, 12)
-                val hdgRaw = uint(bits, 128, 9)
-                val sogRaw = uint(bits, 50, 10)
                 AisUpdate.Position(
                     mmsi = mmsi,
                     lat = latRaw / 10000.0 / 60.0,
@@ -181,45 +187,7 @@ object AisDecoder {
                     cog = if (cogRaw == 3600) null else cogRaw / 10.0,
                     heading = if (hdgRaw == 511) null else hdgRaw.toDouble(),
                     sog = if (sogRaw == 1023) null else sogRaw / 10.0,
-                    status = uint(bits, 38, 4),
-                    at = now,
-                )
-            }
-            18 -> {
-                if (bits.size < 168) return null
-                val lonRaw = sint(bits, 57, 28)
-                val latRaw = sint(bits, 85, 27)
-                if (lonRaw == 0x6791AC0 || latRaw == 0x3412140) return null
-                val cogRaw = uint(bits, 112, 12)
-                val hdgRaw = uint(bits, 124, 9)
-                val sogRaw = uint(bits, 46, 10)
-                AisUpdate.Position(
-                    mmsi = mmsi,
-                    lat = latRaw / 10000.0 / 60.0,
-                    lon = lonRaw / 10000.0 / 60.0,
-                    cog = if (cogRaw == 3600) null else cogRaw / 10.0,
-                    heading = if (hdgRaw == 511) null else hdgRaw.toDouble(),
-                    sog = if (sogRaw == 1023) null else sogRaw / 10.0,
-                    status = null,
-                    at = now,
-                )
-            }
-            19 -> {
-                if (bits.size < 312) return null
-                val lonRaw = sint(bits, 57, 28)
-                val latRaw = sint(bits, 85, 27)
-                if (lonRaw == 0x6791AC0 || latRaw == 0x3412140) return null
-                val cogRaw = uint(bits, 112, 12)
-                val hdgRaw = uint(bits, 124, 9)
-                val sogRaw = uint(bits, 46, 10)
-                AisUpdate.Position(
-                    mmsi = mmsi,
-                    lat = latRaw / 10000.0 / 60.0,
-                    lon = lonRaw / 10000.0 / 60.0,
-                    cog = if (cogRaw == 3600) null else cogRaw / 10.0,
-                    heading = if (hdgRaw == 511) null else hdgRaw.toDouble(),
-                    sog = if (sogRaw == 1023) null else sogRaw / 10.0,
-                    status = null,
+                    status = if (classeB) null else uint(bits, 38, 4),
                     at = now,
                 )
             }

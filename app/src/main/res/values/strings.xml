@@ -241,4 +241,8 @@
     <string name="ais_ship_cargo">Cargo</string>
     <string name="ais_ship_tanker">Tanker</string>
     <string name="ais_ship_other">Autre (type %1$d)</string>
+    <string name="settings_boat_icon_title">Icône du bateau sur la carte</string>
+    <string name="settings_boat_icon_sail">Voile (icône de base)</string>
+    <string name="settings_boat_icon_sailboat">Voilier</string>
+    <string name="settings_boat_icon_motor">Bateau à moteur</string>
 </resources>

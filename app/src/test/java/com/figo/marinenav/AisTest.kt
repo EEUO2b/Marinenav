@@ -35,12 +35,12 @@ class AisTest {
 
     @Test
     fun decodeType18ClassB() {
-        val u = AisDecoder.parse("!AIVDM,1,1,,B,18UG;P0000PD;88MD5MTDwwT0<0u,0*06", now = 2000) as AisUpdate.Position
+        val u = AisDecoder.parse("!AIVDO,1,1,,A,B8UG;P000052j27E1GI5?wP00000,0*28", now = 2000) as AisUpdate.Position
         assertEquals(576048000, u.mmsi)
         assertEquals(51.229637, u.lat, 0.00001)
         assertEquals(4.407047, u.lon, 0.00001)
         assertEquals(110.7, u.cog!!, 0.01)
-        assertNull(u.heading) // 511 dans la trame
+        assertNull(u.heading) // HDG = 511 (non disponible) à l'offset 128
         assertEquals(0.0, u.sog!!, 0.001)
         assertNull(u.status) // pas de champ status en classe B standard
     }
@@ -104,17 +104,19 @@ class AisTest {
     fun rejectBadChecksumAndNonAis() {
         assertNull(AisDecoder.parse("!AIVDM,1,1,,B,177KQJ5000G?tO`K>RA1wUbN0TKH,0*00"))
         assertNull(AisDecoder.parse("\$GPRMC,123519,A,4807.038,N,01131.000,E,022.4,084.4,230394,003.1,W*6A"))
-        assertNull(AisDecoder.parse("!AIVDM,1,1,,B,15M67FC000G?ufbE>FepT@3n00R20,0*60")) // type 21 non géré mais checksum ok -> null quand même
+        // Payload avec un caractère hors de la plage six-bit valide -> ignoré.
+        assertNull(AisDecoder.parse("!AIVDM,1,1,,B,XXXX,0*25"))
     }
 
     @Test
     fun pruneRemovesStaleTargets() {
+        val now = 2000L + AisDecoder.TARGET_STALE_MS
         val targets = mutableMapOf(
             1 to AisTarget(1, lat = 42.0, lon = 9.0, positionAt = 0L), // jamais de position reçue : conservée
-            2 to AisTarget(2, lat = 42.0, lon = 9.0, positionAt = 1000L),
-            3 to AisTarget(3, lat = 42.0, lon = 9.0, positionAt = 1000L + AisDecoder.TARGET_STALE_MS + 1),
+            2 to AisTarget(2, lat = 42.0, lon = 9.0, positionAt = 2000L), // récente : conservée (âge = STALE, pas > STALE)
+            3 to AisTarget(3, lat = 42.0, lon = 9.0, positionAt = 1000L), // périmée : supprimée
         )
-        AisDecoder.prune(targets, now = 1000L + AisDecoder.TARGET_STALE_MS + 2)
+        AisDecoder.prune(targets, now = now)
         assertTrue(targets.containsKey(1))
         assertTrue(targets.containsKey(2))
         assertNull(targets[3])

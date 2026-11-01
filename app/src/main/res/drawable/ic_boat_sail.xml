@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Coque du voilier, proue (pointe) vers le haut = cap 0°, pour que la rotation suive le cap -->
+    <path
+        android:fillColor="#FF7A00"
+        android:pathData="M24,44 C16,44 11,40 11,36 L24,8 L37,36 C37,40 32,44 24,44 Z" />
+    <!-- Grand-voile -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M24,12 L24,38 L34,34 Z" />
+    <!-- Foc -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M24,16 L24,38 L15,33 Z" />
+</vector>

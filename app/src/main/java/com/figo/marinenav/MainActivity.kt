@@ -926,7 +926,7 @@ class MainActivity : AppCompatActivity() {
         val provider = GpsMyLocationProvider(this)
         gpsProvider = provider
         val overlay = MyLocationNewOverlay(provider, binding.mapView)
-        val boatBitmap = vectorToBitmap(R.drawable.ic_boat, 96)
+        val boatBitmap = vectorToBitmap(prefs.boatIcon.drawable, 96)
         overlay.setDirectionArrow(boatBitmap, boatBitmap)
         overlay.enableMyLocation()
         binding.mapView.overlays.add(overlay)
@@ -940,7 +940,7 @@ class MainActivity : AppCompatActivity() {
      */
     private fun startGatewayClient() {
         val marker = Marker(binding.mapView).apply {
-            icon = ContextCompat.getDrawable(this@MainActivity, R.drawable.ic_boat)
+            icon = ContextCompat.getDrawable(this@MainActivity, prefs.boatIcon.drawable)
             setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
             isEnabled = false
         }

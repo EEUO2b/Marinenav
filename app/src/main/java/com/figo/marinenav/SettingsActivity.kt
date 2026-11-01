@@ -150,6 +150,11 @@ class SettingsActivity : AppCompatActivity() {
         if (prefs.boatLengthM > 0f) binding.editBoatLength.setText(prefs.boatLengthM.toString())
         if (prefs.boatDraftM > 0f) binding.editBoatDraft.setText(prefs.boatDraftM.toString())
         binding.editCruisingSpeed.setText(prefs.cruisingSpeedKn.toString())
+        when (prefs.boatIcon) {
+            AppPrefs.BoatIcon.SAIL -> binding.radioBoatIconSail.isChecked = true
+            AppPrefs.BoatIcon.SAILBOAT -> binding.radioBoatIconSailboat.isChecked = true
+            AppPrefs.BoatIcon.MOTOR -> binding.radioBoatIconMotor.isChecked = true
+        }
         setupNavFieldCheckboxes()
 
         binding.btnSave.setOnClickListener {
@@ -197,6 +202,11 @@ class SettingsActivity : AppCompatActivity() {
             }
             binding.editCruisingSpeed.text?.toString()?.trim()?.toFloatOrNull()?.let {
                 prefs.cruisingSpeedKn = it
+            }
+            prefs.boatIcon = when {
+                binding.radioBoatIconSailboat.isChecked -> AppPrefs.BoatIcon.SAILBOAT
+                binding.radioBoatIconMotor.isChecked -> AppPrefs.BoatIcon.MOTOR
+                else -> AppPrefs.BoatIcon.SAIL
             }
             prefs.navBannerFields = navFieldCheckboxPairs().filter { it.first.isChecked }.map { it.second }
             finish()

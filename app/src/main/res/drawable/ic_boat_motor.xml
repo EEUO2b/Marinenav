@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Vedette à moteur : coque + cabine, proue vers le haut = cap 0° -->
+    <path
+        android:fillColor="#FF7A00"
+        android:pathData="M24,45 C16,45 10,41 10,37 L24,10 L38,37 C38,41 32,45 24,45 Z" />
+    <!-- Cabine -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M18,30 L30,30 L32,36 L16,36 Z" />
+    <!-- Pare-brise -->
+    <path
+        android:fillColor="#B3E5FC"
+        android:pathData="M19,30 L29,30 L30.5,33 L17.5,33 Z" />
+</vector>

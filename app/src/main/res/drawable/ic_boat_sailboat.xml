@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Voilier détaillé : coque, mât et deux voiles, proue vers le haut = cap 0° -->
+    <path
+        android:fillColor="#FF7A00"
+        android:pathData="M24,45 C15,45 9,40 9,35 L24,26 L39,35 C39,40 33,45 24,45 Z" />
+    <!-- Mât -->
+    <path
+        android:fillColor="#5D4037"
+        android:pathData="M23.2,6 L24.8,6 L24.8,30 L23.2,30 Z" />
+    <!-- Grand-voile (à droite du mât) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M25.5,8 L25.5,29 L37,27 Z" />
+    <!-- Foc (à gauche du mât) -->
+    <path
+        android:fillColor="#E3F2FD"
+        android:pathData="M22.5,11 L22.5,29 L12,26 Z" />
+</vector>
