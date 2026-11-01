@@ -409,16 +409,15 @@ class PilotViewModel(app: Application) : AndroidViewModel(app) {
 '); out.flush()
                 // Boucle de lecture : positions reçues du relais.
                 val reader = java.io.BufferedReader(java.io.InputStreamReader(socket.getInputStream(), Charsets.UTF_8))
-                var line: String?
-                while (isActive && run { line = reader.readLine(); line != null }) {
-                    val l = line!!
+                while (isActive) {
+                    val l = reader.readLine() ?: break
                     val (peer, _) = PositionShare.decode(l)
                     if (peer != null && peer.id != name) {
                         synchronized(sharePeers) {
                             sharePeers[peer.id] = peer
                             PositionShare.prune(sharePeers, System.currentTimeMillis())
-                            _ui.update { st -> st.copy(sharePeers = sharePeers.toMap()) }
                         }
+                        _ui.update { st -> st.copy(sharePeers = synchronized(sharePeers) { sharePeers.toMap() }) }
                     }
                 }
             } catch (e: Exception) {
@@ -443,7 +442,7 @@ class PilotViewModel(app: Application) : AndroidViewModel(app) {
                         val msg = PositionShare.encodePosition(
                             prefs.shareName, lat, lon,
                             g.cog?.toDouble(), g.sog, _ui.value.compass?.toDouble(),
-                            System.currentTimeMillis(),
+                            System.currentTimeMillis()
                         )
                         out.write(msg); out.write('
 '); out.flush()
