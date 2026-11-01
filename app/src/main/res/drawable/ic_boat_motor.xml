@@ -4,16 +4,25 @@
     android:height="48dp"
     android:viewportWidth="48"
     android:viewportHeight="48">
-    <!-- Vedette à moteur : coque + cabine, proue vers le haut = cap 0° -->
+    <!-- Bateau hors-bord : proue pointue en haut (y=5) = direction (cap 0°) ;
+         le moteur hors-bord est à l'arrière (bas), il ne masque pas l'avant. -->
     <path
         android:fillColor="#FF7A00"
-        android:pathData="M24,45 C16,45 10,41 10,37 L24,10 L38,37 C38,41 32,45 24,45 Z" />
-    <!-- Cabine -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M18,30 L30,30 L32,36 L16,36 Z" />
-    <!-- Pare-brise -->
+        android:pathData="M24,5 L37,35 C37,39 33,42 24,42 C15,42 11,39 11,35 Z" />
+    <!-- Petit pare-brise / console au milieu -->
     <path
         android:fillColor="#B3E5FC"
-        android:pathData="M19,30 L29,30 L30.5,33 L17.5,33 Z" />
+        android:pathData="M19,27 L29,27 L30.5,31 L17.5,31 Z" />
+    <!-- Capot du moteur hors-bord, à l'arrière -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M21.5,39 L26.5,39 L26.5,43 L21.5,43 Z" />
+    <!-- Tige du moteur -->
+    <path
+        android:fillColor="#37474F"
+        android:pathData="M23.4,43 L24.6,43 L24.6,45.5 L23.4,45.5 Z" />
+    <!-- Embase / hélice -->
+    <path
+        android:fillColor="#37474F"
+        android:pathData="M22.3,45.5 L25.7,45.5 L26.3,47 L21.7,47 Z" />
 </vector>
