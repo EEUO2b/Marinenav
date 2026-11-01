@@ -55,52 +55,143 @@ object PositionShare {
 
     /**
      * Parse une ligne reçue. Renvoie (Peer, ids) : un Peer pour "pos", la liste des ids pour
-     * "peers", (null, vide) pour hello/bye/invalide.
+     * "peers", (null, vide) pour hello/bye/invalide. Parsing JSON minimal mais robuste
+     * (profondeur-aware, gère les échappements dans les chaînes).
      */
     fun decode(line: String): Pair<Peer?, List<String>> {
-        val t = jsonString(line, "t") ?: return null to emptyList()
-        val id = jsonString(line, "id")
+        val msg = parseObject(line) ?: return null to emptyList()
+        val t = msg["t"] as? String ?: return null to emptyList()
+        val id = msg["id"] as? String
         return when (t) {
             "pos" -> {
-                val lat = jsonDouble(line, "lat")
-                val lon = jsonDouble(line, "lon")
+                val lat = (msg["lat"] as? Number)?.toDouble()
+                val lon = (msg["lon"] as? Number)?.toDouble()
                 if (lat == null || lon == null) return null to emptyList()
                 Peer(
                     id = id ?: "?",
                     lat = lat,
                     lon = lon,
-                    cog = jsonDouble(line, "cog"),
-                    sog = jsonDouble(line, "sog"),
-                    heading = jsonDouble(line, "hdg"),
-                    at = jsonLong(line, "at") ?: 0L,
+                    cog = (msg["cog"] as? Number)?.toDouble(),
+                    sog = (msg["sog"] as? Number)?.toDouble(),
+                    heading = (msg["hdg"] as? Number)?.toDouble(),
+                    at = (msg["at"] as? Number)?.toLong() ?: 0L,
                 ) to emptyList()
             }
             "peers" -> {
-                val section = line.substringAfter("\"ids\":[", "").substringBefore("]")
-                val ids = Regex("""([^"]*)""").findAll(section).map { it.groupValues[1] }.toList()
+                val ids = (msg["ids"] as? List<*>)?.mapNotNull { it as? String } ?: emptyList()
                 null to ids
             }
             else -> null to emptyList()
         }
     }
 
-    fun jsonString(line: String, key: String): String? {
-        val pattern = """${Regex.escape(key)}"\s*:\s*"((?:[^"\\]|\\.)*)"""
-        val m = Regex(pattern).find(line) ?: return null
-        var v = m.groupValues[1]
-        v = v.replace("\\\\", "\\")   // \\ -> \ d'abord
-        v = v.replace("\\\"", "\"")   // \" -> "
-        return v
+    /** Mini-parser JSON : objets, tableaux, chaînes (avec échappements), nombres, booléens, null. */
+    private fun parseObject(line: String): Map<String, Any?>? {
+        val v = JsonParser(line).parseValue()
+        return v as? Map<String, Any?>
     }
 
-    fun jsonDouble(line: String, key: String): Double? {
-        val pattern = """${Regex.escape(key)}"\s*:\s*(-?[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)"""
-        return Regex(pattern).find(line)?.groupValues?.get(1)?.toDoubleOrNull()
-    }
-
-    fun jsonLong(line: String, key: String): Long? {
-        val pattern = """${Regex.escape(key)}"\s*:\s*(-?[0-9]+)"""
-        return Regex(pattern).find(line)?.groupValues?.get(1)?.toLongOrNull()
+    private class JsonParser(private val s: String) {
+        private var i = 0
+        fun parseValue(): Any? {
+            skipWs()
+            if (i >= s.length) return null
+            return when (s[i]) {
+                '{' -> parseObj()
+                '[' -> parseArr()
+                '"' -> parseStr()
+                't', 'f' -> parseBool()
+                'n' -> parseNull()
+                else -> parseNum()
+            }
+        }
+        private fun skipWs() { while (i < s.length && s[i].isWhitespace()) i++ }
+        private fun parseObj(): Map<String, Any?>? {
+            if (s[i] != '{' ) return null
+            i++
+            val map = LinkedHashMap<String, Any?>()
+            skipWs()
+            if (i < s.length && s[i] == '}') { i++; return map }
+            while (i < s.length) {
+                skipWs()
+                val key = parseStr() ?: return null
+                skipWs()
+                if (i >= s.length || s[i] != ':') return null
+                i++
+                val v = parseValue()
+                map[key] = v
+                skipWs()
+                if (i < s.length && s[i] == ',') { i++; continue }
+                if (i < s.length && s[i] == '}') { i++; return map }
+                return null
+            }
+            return null
+        }
+        private fun parseArr(): List<Any?>? {
+            if (s[i] != '[') return null
+            i++
+            val list = ArrayList<Any?>()
+            skipWs()
+            if (i < s.length && s[i] == ']') { i++; return list }
+            while (i < s.length) {
+                list.add(parseValue())
+                skipWs()
+                if (i < s.length && s[i] == ',') { i++; continue }
+                if (i < s.length && s[i] == ']') { i++; return list }
+                return null
+            }
+            return null
+        }
+        private fun parseStr(): String? {
+            if (i >= s.length || s[i] != '"') return null
+            i++
+            val sb = StringBuilder()
+            while (i < s.length) {
+                val c = s[i]
+                if (c == '"') { i++; return sb.toString() }
+                if (c == '\\' && i + 1 < s.length) {
+                    i++
+                    when (s[i]) {
+                        '"' -> sb.append('"')
+                        '\\' -> sb.append('\\')
+                        '/' -> sb.append('/')
+                        'n' -> sb.append('\n')
+                        't' -> sb.append('\t')
+                        'r' -> sb.append('\r')
+                        'b' -> sb.append('\b')
+                        'f' -> sb.append('\f')
+                        'u' -> { if (i + 4 < s.length) { sb.append(s.substring(i + 1, i + 5).toInt(16).toChar()); i += 4 } }
+                        else -> sb.append(s[i])
+                    }
+                    i++
+                } else {
+                    sb.append(c)
+                    i++
+                }
+            }
+            return null
+        }
+        private fun parseNum(): Number? {
+            val start = i
+            if (i < s.length && (s[i] == '-' || s[i] == '+')) i++
+            var dot = false
+            while (i < s.length && (s[i].isDigit() || s[i] == '.' || s[i] == 'e' || s[i] == 'E' || s[i] == '+' || s[i] == '-')) {
+                if (s[i] == '.') dot = true
+                i++
+            }
+            if (i == start) return null
+            val txt = s.substring(start, i)
+            return if (dot) txt.toDoubleOrNull() else txt.toLongOrNull()
+        }
+        private fun parseBool(): Boolean? {
+            if (s.startsWith("true", i)) { i += 4; return true }
+            if (s.startsWith("false", i)) { i += 5; return false }
+            return null
+        }
+        private fun parseNull(): Any? {
+            if (s.startsWith("null", i)) { i += 4; return null }
+            return null
+        }
     }
 
     /** Retire les peers dont la dernière position est trop vieille. */
@@ -147,8 +238,11 @@ class LocalShareRelay(port: Int = 0) : AutoCloseable {
             broadcast(line)
             return
         }
-        when (PositionShare.jsonString(line, "t")) {
+        // hello / bye : relus via le mini-parser
+        val t = line.optString("t")
+        when (t) {
             "hello" -> {
+                val id = line.optString("id")
                 out.write("{\"t\":\"peers\",\"ids\":[${peers.keys.joinToString(",") { "\"$it\"" }}]}")
                 out.write("\n")
                 peers.values.forEach { p ->
@@ -158,9 +252,14 @@ class LocalShareRelay(port: Int = 0) : AutoCloseable {
                 out.flush()
             }
             "bye" -> {
-                PositionShare.jsonString(line, "id")?.let { peers.remove(it) }
+                line.optString("id")?.let { peers.remove(it) }
             }
         }
+    }
+
+    private fun String.optString(key: String): String? {
+        val m = java.util.regex.Pattern.compile("\"$key\"\s*:\s*\"([^\"]*)\"").matcher(this).let { if (it.find()) it.group(1) else null }
+        return m
     }
 
     private fun broadcast(line: String) {
