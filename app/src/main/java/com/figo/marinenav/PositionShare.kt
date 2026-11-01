@@ -77,7 +77,7 @@ object PositionShare {
             }
             "peers" -> {
                 val section = line.substringAfter("\"ids\":[", "").substringBefore("]")
-                val ids = Regex("\"([^\"]*)\"").findAll(section).map { it.groupValues[1] }.toList()
+                val ids = Regex("""([^"]*)""").findAll(section).map { it.groupValues[1] }.toList()
                 null to ids
             }
             else -> null to emptyList()
@@ -85,16 +85,23 @@ object PositionShare {
     }
 
     fun jsonString(line: String, key: String): String? {
-        val m = Regex("\"${Regex.escape(key)}\"\s*:\s*\"([^\"]*)\"").find(line) ?: return null
-        return m.groupValues[1].replace("\\\"", "\"").replace("\\\\", "\\")
+        val pattern = """${Regex.escape(key)}"\s*:\s*"([^"]*)"""
+        val m = Regex(pattern).find(line) ?: return null
+        var v = m.groupValues[1]
+        v = v.replace("\\\"", "\"")   // \" -> "
+        v = v.replace("\\\\", "\\")   // \\ -> \
+        return v
     }
 
-    fun jsonDouble(line: String, key: String): Double? =
-        Regex("\"${Regex.escape(key)}\"\s*:\s*(-?[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)")
-            .find(line)?.groupValues?.get(1)?.toDoubleOrNull()
+    fun jsonDouble(line: String, key: String): Double? {
+        val pattern = """${Regex.escape(key)}"\s*:\s*(-?[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)"""
+        return Regex(pattern).find(line)?.groupValues?.get(1)?.toDoubleOrNull()
+    }
 
-    fun jsonLong(line: String, key: String): Long? =
-        Regex("\"${Regex.escape(key)}\"\s*:\s*(-?[0-9]+)").find(line)?.groupValues?.get(1)?.toLongOrNull()
+    fun jsonLong(line: String, key: String): Long? {
+        val pattern = """${Regex.escape(key)}"\s*:\s*(-?[0-9]+)"""
+        return Regex(pattern).find(line)?.groupValues?.get(1)?.toLongOrNull()
+    }
 
     /** Retire les peers dont la dernière position est trop vieille. */
     fun prune(peers: MutableMap<String, Peer>, now: Long) {
