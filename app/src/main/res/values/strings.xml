@@ -241,4 +241,8 @@
     <string name="ais_ship_cargo">Cargo</string>
     <string name="ais_ship_tanker">Tanker</string>
     <string name="ais_ship_other">Autre (type %1$d)</string>
+    <!-- Branche test oesenc : refus explicite des fichiers carte non MBTiles -->
+    <string name="chart_rejected_oesenc_fmt">« %1$s » est une carte oeSENC/oeSU chiffrée (o-charts.org) : la clé de déchiffrement n\'est pas dans le fichier, seul le binaire closed-source oexserverd d\'OpenCPN peut la lire. Non affichable ici.</string>
+    <string name="chart_rejected_s57_fmt">« %1$s » est une carte vectorielle S-57 (non chiffrée) : reconnue, mais osmdroid ne rend que des tuiles raster — un moteur S-57/S-52 serait nécessaire pour l\'afficher.</string>
+    <string name="chart_rejected_unknown_fmt">« %1$s » n\'est pas une carte MBTiles (SQLite) valide.</string>
 </resources>

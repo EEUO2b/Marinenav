@@ -54,15 +54,34 @@ object ChartStore {
         }
     }
 
+    /** Résultat de l'ajout d'un fichier : copié en MBTiles, ou refusé avec la raison. */
+    sealed interface AddResult {
+        data class Copied(val file: File) : AddResult
+        data class Rejected(val kind: ChartKind, val displayName: String) : AddResult
+        data class Error(val displayName: String) : AddResult
+    }
+
     /**
      * Copie le fichier choisi par l'utilisateur dans le dossier des cartes, sous son nom
-     * d'origine (en évitant d'écraser une carte du même nom déjà chargée). Renvoie le fichier
-     * copié, ou null en cas d'échec.
+     * d'origine (en évitant d'écraser une carte du même nom déjà chargée).
+     * Refuse explicitement les fichiers qui ne sont pas des MBTiles (branche test oesenc :
+     * .oesenc/.oesu, S-57 .000…) plutôt que de les copier sous un faux nom .mbtiles.
      */
-    fun addFrom(context: Context, uri: Uri): File? {
+    fun addFrom(context: Context, uri: Uri): AddResult {
         val startedAt = android.os.SystemClock.uptimeMillis()
+        val raw = displayName(context, uri)?.trim().takeUnless { it.isNullOrEmpty() } ?: "carte"
+        // Détection précoce sur le nom (les extensions oesenc/oesu/s57 sont sûres).
+        val lower = raw.lowercase()
+        val byName = when {
+            lower.endsWith(".oesenc") || lower.endsWith(".oesu") || lower.endsWith(".oeevc") -> ChartKind.OESENC
+            lower.endsWith(".mbtiles") -> ChartKind.MBTILES
+            lower.endsWith(".000") -> ChartKind.S57_PLAIN
+            else -> ChartKind.UNKNOWN
+        }
+        if (byName != ChartKind.MBTILES && byName != ChartKind.UNKNOWN) {
+            return AddResult.Rejected(byName, raw)
+        }
         val copied = try {
-            val raw = displayName(context, uri)?.trim().takeUnless { it.isNullOrEmpty() } ?: "carte.mbtiles"
             val base = if (raw.endsWith(".mbtiles", ignoreCase = true)) raw else "$raw.mbtiles"
             var destFile = File(dir(context), base)
             if (destFile.exists()) {
@@ -75,22 +94,29 @@ object ChartStore {
             }
             context.contentResolver.openInputStream(uri)?.use { input ->
                 destFile.outputStream().use { output -> input.copyTo(output) }
-            } ?: return null
+            } ?: return AddResult.Error(raw)
+            // Vérifie que c'est bien un MBTiles (SQLite) : sinon on retire la copie et on refuse.
+            val kind = ChartFormatDetector.detect(destFile)
+            if (kind != ChartKind.MBTILES) {
+                destFile.delete()
+                return AddResult.Rejected(kind, raw)
+            }
             // Nouvelle carte = priorité la plus basse par défaut (elle ne fera que combler les
             // trous des cartes déjà là), l'utilisateur peut la remonter avec moveUp().
             val prefs = AppPrefs(context)
             prefs.chartOrder = prefs.chartOrder + destFile.name
             destFile
         } catch (e: Exception) {
-            null
+            return AddResult.Error(raw)
         }
         if (copied != null) {
             val seconds = (android.os.SystemClock.uptimeMillis() - startedAt) / 1000
             if (seconds >= 1) {
                 Toast.makeText(context, context.getString(R.string.chart_loading_copied_fmt, copied.name, seconds), Toast.LENGTH_SHORT).show()
             }
+            return AddResult.Copied(copied)
         }
-        return copied
+        return AddResult.Error(raw)
     }
 
     /** Supprime une carte chargée. Renvoie true si le fichier a bien été effacé. */

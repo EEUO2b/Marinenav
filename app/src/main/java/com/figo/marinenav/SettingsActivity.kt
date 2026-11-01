@@ -44,12 +44,32 @@ class SettingsActivity : AppCompatActivity() {
             binding.btnLoadChart.text = getString(R.string.chart_loading)
             lifecycleScope.launch(Dispatchers.Default) {
                 var ok = 0
-                uris.forEach { uri -> if (ChartStore.addFrom(this@SettingsActivity, uri) != null) ok++ }
+                val rejected = mutableListOf<Pair<ChartKind, String>>()
+                uris.forEach { uri ->
+                    when (val r = ChartStore.addFrom(this@SettingsActivity, uri)) {
+                        is ChartStore.AddResult.Copied -> ok++
+                        is ChartStore.AddResult.Rejected -> rejected.add(r.kind to r.displayName)
+                        is ChartStore.AddResult.Error -> Unit
+                    }
+                }
                 withContext(Dispatchers.Main) {
                     binding.btnLoadChart.isEnabled = true
                     binding.btnLoadChart.text = getString(R.string.btn_load_chart)
-                    val message = if (ok > 0) R.string.settings_chart_saved else R.string.chart_load_error
-                    Toast.makeText(this@SettingsActivity, getString(message), Toast.LENGTH_SHORT).show()
+                    if (ok > 0) {
+                        Toast.makeText(this@SettingsActivity, getString(R.string.settings_chart_saved), Toast.LENGTH_SHORT).show()
+                    }
+                    // Branche test oesenc : signale clairement les fichiers non MBTiles détectés.
+                    rejected.forEach { (kind, name) ->
+                        val msg = when (kind) {
+                            ChartKind.OESENC -> getString(R.string.chart_rejected_oesenc_fmt, name)
+                            ChartKind.S57_PLAIN -> getString(R.string.chart_rejected_s57_fmt, name)
+                            else -> getString(R.string.chart_rejected_unknown_fmt, name)
+                        }
+                        Toast.makeText(this@SettingsActivity, msg, Toast.LENGTH_LONG).show()
+                    }
+                    if (ok == 0 && rejected.isEmpty()) {
+                        Toast.makeText(this@SettingsActivity, getString(R.string.chart_load_error), Toast.LENGTH_SHORT).show()
+                    }
                     refreshChartList()
                 }
             }
