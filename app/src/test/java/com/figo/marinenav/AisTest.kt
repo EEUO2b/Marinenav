@@ -35,12 +35,12 @@ class AisTest {
 
     @Test
     fun decodeType18ClassB() {
-        val u = AisDecoder.parse("!AIVDM,1,1,,B,18UG;P0000PD;88MD5MTDwwT0<0u,0*06", now = 2000) as AisUpdate.Position
+        val u = AisDecoder.parse("!AIVDO,1,1,,A,B8UG;P000052j27E1GI5?wP00000,0*28", now = 2000) as AisUpdate.Position
         assertEquals(576048000, u.mmsi)
         assertEquals(51.229637, u.lat, 0.00001)
         assertEquals(4.407047, u.lon, 0.00001)
         assertEquals(110.7, u.cog!!, 0.01)
-        assertNull(u.heading) // 511 dans la trame
+        assertNull(u.heading) // HDG = 511 (non disponible) à l'offset 128
         assertEquals(0.0, u.sog!!, 0.001)
         assertNull(u.status) // pas de champ status en classe B standard
     }
