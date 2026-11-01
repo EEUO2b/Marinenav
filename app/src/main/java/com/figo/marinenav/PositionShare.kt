@@ -143,10 +143,10 @@ class LocalShareRelay(port: Int = 0) : AutoCloseable {
         when (PositionShare.jsonString(line, "t")) {
             "hello" -> {
                 out.write("{\"t\":\"peers\",\"ids\":[${peers.keys.joinToString(",") { "\"$it\"" }}]}")
-                out.write('\n')
+                out.write("\n")
                 peers.values.forEach { p ->
                     out.write(PositionShare.encodePosition(p.id, p.lat, p.lon, p.cog, p.sog, p.heading, p.at))
-                    out.write('\n')
+                    out.write("\n")
                 }
                 out.flush()
             }
@@ -158,7 +158,7 @@ class LocalShareRelay(port: Int = 0) : AutoCloseable {
 
     private fun broadcast(line: String) {
         clients.forEach { out ->
-            try { out.write(line); out.write('\n'); out.flush() } catch (_: Exception) {}
+            try { out.write(line); out.write("\n"); out.flush() } catch (_: Exception) {}
         }
     }
 

@@ -405,8 +405,7 @@ class PilotViewModel(app: Application) : AndroidViewModel(app) {
                 shareSocket = socket
                 shareOut = out
                 _ui.update { it.copy(shareStatus = "connecté à $host:$port") }
-                out.write(PositionShare.encodeHello(name)); out.write('
-'); out.flush()
+                out.write(PositionShare.encodeHello(name)); out.write("\n"); out.flush()
                 // Boucle de lecture : positions reçues du relais.
                 val reader = java.io.BufferedReader(java.io.InputStreamReader(socket.getInputStream(), Charsets.UTF_8))
                 while (isActive) {
@@ -444,8 +443,7 @@ class PilotViewModel(app: Application) : AndroidViewModel(app) {
                             g.cog?.toDouble(), g.sog, _ui.value.compass?.toDouble(),
                             System.currentTimeMillis()
                         )
-                        out.write(msg); out.write('
-'); out.flush()
+                        out.write(msg); out.write("\n"); out.flush()
                     } catch (_: Exception) { break }
                 }
             }
@@ -456,8 +454,7 @@ class PilotViewModel(app: Application) : AndroidViewModel(app) {
         shareJob?.cancel()
         shareJob = null
         try {
-            shareOut?.write(PositionShare.encodeBye(prefs.shareName)); shareOut?.write('
-'); shareOut?.flush()
+            shareOut?.write(PositionShare.encodeBye(prefs.shareName)); shareOut?.write("\n"); shareOut?.flush()
         } catch (_: Exception) {}
         try { shareSocket?.close() } catch (_: Exception) {}
         shareSocket = null

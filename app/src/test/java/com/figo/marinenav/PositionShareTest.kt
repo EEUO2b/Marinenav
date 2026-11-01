@@ -65,12 +65,12 @@ class PositionShareTest {
             val (sa, outA, inA) = client()
             val (sb, outB, inB) = client()
             // A se présente, B se présente
-            outA.write(PositionShare.encodeHello("A")); outA.write('\n'); outA.flush()
-            outB.write(PositionShare.encodeHello("B")); outB.write('\n'); outB.flush()
+            outA.write(PositionShare.encodeHello("A")); outA.write("\n"); outA.flush()
+            outB.write(PositionShare.encodeHello("B")); outB.write("\n"); outB.flush()
             inA.readLine() // peers recu par A
             inB.readLine() // peers recu par B
             // A envoie sa position ; B doit la recevoir
-            outA.write(PositionShare.encodePosition("A", 42.7, 9.4, 90.0, 5.0, 88.0, 123456L)); outA.write('\n'); outA.flush()
+            outA.write(PositionShare.encodePosition("A", 42.7, 9.4, 90.0, 5.0, 88.0, 123456L)); outA.write("\n"); outA.flush()
             val got = inB.readLine()
             val (peer, _) = PositionShare.decode(got)
             assertNotNull(peer)
@@ -88,15 +88,15 @@ class PositionShareTest {
             val s1 = Socket("127.0.0.1", relay.boundPort)
             val out1 = OutputStreamWriter(s1.getOutputStream(), StandardCharsets.UTF_8)
             val in1 = BufferedReader(InputStreamReader(s1.getInputStream(), StandardCharsets.UTF_8))
-            out1.write(PositionShare.encodeHello("A")); out1.write('\n'); out1.flush()
+            out1.write(PositionShare.encodeHello("A")); out1.write("\n"); out1.flush()
             in1.readLine()
-            out1.write(PositionShare.encodePosition("A", 43.0, 8.0, null, null, null, 999L)); out1.write('\n'); out1.flush()
+            out1.write(PositionShare.encodePosition("A", 43.0, 8.0, null, null, null, 999L)); out1.write("\n"); out1.flush()
             Thread.sleep(200) // laisse le relais traiter
             // Nouveau venu : il recoit la derniere position de A apres son hello
             val s2 = Socket("127.0.0.1", relay.boundPort)
             val out2 = OutputStreamWriter(s2.getOutputStream(), StandardCharsets.UTF_8)
             val in2 = BufferedReader(InputStreamReader(s2.getInputStream(), StandardCharsets.UTF_8))
-            out2.write(PositionShare.encodeHello("B")); out2.write('\n'); out2.flush()
+            out2.write(PositionShare.encodeHello("B")); out2.write("\n"); out2.flush()
             in2.readLine() // peers
             val lastPos = in2.readLine()
             val (peer, _) = PositionShare.decode(lastPos)
