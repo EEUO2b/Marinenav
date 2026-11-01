@@ -44,7 +44,7 @@ class AppPrefs(context: Context) {
     enum class BoatIcon(val label: String, val drawable: Int) {
         SAIL("Voile (icône de base)", R.drawable.ic_boat_sail),
         SAILBOAT("Voilier", R.drawable.ic_boat_sailboat),
-        MOTOR("Bateau à moteur", R.drawable.ic_boat_motor);
+        MOTOR("Hors-bord", R.drawable.ic_boat_motor);
     }
 
     var boatIcon: BoatIcon

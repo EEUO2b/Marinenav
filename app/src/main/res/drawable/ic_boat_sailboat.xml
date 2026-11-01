@@ -4,20 +4,21 @@
     android:height="48dp"
     android:viewportWidth="48"
     android:viewportHeight="48">
-    <!-- Voilier détaillé : coque, mât et deux voiles, proue vers le haut = cap 0° -->
+    <!-- Voilier : la proue pointue en haut (y=5) est le point le plus avancé = direction (cap 0°).
+         Les voiles sont en retrait derrière, elles ne dépassent pas l'avant. -->
     <path
         android:fillColor="#FF7A00"
-        android:pathData="M24,45 C15,45 9,40 9,35 L24,26 L39,35 C39,40 33,45 24,45 Z" />
-    <!-- Mât -->
+        android:pathData="M24,5 L36,37 C36,41 31,44 24,44 C17,44 12,41 12,37 Z" />
+    <!-- Mât, en retrait de la proue -->
     <path
         android:fillColor="#5D4037"
-        android:pathData="M23.2,6 L24.8,6 L24.8,30 L23.2,30 Z" />
+        android:pathData="M23.2,18 L24.8,18 L24.8,38 L23.2,38 Z" />
     <!-- Grand-voile (à droite du mât) -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M25.5,8 L25.5,29 L37,27 Z" />
+        android:pathData="M25.5,20 L25.5,38 L34,34 Z" />
     <!-- Foc (à gauche du mât) -->
     <path
         android:fillColor="#E3F2FD"
-        android:pathData="M22.5,11 L22.5,29 L12,26 Z" />
+        android:pathData="M22.5,23 L22.5,38 L14,33 Z" />
 </vector>

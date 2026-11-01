@@ -244,5 +244,5 @@
     <string name="settings_boat_icon_title">Icône du bateau sur la carte</string>
     <string name="settings_boat_icon_sail">Voile (icône de base)</string>
     <string name="settings_boat_icon_sailboat">Voilier</string>
-    <string name="settings_boat_icon_motor">Bateau à moteur</string>
+    <string name="settings_boat_icon_motor">Bateau à moteur (hors-bord)</string>
 </resources>
