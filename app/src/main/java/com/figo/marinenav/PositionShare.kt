@@ -159,7 +159,7 @@ object PositionShare {
                         't' -> sb.append('\t')
                         'r' -> sb.append('\r')
                         'b' -> sb.append('\b')
-                        'f' -> sb.append('\f')
+                        'f' -> sb.append(12.toChar())
                         'u' -> { if (i + 4 < s.length) { sb.append(s.substring(i + 1, i + 5).toInt(16).toChar()); i += 4 } }
                         else -> sb.append(s[i])
                     }
@@ -258,7 +258,7 @@ class LocalShareRelay(port: Int = 0) : AutoCloseable {
     }
 
     private fun String.optString(key: String): String? {
-        val m = java.util.regex.Pattern.compile("\"$key\"\s*:\s*\"([^\"]*)\"").matcher(this).let { if (it.find()) it.group(1) else null }
+        val m = java.util.regex.Pattern.compile("""$key"\s*:\s*"([^"]*)""").matcher(this).let { if (it.find()) it.group(1) else null }
         return m
     }
 
