@@ -1258,6 +1258,7 @@ class MainActivity : AppCompatActivity() {
     private fun updateRouteSummary() {
         val totalNm = totalRouteDistanceNm()
         val cruisingSpeed = prefs.cruisingSpeedKn
+        applyNavBannerScale()
         binding.navInfoText.text = if (cruisingSpeed > 0f) {
             getString(R.string.route_summary_fmt, totalNm, formatDuration(totalNm / cruisingSpeed))
         } else {
@@ -1272,6 +1273,16 @@ class MainActivity : AppCompatActivity() {
         return gatewaySpeedKn
     }
 
+    /** Applique la taille choisie dans Réglages > Navigation au bandeau (texte + padding). */
+    private fun applyNavBannerScale() {
+        val scale = prefs.navBannerScale
+        val baseText = 14f
+        val basePad = 10f
+        binding.navInfoText.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, baseText * scale)
+        val pad = (basePad * scale * resources.displayMetrics.density).toInt()
+        binding.navInfoText.setPadding(pad, pad, pad, pad)
+    }
+
     /**
      * Construit le bandeau navigation à partir des 1 à 3 éléments choisis dans
      * Réglages > Navigation (voir [AppPrefs.navBannerFields]). Un élément qu'on ne peut pas
@@ -1279,6 +1290,7 @@ class MainActivity : AppCompatActivity() {
      * avec sa valeur à "--" plutôt que de faire disparaître tout le bandeau.
      */
     private fun updateNavigationInfo() {
+        applyNavBannerScale()
         val speedKn = currentSpeedKn()
         val destination = waypoints.lastOrNull()
         val here = if (destination != null) currentPosition() else null

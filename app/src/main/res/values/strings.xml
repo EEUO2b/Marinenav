@@ -245,4 +245,5 @@
     <string name="settings_boat_icon_sail">Voile (icône de base)</string>
     <string name="settings_boat_icon_sailboat">Voilier</string>
     <string name="settings_boat_icon_motor">Bateau à moteur (hors-bord)</string>
+    <string name="settings_nav_banner_scale_fmt">Taille du bandeau navigation : %1$d %%</string>
 </resources>
