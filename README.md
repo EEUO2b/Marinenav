@@ -26,7 +26,7 @@ et **Pilote ST2000** (contrôle du pilote Raymarine ST2000+ via la passerelle Wi
 - Les appuis dans le panneau ne sont jamais retenus par le masquage automatique de la barre de la carte (une commande ne se perd pas).
 - L'écran reste allumé tant que le panneau pilote est ouvert.
 - **Réglages** : connexion (adresse, port, TCP/UDP, port d'écoute UDP), thème Auto/Clair/Sombre, boussole, tailles, messages de diagnostic, montre Garmin.
-- **Réglages > Navigation** : choix de l'icône du bateau sur la carte — voile (icône de base), voilier ou bateau à moteur (la rotation suit toujours le cap).
+- **Réglages > Navigation** : choix de l'icône du bateau sur la carte — voile (icône de base), voilier ou bateau à moteur (la rotation suit toujours le cap) — et **taille du bandeau de navigation** (70–200 %).
 - La passerelle NMEA lit désormais aussi la position dans RMC **et** GGA, plus VTG, HDT/HDM/HDG, MWV/VWR/VWT et MTW.
 - **Cibles AIS** (phrases `!AIVDM` / `!AIVDO` reçues de la passerelle) : chaque navire est affiché sur la carte sous forme de **triangle orienté** dans sa direction (cap vrai, sinon route fond), avec son nom à côté quand il est connu ; gris quand il est à l'ancre ou amarré. Un **appui sur le triangle** ouvre sa fiche : MMSI, position, indicatif, type de navire, route et vitesse, cap, état de navigation, destination, dimensions, tirant d'eau et ancienneté de la position. Les cibles sans message depuis 5 minutes disparaissent. En **mode démo**, deux cibles fictives (un cargo et un voilier à l'ancre) permettent de tester l'affichage.
 
