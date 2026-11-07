@@ -156,6 +156,7 @@ class SettingsActivity : AppCompatActivity() {
             AppPrefs.BoatIcon.MOTOR -> binding.radioBoatIconMotor.isChecked = true
         }
         setupNavFieldCheckboxes()
+        setupNmeaFieldCheckboxes()
 
         binding.btnSave.setOnClickListener {
             prefs.source = if (binding.radioSourceGateway.isChecked)
@@ -210,6 +211,7 @@ class SettingsActivity : AppCompatActivity() {
                 else -> AppPrefs.BoatIcon.SAIL
             }
             prefs.navBannerFields = navFieldCheckboxPairs().filter { it.first.isChecked }.map { it.second }
+            prefs.nmeaPanelFields = nmeaFieldCheckboxPairs().filter { it.first.isChecked }.map { it.second }
             finish()
         }
     }
@@ -239,6 +241,24 @@ class SettingsActivity : AppCompatActivity() {
      * (et donc que [AppPrefs.NavField]) : c'est cet ordre qui détermine l'ordre d'affichage dans
      * le bandeau une fois les cases sauvegardées.
      */
+    /** Les 9 cases du volet NMEA, dans le même ordre que les valeurs de AppPrefs.NmeaField. */
+    private fun setupNmeaFieldCheckboxes() {
+        val selected = prefs.nmeaPanelFields.toSet()
+        nmeaFieldCheckboxPairs().forEach { (box, field) -> box.isChecked = field in selected }
+    }
+
+    private fun nmeaFieldCheckboxPairs(): List<Pair<CheckBox, AppPrefs.NmeaField>> = listOf(
+        binding.checkNmeaSpeed to AppPrefs.NmeaField.SPEED,
+        binding.checkNmeaCog to AppPrefs.NmeaField.COG,
+        binding.checkNmeaHeading to AppPrefs.NmeaField.HEADING,
+        binding.checkNmeaWindApparent to AppPrefs.NmeaField.WIND_APPARENT,
+        binding.checkNmeaWindTrue to AppPrefs.NmeaField.WIND_TRUE,
+        binding.checkNmeaWaterTemp to AppPrefs.NmeaField.WATER_TEMP,
+        binding.checkNmeaPosition to AppPrefs.NmeaField.POSITION,
+        binding.checkNmeaPilot to AppPrefs.NmeaField.PILOT,
+        binding.checkNmeaWindRose to AppPrefs.NmeaField.WIND_ROSE,
+    )
+
     private fun navFieldCheckboxPairs(): List<Pair<CheckBox, AppPrefs.NavField>> = listOf(
         binding.checkNavFieldSpeed to AppPrefs.NavField.SPEED,
         binding.checkNavFieldTimeNextWp to AppPrefs.NavField.TIME_NEXT_WP,

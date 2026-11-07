@@ -7,7 +7,7 @@ et **Pilote ST2000** (contrôle du pilote Raymarine ST2000+ via la passerelle Wi
 
 - **Une seule liaison** avec la passerelle du bateau (TCP ou UDP). Elle sert à la position sur la carte, au pilote et à l'affichage NMEA.
   Elle n'est ouverte que si quelque chose en a besoin : source de position = passerelle, panneau pilote ou NMEA ouvert, ou montre Garmin activée.
-- **Panneau latéral à la demande** : deux icônes dans la barre de la carte ouvrent le panneau « Pilote automatique » et le panneau « Données NMEA ».
+- **Panneau latéral à la demande** : deux icônes dans la barre de la carte ouvrent le panneau « Pilote automatique » et le panneau « Données NMEA ». Dans **Réglages > Affichage**, tu choisis les éléments du volet NMEA (vitesse/route/cap, vents, température, position, pilote, rose des vents).
   - En **paysage** : le panneau prend environ 45 % de la largeur, à droite de la carte.
   - En **portrait** : il s'affiche sous la carte.
   - Fermé, la carte reprend tout l'écran.

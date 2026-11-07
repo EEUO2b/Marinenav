@@ -86,6 +86,26 @@ class AppPrefs(context: Context) {
     /** Un des 6 renseignements qu'on peut choisir d'afficher dans le bandeau navigation. */
     enum class NavField { SPEED, TIME_NEXT_WP, DIST_NEXT_WP, TIME_ARRIVAL, DIST_ARRIVAL, ETA_CLOCK }
 
+    /** Lignes affichables dans le volet « Données NMEA » du panneau latéral. */
+    enum class NmeaField {
+        SPEED, COG, HEADING, WIND_APPARENT, WIND_TRUE, WATER_TEMP, POSITION, PILOT, WIND_ROSE;
+    }
+
+    /**
+     * Lignes affichées dans le volet « Données NMEA » du panneau latéral, dans l'ordre choisi.
+     * Par défaut : toutes les lignes (comportement d'avant ce réglage).
+     */
+    var nmeaPanelFields: List<NmeaField>
+        get() {
+            val saved = prefs.getString(KEY_NMEA_PANEL_FIELDS, null)
+                ?.split(ORDER_SEPARATOR)
+                ?.mapNotNull { name -> NmeaField.values().firstOrNull { it.name == name } }
+            return if (saved.isNullOrEmpty()) NmeaField.values().toList() else saved
+        }
+        set(value) = prefs.edit()
+            .putString(KEY_NMEA_PANEL_FIELDS, value.joinToString(ORDER_SEPARATOR) { it.name })
+            .apply()
+
     /**
      * Jusqu'à 3 éléments à afficher dans le bandeau navigation, dans l'ordre choisi par
      * l'utilisateur. Par défaut : vitesse, distance avant arrivée, temps avant arrivée — ce que
@@ -255,6 +275,7 @@ class AppPrefs(context: Context) {
         private const val KEY_LAST_ZOOM = "last_known_zoom"
         private const val ORDER_SEPARATOR = "\u0001"
         private const val KEY_CHART_ORDER = "chart_order"
+        private const val KEY_NMEA_PANEL_FIELDS = "nmea_panel_fields"
         private const val KEY_NAV_BANNER_FIELDS = "nav_banner_fields"
         private const val KEY_SOURCE = "position_source"
         private const val KEY_HOST = "gateway_host"

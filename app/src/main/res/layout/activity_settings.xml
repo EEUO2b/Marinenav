@@ -330,6 +330,24 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
+            android:text="@string/settings_nmea_fields_title"
+            android:textStyle="bold"
+            android:textSize="14sp" />
+
+        <CheckBox android:id="@+id/checkNmeaSpeed" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/nmea_field_label_speed" />
+        <CheckBox android:id="@+id/checkNmeaCog" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/nmea_field_label_cog" />
+        <CheckBox android:id="@+id/checkNmeaHeading" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/nmea_field_label_heading" />
+        <CheckBox android:id="@+id/checkNmeaWindApparent" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/nmea_field_label_wind_apparent" />
+        <CheckBox android:id="@+id/checkNmeaWindTrue" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/nmea_field_label_wind_true" />
+        <CheckBox android:id="@+id/checkNmeaWaterTemp" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/nmea_field_label_water_temp" />
+        <CheckBox android:id="@+id/checkNmeaPosition" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/nmea_field_label_position" />
+        <CheckBox android:id="@+id/checkNmeaPilot" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/nmea_field_label_pilot" />
+        <CheckBox android:id="@+id/checkNmeaWindRose" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/nmea_field_label_wind_rose" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
             android:text="@string/settings_theme_title"
             android:textStyle="bold"
             android:textSize="14sp" />
