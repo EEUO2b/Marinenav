@@ -60,10 +60,20 @@ class SidePanelController(
     /** Lignes de la liste NMEA : titre -> TextView de valeur. */
     private val nmeaValues = LinkedHashMap<String, TextView>()
     private val nmeaLabels = ArrayList<TextView>()
-    private val nmeaRowTitles = listOf(
-        "Vitesse fond", "Route fond", "Cap", "Vent apparent", "Vent réel",
-        "Température de l'eau", "Position", "Pilote",
-    )
+    /** Titres des lignes du volet NMEA selon les éléments choisis dans les réglages. */
+    private fun nmeaRowTitles(): List<String> = prefs.nmeaPanelFields.map { fieldTitle(it) }
+
+    private fun fieldTitle(f: AppPrefs.NmeaField): String = when (f) {
+        AppPrefs.NmeaField.SPEED -> "Vitesse fond"
+        AppPrefs.NmeaField.COG -> "Route fond"
+        AppPrefs.NmeaField.HEADING -> "Cap"
+        AppPrefs.NmeaField.WIND_APPARENT -> "Vent apparent"
+        AppPrefs.NmeaField.WIND_TRUE -> "Vent réel"
+        AppPrefs.NmeaField.WATER_TEMP -> "Température de l'eau"
+        AppPrefs.NmeaField.POSITION -> "Position"
+        AppPrefs.NmeaField.PILOT -> "Pilote"
+        AppPrefs.NmeaField.WIND_ROSE -> ""
+    }
 
     init {
         buildNmeaRows()
@@ -144,6 +154,8 @@ class SidePanelController(
     /** À rappeler au retour des réglages (échelles, boussole, messages : lus dans [AppPrefs]). */
     fun onSettingsChanged() {
         applyLayout()
+        buildNmeaRows()
+        applyNmeaFieldVisibility()
         render()
     }
 
@@ -491,7 +503,7 @@ class SidePanelController(
         p.nmeaRows.removeAllViews()
         nmeaValues.clear()
         nmeaLabels.clear()
-        nmeaRowTitles.forEach { title ->
+        nmeaRowTitles().filter { it.isNotEmpty() }.forEach { title ->
             val row = LinearLayout(activity).apply {
                 orientation = LinearLayout.HORIZONTAL
                 setPadding(0, dp(4f).toInt(), 0, dp(4f).toInt())
@@ -536,7 +548,14 @@ class SidePanelController(
         return part(lat, "N", "S", 2) + "\n" + part(lon, "E", "O", 3)
     }
 
+    /** Affiche/masque la rose des vents selon les éléments choisis. */
+    private fun applyNmeaFieldVisibility() {
+        p.windCard.visibility =
+            if (AppPrefs.NmeaField.WIND_ROSE in prefs.nmeaPanelFields) View.VISIBLE else View.GONE
+    }
+
     private fun renderNmea() {
+        applyNmeaFieldVisibility()
         val wa = ui.windApparent?.takeIf { now - it.at < 8_000 }
         val wt = ui.windTrue?.takeIf { now - it.at < 8_000 }
         p.windRose.setWind(wa?.angleDeg, wa?.speedKnots, wt?.angleDeg, wt?.speedKnots)

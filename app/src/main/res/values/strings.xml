@@ -246,4 +246,15 @@
     <string name="settings_boat_icon_sailboat">Voilier</string>
     <string name="settings_boat_icon_motor">Bateau à moteur (hors-bord)</string>
     <string name="settings_nav_banner_scale_fmt">Taille du bandeau navigation : %1$d %%</string>
+    <!-- Choix des lignes du volet Données NMEA -->
+    <string name="settings_nmea_fields_title">Volet « Données NMEA » : éléments affichés</string>
+    <string name="nmea_field_label_speed">Vitesse fond</string>
+    <string name="nmea_field_label_cog">Route fond</string>
+    <string name="nmea_field_label_heading">Cap</string>
+    <string name="nmea_field_label_wind_apparent">Vent apparent</string>
+    <string name="nmea_field_label_wind_true">Vent réel</string>
+    <string name="nmea_field_label_water_temp">Température de l\'eau</string>
+    <string name="nmea_field_label_position">Position</string>
+    <string name="nmea_field_label_pilot">Pilote</string>
+    <string name="nmea_field_label_wind_rose">Rose des vents</string>
 </resources>
