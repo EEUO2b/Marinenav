@@ -253,7 +253,7 @@
     <string name="nmea_field_label_heading">Cap</string>
     <string name="nmea_field_label_wind_apparent">Vent apparent</string>
     <string name="nmea_field_label_wind_true">Vent réel</string>
-    <string name="nmea_field_label_water_temp">Température de l'eau</string>
+    <string name="nmea_field_label_water_temp">Température de l\'eau</string>
     <string name="nmea_field_label_position">Position</string>
     <string name="nmea_field_label_pilot">Pilote</string>
     <string name="nmea_field_label_wind_rose">Rose des vents</string>
