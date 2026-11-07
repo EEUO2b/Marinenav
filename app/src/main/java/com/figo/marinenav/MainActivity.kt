@@ -208,6 +208,8 @@ class MainActivity : AppCompatActivity() {
             lifecycleScope.launch { loadCharts(ChartStore.list(this@MainActivity)) }
             panel?.onSettingsChanged()
             updateConnections()
+            // La taille du bandeau navigation peut avoir changé.
+            applyNavBannerScale()
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
