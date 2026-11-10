@@ -66,6 +66,29 @@ class GpxExchangeTest {
     }
 
     @Test
+    fun selfClosingTagDoesNotSwallowNextTag() {
+        val xml = """
+            <gpx version="1.1" creator="AutreApp">
+              <wpt lat="1.0" lon="2.0"/>
+              <wpt lat="3.0" lon="4.0"><name>A</name></wpt>
+              <rte><name>r</name>
+                <rtept lat="1.0" lon="2.0"/>
+                <rtept lat="3.0" lon="4.0"><name>B</name></rtept>
+              </rte>
+            </gpx>
+        """.trimIndent()
+        val data = GpxExchange.parse(xml)
+        assertEquals(2, data.waypoints.size)
+        assertEquals("WP 1", data.waypoints[0].name)
+        assertEquals("A", data.waypoints[1].name)
+        assertEquals(1, data.routes.size)
+        assertEquals("r", data.routes[0].name)
+        assertEquals(2, data.routes[0].points.size)
+        assertEquals("Waypoint 1", data.routes[0].points[0].name)
+        assertEquals("B", data.routes[0].points[1].name)
+    }
+
+    @Test
     fun rejectsInvalidInput() {
         // pas du XML
         val empty = GpxExchange.parse("ceci n'est pas du GPX")

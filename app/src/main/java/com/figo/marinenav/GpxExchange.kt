@@ -56,9 +56,12 @@ object GpxExchange {
 
     // --- Lecture ---
 
-    private val WPT_BLOCK = Regex("<wpt\\b[^>]*>.*?</wpt>|<wpt\\b[^>]*/>", RegexOption.DOT_MATCHES_ALL)
+    // Balise auto-fermante en PREMIER dans l'alternative : sinon `<wpt .../>` suivi d'un
+    // `<wpt ...>...</wpt>` plus loin serait avalé par la 1re alternative (qui chercherait
+    // un `</wpt>` au-delà de la balise auto-fermante).
+    private val WPT_BLOCK = Regex("<wpt\\b[^>]*/>|<wpt\\b[^>]*>.*?</wpt>", RegexOption.DOT_MATCHES_ALL)
     private val RTE_BLOCK = Regex("<rte\\b[^>]*>.*?</rte>", RegexOption.DOT_MATCHES_ALL)
-    private val RTEPT_BLOCK = Regex("<rtept\\b[^>]*>.*?</rtept>|<rtept\\b[^>]*/>", RegexOption.DOT_MATCHES_ALL)
+    private val RTEPT_BLOCK = Regex("<rtept\\b[^>]*/>|<rtept\\b[^>]*>.*?</rtept>", RegexOption.DOT_MATCHES_ALL)
 
     fun parse(xml: String): GpxData {
         val waypoints = mutableListOf<GpxPoint>()
