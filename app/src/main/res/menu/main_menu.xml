@@ -45,6 +45,17 @@
         android:title="@string/menu_waypoints"
         app:showAsAction="never" />
 
+    <!-- Échange GPX entre deux applis (waypoints + routes) -->
+    <item
+        android:id="@+id/action_export_gpx"
+        android:title="@string/menu_export_gpx"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_import_gpx"
+        android:title="@string/menu_import_gpx"
+        app:showAsAction="never" />
+
     <item
         android:id="@+id/action_tracks"
         android:title="@string/menu_tracks"

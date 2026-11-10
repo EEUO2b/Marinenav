@@ -1,0 +1,96 @@
+package com.figo.marinenav
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.util.Date
+
+class GpxExchangeTest {
+
+    @Test
+    fun roundTrip() {
+        val wps = listOf(
+            GpxPoint(42.7028, 9.4374, "Mouillage de Bastia"),
+            GpxPoint(43.0, 8.5, "Port & mouillage <sud>")
+        )
+        val routes = listOf(
+            GpxRoute("Sortie & retour", listOf(
+                GpxPoint(42.7, 9.4, "Départ"),
+                GpxPoint(43.1, 8.6, "Arrivée")
+            ))
+        )
+        val back = GpxExchange.parse(GpxExchange.build(wps, routes))
+        assertEquals(2, back.waypoints.size)
+        assertEquals("Mouillage de Bastia", back.waypoints[0].name)
+        assertEquals(42.7028, back.waypoints[0].lat, 1e-6)
+        assertEquals(9.4374, back.waypoints[0].lon, 1e-6)
+        assertEquals("Port & mouillage <sud>", back.waypoints[1].name)
+        assertEquals(1, back.routes.size)
+        assertEquals("Sortie & retour", back.routes[0].name)
+        assertEquals(2, back.routes[0].points.size)
+        assertEquals("Départ", back.routes[0].points[0].name)
+        assertEquals("Arrivée", back.routes[0].points[1].name)
+        assertEquals(43.1, back.routes[0].points[1].lat, 1e-6)
+    }
+
+    @Test
+    fun parseExternalGpx() {
+        val xml = """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <gpx version="1.1" creator="AutreApp" xmlns="http://www.topografix.com/GPX/1/1">
+              <wpt lat="48.8584" lon="2.2945"><name>Tour Eiffel</name></wpt>
+              <wpt lat="43.2965" lon="5.3698"/>
+              <rte>
+                <name>Paris &#8211; Marseille</name>
+                <rtept lat="48.8584" lon="2.2945"><name>Paris</name></rtept>
+                <rtept lat="45.764" lon="4.8357"/>
+                <rtept lat="43.2965" lon="5.3698"><name><![CDATA[Marseille &amp; environs]]></name></rtept>
+              </rte>
+              <trk><name>trace</name><trkseg><trkpt lat="1" lon="2"/></trkseg></trk>
+            </gpx>
+        """.trimIndent()
+        val data = GpxExchange.parse(xml)
+        assertEquals(2, data.waypoints.size)
+        assertEquals("Tour Eiffel", data.waypoints[0].name)
+        assertEquals(48.8584, data.waypoints[0].lat, 1e-6)
+        // waypoint sans nom : nom par défaut
+        assertEquals("WP 2", data.waypoints[1].name)
+        assertEquals(1, data.routes.size)
+        // entité numérique décodée dans le nom de la route
+        assertEquals("Paris – Marseille", data.routes[0].name)
+        assertEquals(3, data.routes[0].points.size)
+        // point de route sans nom : nom par défaut ; CDATA décodé
+        assertEquals("Waypoint 2", data.routes[0].points[1].name)
+        assertEquals(45.764, data.routes[0].points[1].lat, 1e-6)
+        assertEquals("Marseille & environs", data.routes[0].points[2].name)
+    }
+
+    @Test
+    fun rejectsInvalidInput() {
+        // pas du XML
+        val empty = GpxExchange.parse("ceci n'est pas du GPX")
+        assertTrue(empty.waypoints.isEmpty())
+        assertTrue(empty.routes.isEmpty())
+        // coordonnées hors limites
+        val bad = GpxExchange.build(listOf(GpxPoint(91.0, 0.0, "bad")), emptyList())
+        assertTrue(GpxExchange.parse(bad).waypoints.isEmpty())
+        // une route d'un seul point n'est pas une route
+        val onePoint = GpxExchange.build(emptyList(), listOf(GpxRoute("r", listOf(GpxPoint(1.0, 2.0, "a")))))
+        assertTrue(GpxExchange.parse(onePoint).routes.isEmpty())
+    }
+
+    @Test
+    fun escapesAndUnescapesEntities() {
+        val xml = GpxExchange.build(listOf(GpxPoint(1.5, 2.5, "A & B \"C\" <D> 'é'")), emptyList())
+        assertTrue(xml.contains("A &amp; B &quot;C&quot; &lt;D&gt; 'é'"))
+        val back = GpxExchange.parse(xml)
+        assertEquals("A & B \"C\" <D> 'é'", back.waypoints[0].name)
+    }
+
+    @Test
+    fun fileNameHasGpxSuffix() {
+        val name = GpxExchange.fileName(Date(0))
+        assertTrue(name.startsWith("marinenav_"))
+        assertTrue(name.endsWith(".gpx"))
+    }
+}
