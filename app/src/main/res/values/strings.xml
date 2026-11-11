@@ -55,9 +55,10 @@
     <string name="waypoint_name_hint">Nom du waypoint</string>
     <string name="waypoint_drag_hint">Déplace le doigt pour repositionner le waypoint, relâche pour valider</string>
 
-    <!-- Échange GPX entre deux applis (menu ⋮) -->
-    <string name="menu_export_gpx">Exporter waypoints et routes (GPX)</string>
-    <string name="menu_import_gpx">Importer un fichier GPX</string>
+    <!-- Échange GPX entre deux applis (Réglages > Carte marine) -->
+    <string name="settings_gpx_hint">Échanger waypoints et routes avec une autre installation de l\'appli (fichier GPX)</string>
+    <string name="btn_export_gpx">Exporter waypoints et routes (GPX)</string>
+    <string name="btn_import_gpx">Importer un fichier GPX</string>
     <string name="gpx_nothing_to_export">Aucun waypoint ni route sauvegardé pour l\'instant</string>
     <string name="gpx_exported_fmt">Export GPX : %1$d waypoints, %2$d routes</string>
     <string name="gpx_export_error">Échec de l\'export GPX</string>

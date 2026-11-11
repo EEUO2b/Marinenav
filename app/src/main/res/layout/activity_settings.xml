@@ -47,6 +47,28 @@
             android:layout_marginTop="4dp"
             android:orientation="vertical" />
 
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/settings_gpx_hint"
+            android:textSize="12sp"
+            android:alpha="0.7" />
+
+        <Button
+            android:id="@+id/btnExportGpx"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/btn_export_gpx" />
+
+        <Button
+            android:id="@+id/btnImportGpx"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/btn_import_gpx" />
+
 
         </LinearLayout>
 

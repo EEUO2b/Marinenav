@@ -2,6 +2,7 @@ package com.figo.marinenav
 
 import android.content.Intent
 import android.net.Uri
+import android.provider.OpenableColumns
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
@@ -17,6 +18,7 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.osmdroid.util.GeoPoint
 import com.figo.marinenav.databinding.ActivitySettingsBinding
 import com.figo.marinenav.databinding.ActivitySettingsMenuBinding
 
@@ -52,6 +54,53 @@ class SettingsActivity : AppCompatActivity() {
                     Toast.makeText(this@SettingsActivity, getString(message), Toast.LENGTH_SHORT).show()
                     refreshChartList()
                 }
+            }
+        }
+
+    // Échange GPX de waypoints + routes entre deux installations de l'appli (Réglages > Carte marine) :
+    // export via « créer un document », import via « ouvrir un document » (SAF) — le fichier passe
+    // par n'importe quel emplacement partagé (Téléchargements, carte SD, cloud, USB).
+    private val exportGpxFile =
+        registerForActivityResult(ActivityResultContracts.CreateDocument("application/gpx+xml")) { uri: Uri? ->
+            if (uri == null) return@registerForActivityResult
+            val wps = WaypointStore.list(this).map { GpxPoint(it.point.latitude, it.point.longitude, it.name) }
+            val routes = RouteStore.list(this).map { name ->
+                GpxRoute(name, RouteStore.load(this, name).map { GpxPoint(it.point.latitude, it.point.longitude, it.name) })
+            }
+            if (wps.isEmpty() && routes.isEmpty()) {
+                Toast.makeText(this, getString(R.string.gpx_nothing_to_export), Toast.LENGTH_LONG).show()
+                return@registerForActivityResult
+            }
+            try {
+                contentResolver.openOutputStream(uri)?.use { out ->
+                    out.write(GpxExchange.build(wps, routes).toByteArray(Charsets.UTF_8))
+                } ?: throw java.io.IOException("écriture impossible")
+                Toast.makeText(this, getString(R.string.gpx_exported_fmt, wps.size, routes.size), Toast.LENGTH_LONG).show()
+            } catch (e: Exception) {
+                Toast.makeText(this, getString(R.string.gpx_export_error), Toast.LENGTH_LONG).show()
+            }
+        }
+
+    private val importGpxFile =
+        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+            if (uri == null) return@registerForActivityResult
+            try {
+                if (uriSize(uri) > 10L * 1024 * 1024) throw java.io.IOException("fichier trop gros")
+                val text = contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+                    ?: throw java.io.IOException("lecture impossible")
+                val data = GpxExchange.parse(text)
+                if (data.waypoints.isEmpty() && data.routes.isEmpty()) {
+                    Toast.makeText(this, getString(R.string.gpx_import_no_data), Toast.LENGTH_LONG).show()
+                    return@registerForActivityResult
+                }
+                // Même nom = mise à jour : c'est le comportement de synchro voulu entre deux applis.
+                data.waypoints.forEach { WaypointStore.save(this, it.name, GeoPoint(it.lat, it.lon)) }
+                data.routes.forEach { r ->
+                    RouteStore.save(this, r.name, r.points.map { GeoPoint(it.lat, it.lon) }, r.points.map { it.name })
+                }
+                Toast.makeText(this, getString(R.string.gpx_imported_fmt, data.waypoints.size, data.routes.size), Toast.LENGTH_LONG).show()
+            } catch (e: Exception) {
+                Toast.makeText(this, getString(R.string.gpx_import_error), Toast.LENGTH_LONG).show()
             }
         }
 
@@ -108,6 +157,10 @@ class SettingsActivity : AppCompatActivity() {
 
         binding.btnLoadChart.setOnClickListener {
             pickMbtilesFiles.launch(arrayOf("*/*"))
+        }
+        binding.btnExportGpx.setOnClickListener { exportGpxFile.launch(GpxExchange.fileName()) }
+        binding.btnImportGpx.setOnClickListener {
+            importGpxFile.launch(arrayOf("application/gpx+xml", "application/gpg", "text/xml", "application/xml", "*/*"))
         }
         refreshChartList()
 
@@ -293,6 +346,15 @@ class SettingsActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    /** Taille du fichier derrière une Uri SAF (-1 si inconnue) : garde-fou avant de lire un GPX. */
+    private fun uriSize(uri: Uri): Long = try {
+        contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { c ->
+            if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else -1L
+        } ?: -1L
+    } catch (e: Exception) {
+        -1L
     }
 
     /** Reconstruit la liste des cartes chargées affichée sous le bouton "Charger une carte". */
