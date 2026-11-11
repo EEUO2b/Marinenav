@@ -28,6 +28,15 @@ object NavSender {
         (xteNm / maxNm).coerceIn(-1.0, 1.0)
 
     /**
+     * Vitesse de rapprochement (VMC) vers un waypoint, en nœuds : SOG × cos(COG − relèvement).
+     * Négative si le bateau s'éloigne du waypoint ; null si la vitesse ou la route est inconnue.
+     */
+    fun closingSpeedKn(sogKn: Double?, cogDeg: Double?, bearingDeg: Double?): Double? {
+        if (sogKn == null || cogDeg == null || bearingDeg == null) return null
+        return sogKn * cos(Math.toRadians(bearingDeg - cogDeg))
+    }
+
+    /**
      * Phrase RMB complète (checksum inclus) : statut, XTE et sens de correction, identifiants des
      * waypoints de départ et d'arrivée, position du waypoint visé, distance et relèvement vrais,
      * vitesse d'approche, indicateur d'arrivée.

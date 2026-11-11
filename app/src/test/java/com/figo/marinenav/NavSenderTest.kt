@@ -1,6 +1,7 @@
 package com.figo.marinenav
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -41,5 +42,15 @@ class NavSenderTest {
         assertEquals(-1.0, NavSender.xteFraction(-0.5), 0.0001)
         assertEquals(1.0, NavSender.xteFraction(5.0), 0.0001)   // saturé au-delà de la pleine échelle
         assertEquals(-1.0, NavSender.xteFraction(-9.0), 0.0001)
+    }
+
+    @Test
+    fun closingSpeedIsSogProjectedOnBearing() {
+        assertEquals(5.0, NavSender.closingSpeedKn(5.0, 90.0, 90.0), 0.001)   // même route : pleine vitesse
+        assertEquals(0.0, NavSender.closingSpeedKn(5.0, 90.0, 180.0), 0.001)  // perpendiculaire : 0
+        assertEquals(-5.0, NavSender.closingSpeedKn(5.0, 90.0, 270.0), 0.001) // à l'opposé : négative (s'éloigne)
+        assertNull(NavSender.closingSpeedKn(null, 90.0, 90.0))
+        assertNull(NavSender.closingSpeedKn(5.0, null, 90.0))
+        assertNull(NavSender.closingSpeedKn(5.0, 90.0, null))
     }
 }

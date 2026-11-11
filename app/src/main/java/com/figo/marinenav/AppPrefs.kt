@@ -84,7 +84,7 @@ class AppPrefs(context: Context) {
     // --- Éléments affichés dans le bandeau du mode navigation ---
 
     /** Un des 6 renseignements qu'on peut choisir d'afficher dans le bandeau navigation. */
-    enum class NavField { SPEED, TIME_NEXT_WP, DIST_NEXT_WP, TIME_ARRIVAL, DIST_ARRIVAL, ETA_CLOCK }
+    enum class NavField { SPEED, VMC_NEXT_WP, TIME_NEXT_WP, DIST_NEXT_WP, TIME_ARRIVAL, DIST_ARRIVAL, ETA_CLOCK }
 
     /** Lignes affichables dans le volet « Données NMEA » du panneau latéral. */
     enum class NmeaField {
