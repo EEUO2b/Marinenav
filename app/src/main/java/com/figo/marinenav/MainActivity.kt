@@ -205,7 +205,9 @@ class MainActivity : AppCompatActivity() {
             vm.reloadSettings()
             vm.setGarminEnabled(prefs.garminEnabled)
             setupPositionSource()
-            lifecycleScope.launch { loadCharts(ChartStore.list(this@MainActivity)) }
+            // Pas de recentrage sur le centre de la carte : au retour des réglages, la carte
+            // garde sa position et son zoom actuels (comme au chargement initial).
+            lifecycleScope.launch { loadCharts(ChartStore.list(this@MainActivity), centerOnChart = false) }
             panel?.onSettingsChanged()
             updateConnections()
             // La taille du bandeau navigation peut avoir changé.
