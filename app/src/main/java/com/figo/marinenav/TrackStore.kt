@@ -61,6 +61,13 @@ object TrackStore {
         false
     }
 
+    /**
+     * Enregistre une trace importée d'un fichier GPX sous le nom demandé (même nom = mise à jour).
+     * Renvoie le fichier écrit, ou null si la trace fait moins de 2 points.
+     */
+    fun save(context: Context, name: String, points: List<GpxTrackPoint>): File? =
+        GpxWriter.save(context, name, points)
+
     private fun totalDistanceNm(points: List<GeoPoint>): Double {
         var total = 0.0
         for (i in 1 until points.size) {
