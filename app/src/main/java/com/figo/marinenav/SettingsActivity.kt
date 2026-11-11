@@ -303,7 +303,7 @@ class SettingsActivity : AppCompatActivity() {
      * (et donc que [AppPrefs.NavField]) : c'est cet ordre qui détermine l'ordre d'affichage dans
      * le bandeau une fois les cases sauvegardées.
      */
-    /** Les 10 cases du volet NMEA, dans le même ordre que les valeurs de AppPrefs.NmeaField. */
+    /** Les 11 cases du volet NMEA, dans le même ordre que les valeurs de AppPrefs.NmeaField. */
     private fun setupNmeaFieldCheckboxes() {
         val selected = prefs.nmeaPanelFields.toSet()
         nmeaFieldCheckboxPairs().forEach { (box, field) -> box.isChecked = field in selected }
@@ -317,6 +317,7 @@ class SettingsActivity : AppCompatActivity() {
         binding.checkNmeaWindTrue to AppPrefs.NmeaField.WIND_TRUE,
         binding.checkNmeaWaterTemp to AppPrefs.NmeaField.WATER_TEMP,
         binding.checkNmeaDepth to AppPrefs.NmeaField.DEPTH,
+        binding.checkNmeaXte to AppPrefs.NmeaField.XTE,
         binding.checkNmeaPosition to AppPrefs.NmeaField.POSITION,
         binding.checkNmeaPilot to AppPrefs.NmeaField.PILOT,
         binding.checkNmeaWindRose to AppPrefs.NmeaField.WIND_ROSE,

@@ -88,7 +88,7 @@ class AppPrefs(context: Context) {
 
     /** Lignes affichables dans le volet « Données NMEA » du panneau latéral. */
     enum class NmeaField {
-        SPEED, COG, HEADING, WIND_APPARENT, WIND_TRUE, WATER_TEMP, DEPTH, POSITION, PILOT, WIND_ROSE;
+        SPEED, COG, HEADING, WIND_APPARENT, WIND_TRUE, WATER_TEMP, DEPTH, XTE, POSITION, PILOT, WIND_ROSE;
     }
 
     /**

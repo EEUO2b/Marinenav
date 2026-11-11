@@ -363,6 +363,7 @@
         <CheckBox android:id="@+id/checkNmeaWindTrue" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/nmea_field_label_wind_true" />
         <CheckBox android:id="@+id/checkNmeaWaterTemp" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/nmea_field_label_water_temp" />
         <CheckBox android:id="@+id/checkNmeaDepth" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/nmea_field_label_depth" />
+        <CheckBox android:id="@+id/checkNmeaXte" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/nmea_field_label_xte" />
         <CheckBox android:id="@+id/checkNmeaPosition" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/nmea_field_label_position" />
         <CheckBox android:id="@+id/checkNmeaPilot" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/nmea_field_label_pilot" />
         <CheckBox android:id="@+id/checkNmeaWindRose" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/nmea_field_label_wind_rose" />

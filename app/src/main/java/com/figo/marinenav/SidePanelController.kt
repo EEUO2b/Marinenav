@@ -71,6 +71,7 @@ class SidePanelController(
         AppPrefs.NmeaField.WIND_TRUE -> "Vent réel"
         AppPrefs.NmeaField.WATER_TEMP -> "Température de l'eau"
         AppPrefs.NmeaField.DEPTH -> "Profondeur"
+        AppPrefs.NmeaField.XTE -> "Écart de route (XTE)"
         AppPrefs.NmeaField.POSITION -> "Position"
         AppPrefs.NmeaField.PILOT -> "Pilote"
         AppPrefs.NmeaField.WIND_ROSE -> ""
@@ -330,6 +331,7 @@ class SidePanelController(
         p.txtLastTx.setTextColor(pal.inkDim)
         p.txtNavTx.setTextColor(pal.track)
         p.txtGuidance.setTextColor(pal.track)
+        p.xteHighway.setColors(pal.bar, pal.inkDim, pal.track, pal.inkDim)
         p.txtWindCaption.setTextColor(pal.ink)
         nmeaLabels.forEach { it.setTextColor(pal.inkDim) }
         nmeaValues.values.forEach { it.setTextColor(pal.ink) }
@@ -488,20 +490,14 @@ class SidePanelController(
         // Envoi RMB actif (mode navigation + Track du pilote) : affiché tant que l'envoi est frais.
         val navTx = if (ui.navTx.isNotEmpty() && now - ui.navTxAt < 5_000) ui.navTx else null
         setTextOrHide(p.txtNavTx, navTx)
-        // Guidage de la route active (mode navigation) : cap à tenir vers le prochain waypoint, XTE, distances.
+        // Guidage de la route active (mode navigation) : cap à tenir vers le prochain waypoint et distances.
+        // (L'écart de route XTE est affiché dans le volet Données NMEA, avec sa visualisation « autoroute ».)
         val guidance = ui.guidance
         if (guidance != null) {
-            val side = when {
-                guidance.xteNm > 0.005 -> activity.getString(R.string.pilot_xte_right)
-                guidance.xteNm < -0.005 -> activity.getString(R.string.pilot_xte_left)
-                else -> activity.getString(R.string.pilot_xte_on)
-            }
             p.txtGuidance.text = activity.getString(
                 R.string.pilot_guidance_fmt,
                 guidance.targetLabel,
                 guidance.bearingDeg,
-                abs(guidance.xteNm),
-                side,
                 guidance.distToNextNm,
                 guidance.remainingNm,
             )
@@ -575,6 +571,8 @@ class SidePanelController(
     private fun applyNmeaFieldVisibility() {
         p.windCard.visibility =
             if (AppPrefs.NmeaField.WIND_ROSE in prefs.nmeaPanelFields) View.VISIBLE else View.GONE
+        p.xteCard.visibility =
+            if (AppPrefs.NmeaField.XTE in prefs.nmeaPanelFields) View.VISIBLE else View.GONE
     }
 
     private fun renderNmea() {
@@ -606,6 +604,18 @@ class SidePanelController(
             ui.depthM?.takeIf { now - ui.depthAt < 30_000 }
                 ?.let { String.format(Locale.FRANCE, "%.1f m", it) },
         )
+        val g2 = ui.guidance
+        val xteSide = when {
+            g2 == null -> null
+            g2.xteNm > 0.005 -> activity.getString(R.string.xte_side_right)
+            g2.xteNm < -0.005 -> activity.getString(R.string.xte_side_left)
+            else -> activity.getString(R.string.xte_side_on)
+        }
+        set(
+            "Écart de route (XTE)",
+            g2?.let { String.format(Locale.FRANCE, "%.2f NM", abs(it.xteNm)) + (xteSide?.let { s -> " $s" } ?: "") },
+        )
+        p.xteHighway.setXte(g2?.xteNm)
         val lat = g?.lat
         val lon = g?.lon
         set("Position", if (lat != null && lon != null) fmtLatLon(lat, lon) else null)

@@ -20,6 +20,13 @@ object NavSender {
     /** Rayon terrestre moyen, en milles nautiques. */
     private const val EARTH_RADIUS_NM = 3440.065
 
+    /** Écart de route pleine échelle de la visualisation « autoroute », en milles. */
+    const val XTE_HIGHWAY_MAX_NM = 0.5
+
+    /** XTE normalisé dans [-1, 1] pour la visualisation « autoroute » : +1 = pleine échelle à droite. */
+    fun xteFraction(xteNm: Double, maxNm: Double = XTE_HIGHWAY_MAX_NM): Double =
+        (xteNm / maxNm).coerceIn(-1.0, 1.0)
+
     /**
      * Phrase RMB complète (checksum inclus) : statut, XTE et sens de correction, identifiants des
      * waypoints de départ et d'arrivée, position du waypoint visé, distance et relèvement vrais,

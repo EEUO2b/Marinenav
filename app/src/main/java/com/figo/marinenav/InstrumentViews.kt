@@ -3,8 +3,11 @@ package com.figo.marinenav
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.RectF
 import android.graphics.Typeface
 import android.util.AttributeSet
 import android.view.View
@@ -348,5 +351,88 @@ class WindRoseView @JvmOverloads constructor(
         val midBaseline = cy - (fm.ascent + fm.descent) / 2f
         canvas.drawText(stbdLabel, width - pad - labelPaint.measureText(stbdLabel), midBaseline, labelPaint)
         canvas.drawText(portLabel, pad, midBaseline, labelPaint)
+    }
+}
+
+/**
+ * Visualisation « autoroute » de l'écart de route (XTE) : une voie verticale au centre de la vue
+ * (la ligne de route), avec un curseur (le bateau) décalé à gauche ou à droite selon le signe du
+ * XTE, proportionnellement à sa valeur — pleine échelle = [NavSender.XTE_HIGHWAY_MAX_NM] milles.
+ * Une marge est gardée des bords de la voie : le curseur reste lisible même à fond d'échelle.
+ * Sans guidage actif ([setXte] avec null), le curseur reste au centre, estompé.
+ */
+class XteHighwayView @JvmOverloads constructor(
+    context: Context,
+    attrs: AttributeSet? = null,
+) : View(context, attrs) {
+
+    private var xteNm: Double? = null
+    private var roadColor = Color.DKGRAY
+    private var lineColor = Color.GRAY
+    private var cursorColor = Color.BLUE
+    private var dimColor = Color.GRAY
+
+    fun setColors(road: Int, line: Int, cursor: Int, dim: Int) {
+        roadColor = road
+        lineColor = line
+        cursorColor = cursor
+        dimColor = dim
+        invalidate()
+    }
+
+    /** XTE en milles (positif = bateau à droite de la ligne de route), ou null = pas de route. */
+    fun setXte(xteNm: Double?) {
+        this.xteNm = xteNm
+        invalidate()
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        val density = resources.displayMetrics.density
+        val w = width.toFloat()
+        val h = height.toFloat()
+        val pad = 6f * density
+        // La voie (la route) : bande verticale centrée, de largeur raisonnable.
+        val laneW = min(w * 0.34f, 96f * density)
+        val laneLeft = (w - laneW) / 2f
+        val lane = RectF(laneLeft, pad, laneLeft + laneW, h - pad)
+        val roadPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.FILL
+            color = roadColor
+        }
+        val roadStroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = 1.5f * density
+            color = lineColor
+        }
+        val radius = 10f * density
+        canvas.drawRoundRect(lane, radius, radius, roadPaint)
+        canvas.drawRoundRect(lane, radius, radius, roadStroke)
+        // Ligne médiane de la voie, en pointillés.
+        val dash = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = 2f * density
+            color = lineColor
+            pathEffect = DashPathEffect(floatArrayOf(8f * density, 8f * density), 0f)
+        }
+        canvas.drawLine(w / 2f, pad + 4f * density, w / 2f, h - pad - 4f * density, dash)
+        // Curseur (le bateau) : décalé selon le XTE, avec une marge des bords de la voie.
+        val cursorR = 7f * density
+        val margin = 5f * density
+        val maxOffset = max(laneW / 2f - cursorR - margin, 0f)
+        val fraction = xteNm?.let { NavSender.xteFraction(it) } ?: 0.0
+        val cx = w / 2f + (fraction * maxOffset).toFloat()
+        val cy = h / 2f
+        val cursorPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.FILL
+            color = if (xteNm == null) dimColor else cursorColor
+        }
+        val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = 2f * density
+            color = lineColor
+        }
+        canvas.drawCircle(cx, cy, cursorR, cursorPaint)
+        canvas.drawCircle(cx, cy, cursorR, ringPaint)
     }
 }

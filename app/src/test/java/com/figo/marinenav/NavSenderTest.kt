@@ -32,4 +32,14 @@ class NavSenderTest {
         // Sur la ligne -> XTE nul.
         assertEquals(0.0, NavSender.crossTrackNm(0.0, 0.5, 0.0, 0.0, 0.0, 1.0), 0.001)
     }
+
+    @Test
+    fun xteFractionIsNormalizedAndClamped() {
+        assertEquals(0.0, NavSender.xteFraction(0.0), 0.0001)
+        assertEquals(0.2, NavSender.xteFraction(0.1), 0.0001)   // 0,1 / 0,5 = 0,2
+        assertEquals(1.0, NavSender.xteFraction(0.5), 0.0001)   // pleine échelle
+        assertEquals(-1.0, NavSender.xteFraction(-0.5), 0.0001)
+        assertEquals(1.0, NavSender.xteFraction(5.0), 0.0001)   // saturé au-delà de la pleine échelle
+        assertEquals(-1.0, NavSender.xteFraction(-9.0), 0.0001)
+    }
 }

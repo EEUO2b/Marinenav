@@ -309,6 +309,21 @@
                         android:textSize="13sp" />
                 </LinearLayout>
 
+                <!-- Visualisation « autoroute » de l'écart de route (XTE), si la ligne XTE est choisie -->
+                <LinearLayout
+                    android:id="@+id/xteCard"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <com.figo.marinenav.XteHighwayView
+                        android:id="@+id/xteHighway"
+                        android:layout_width="match_parent"
+                        android:layout_height="72dp" />
+                </LinearLayout>
+
                 <LinearLayout
                     android:id="@+id/nmeaRows"
                     android:layout_width="match_parent"

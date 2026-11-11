@@ -160,11 +160,11 @@
     <string name="settings_show_depth_on_map">Afficher la profondeur (sondeur) au-dessus du bouton GPS</string>
     <string name="depth_m_fmt">%1$.1f m</string>
 
-    <!-- Guidage de route dans le panneau pilote (mode navigation) -->
-    <string name="pilot_guidance_fmt">Route → %1$s : cap à tenir %2$d°\nXTE %3$.2f NM %4$s • %5$.2f NM • reste %6$.1f NM</string>
-    <string name="pilot_xte_right">à droite</string>
-    <string name="pilot_xte_left">à bâbord</string>
-    <string name="pilot_xte_on">sur la route</string>
+    <!-- Guidage de route dans le panneau pilote (mode navigation) ; le XTE est dans le volet NMEA -->
+    <string name="pilot_guidance_fmt">Route → %1$s : cap à tenir %2$d°\n%3$.2f NM • reste %4$.1f NM</string>
+    <string name="xte_side_right">à droite</string>
+    <string name="xte_side_left">à bâbord</string>
+    <string name="xte_side_on">sur la route</string>
     <string name="settings_block_scale_fmt">Taille du bloc (boussole, cap, vitesse) : %1$d %%</string>
     <string name="settings_compass_scale_fmt">Taille de la boussole dans le bloc : %1$d %%</string>
     <string name="settings_show_logs">Messages de diagnostic sous les boutons du pilote</string>
@@ -274,6 +274,7 @@
     <string name="nmea_field_label_wind_true">Vent réel</string>
     <string name="nmea_field_label_water_temp">Température de l\'eau</string>
     <string name="nmea_field_label_depth">Profondeur</string>
+    <string name="nmea_field_label_xte">Écart de route (XTE) + visu « autoroute »</string>
     <string name="nmea_field_label_position">Position</string>
     <string name="nmea_field_label_pilot">Pilote</string>
     <string name="nmea_field_label_wind_rose">Rose des vents</string>
