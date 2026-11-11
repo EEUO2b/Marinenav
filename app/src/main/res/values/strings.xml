@@ -96,12 +96,14 @@
     <string name="settings_nav_fields_max_reached">3 éléments maximum — décoche-en un avant d\'en choisir un autre</string>
     <string name="settings_nav_fields_min_reached">Garde au moins un élément affiché</string>
     <string name="nav_field_label_speed">Vitesse du bateau</string>
+    <string name="nav_field_label_vmc">Vitesse de rapprochement vers le WP (VMC)</string>
     <string name="nav_field_label_time_next_wp">Temps avant prochain waypoint</string>
     <string name="nav_field_label_dist_next_wp">Distance prochain waypoint</string>
     <string name="nav_field_label_time_arrival">Temps avant arrivée</string>
     <string name="nav_field_label_dist_arrival">Distance avant arrivée</string>
     <string name="nav_field_label_eta_clock">Heure d\'arrivée</string>
     <string name="nav_field_speed_fmt">Vitesse : %1$s kn</string>
+    <string name="nav_field_vmc_fmt">Rappr. : %1$s kn</string>
     <string name="nav_field_time_next_wp_fmt">Prochain WP : %1$s</string>
     <string name="nav_field_dist_next_wp_fmt">Dist. WP : %1$s</string>
     <string name="nav_field_time_arrival_fmt">Arrivée : %1$s</string>

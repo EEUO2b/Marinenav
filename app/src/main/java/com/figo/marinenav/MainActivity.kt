@@ -1364,10 +1364,18 @@ class MainActivity : AppCompatActivity() {
             vm.setGuidance(null)
         }
 
+        // Vitesse de rapprochement (VMC) vers le prochain waypoint : SOG projetée sur le relèvement.
+        val gpsNow = vm.ui.value.gps
+        val cogDeg = gpsNow?.takeIf { it.fix && System.currentTimeMillis() - it.at < 10_000 }?.cog?.toDouble()
+        val bearingToNext = if (here != null && targetWp != null) NavSender.initialBearingDeg(here, targetWp) else null
+        val vmcKn = NavSender.closingSpeedKn(speedKn, cogDeg, bearingToNext)
+
         val parts = prefs.navBannerFields.map { field ->
             when (field) {
                 AppPrefs.NavField.SPEED ->
                     getString(R.string.nav_field_speed_fmt, speedKn?.let { "%.1f".format(it) } ?: "--")
+                AppPrefs.NavField.VMC_NEXT_WP ->
+                    getString(R.string.nav_field_vmc_fmt, vmcKn?.let { "%.1f".format(it) } ?: "--")
                 AppPrefs.NavField.TIME_NEXT_WP ->
                     getString(R.string.nav_field_time_next_wp_fmt, formatDuration(timeToNextWp))
                 AppPrefs.NavField.DIST_NEXT_WP ->

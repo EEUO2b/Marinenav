@@ -167,13 +167,19 @@
             android:textSize="12sp"
             android:alpha="0.7" />
 
-        <!-- Les 6 CheckBox correspondent 1 à 1 aux valeurs de AppPrefs.NavField, dans le même
+        <!-- Les 7 CheckBox correspondent 1 à 1 aux valeurs de AppPrefs.NavField, dans le même
              ordre ; SettingsActivity s'appuie sur cet ordre fixe pour les relier au bon champ. -->
         <CheckBox
             android:id="@+id/checkNavFieldSpeed"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/nav_field_label_speed" />
+
+        <CheckBox
+            android:id="@+id/checkNavFieldVmc"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/nav_field_label_vmc" />
 
         <CheckBox
             android:id="@+id/checkNavFieldTimeNextWp"

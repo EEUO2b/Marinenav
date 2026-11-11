@@ -325,6 +325,7 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun navFieldCheckboxPairs(): List<Pair<CheckBox, AppPrefs.NavField>> = listOf(
         binding.checkNavFieldSpeed to AppPrefs.NavField.SPEED,
+        binding.checkNavFieldVmc to AppPrefs.NavField.VMC_NEXT_WP,
         binding.checkNavFieldTimeNextWp to AppPrefs.NavField.TIME_NEXT_WP,
         binding.checkNavFieldDistNextWp to AppPrefs.NavField.DIST_NEXT_WP,
         binding.checkNavFieldTimeArrival to AppPrefs.NavField.TIME_ARRIVAL,
