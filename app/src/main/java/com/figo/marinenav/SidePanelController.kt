@@ -489,21 +489,21 @@ class SidePanelController(
         val navTx = if (ui.navTx.isNotEmpty() && now - ui.navTxAt < 5_000) ui.navTx else null
         setTextOrHide(p.txtNavTx, navTx)
         // Guidage de la route active (mode navigation) : cap à tenir vers le prochain waypoint, XTE, distances.
-        val g = ui.guidance
-        if (g != null) {
+        val guidance = ui.guidance
+        if (guidance != null) {
             val side = when {
-                g.xteNm > 0.005 -> activity.getString(R.string.pilot_xte_right)
-                g.xteNm < -0.005 -> activity.getString(R.string.pilot_xte_left)
+                guidance.xteNm > 0.005 -> activity.getString(R.string.pilot_xte_right)
+                guidance.xteNm < -0.005 -> activity.getString(R.string.pilot_xte_left)
                 else -> activity.getString(R.string.pilot_xte_on)
             }
             p.txtGuidance.text = activity.getString(
                 R.string.pilot_guidance_fmt,
-                g.targetLabel,
-                g.bearingDeg,
-                abs(g.xteNm),
+                guidance.targetLabel,
+                guidance.bearingDeg,
+                abs(guidance.xteNm),
                 side,
-                g.distToNextNm,
-                g.remainingNm,
+                guidance.distToNextNm,
+                guidance.remainingNm,
             )
             p.txtGuidance.visibility = View.VISIBLE
         } else {
