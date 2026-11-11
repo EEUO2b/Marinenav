@@ -222,6 +222,16 @@
                 android:layout_marginTop="4dp"
                 android:textSize="12sp"
                 android:visibility="gone" />
+
+            <!-- Guidage de la route active (mode navigation) : cap à tenir, XTE, distances -->
+            <TextView
+                android:id="@+id/txtGuidance"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
         </LinearLayout>
 
         <!-- ===================== Section DONNÉES NMEA ===================== -->

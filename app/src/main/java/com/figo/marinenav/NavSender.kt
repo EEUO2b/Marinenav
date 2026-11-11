@@ -83,22 +83,30 @@ object NavSender {
     }
 
     /** Distance orthodromique en milles nautiques (formule de l'haversine). */
-    private fun distanceNm(a: GeoPoint, b: GeoPoint): Double {
-        val lat1 = Math.toRadians(a.latitude)
-        val lat2 = Math.toRadians(b.latitude)
-        val dLat = lat2 - lat1
-        val dLon = Math.toRadians(b.longitude - a.longitude)
-        val h = sin(dLat / 2) * sin(dLat / 2) + cos(lat1) * cos(lat2) * sin(dLon / 2) * sin(dLon / 2)
+    fun distanceNm(a: GeoPoint, b: GeoPoint): Double =
+        distanceNm(a.latitude, a.longitude, b.latitude, b.longitude)
+
+    /** Distance orthodromique entre deux points en degrés décimaux, en milles nautiques. */
+    fun distanceNm(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
+        val la1 = Math.toRadians(lat1)
+        val la2 = Math.toRadians(lat2)
+        val dLat = la2 - la1
+        val dLon = Math.toRadians(lon2 - lon1)
+        val h = sin(dLat / 2) * sin(dLat / 2) + cos(la1) * cos(la2) * sin(dLon / 2) * sin(dLon / 2)
         return 2 * EARTH_RADIUS_NM * asin(sqrt(h))
     }
 
     /** Relèvement initial vrai de [a] vers [b], en degrés [0, 360[. */
-    private fun initialBearingDeg(a: GeoPoint, b: GeoPoint): Double {
-        val lat1 = Math.toRadians(a.latitude)
-        val lat2 = Math.toRadians(b.latitude)
-        val dLon = Math.toRadians(b.longitude - a.longitude)
-        val y = sin(dLon) * cos(lat2)
-        val x = cos(lat1) * sin(lat2) - sin(lat1) * cos(lat2) * cos(dLon)
+    fun initialBearingDeg(a: GeoPoint, b: GeoPoint): Double =
+        initialBearingDeg(a.latitude, a.longitude, b.latitude, b.longitude)
+
+    /** Relèvement initial vrai entre deux points en degrés décimaux, en degrés [0, 360[. */
+    fun initialBearingDeg(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
+        val la1 = Math.toRadians(lat1)
+        val la2 = Math.toRadians(lat2)
+        val dLon = Math.toRadians(lon2 - lon1)
+        val y = sin(dLon) * cos(la2)
+        val x = cos(la1) * sin(la2) - sin(la1) * cos(la2) * cos(dLon)
         return (Math.toDegrees(atan2(y, x)) + 360.0) % 360.0
     }
 
@@ -106,11 +114,23 @@ object NavSender {
      * Écart latéral signé du bateau par rapport à la ligne de route [legOrigin] -> [target], en
      * milles : positif = bateau à droite de la ligne (il faut corriger à babord).
      */
-    private fun crossTrackNm(boat: GeoPoint, legOrigin: GeoPoint, target: GeoPoint): Double {
-        val angular = distanceNm(legOrigin, boat) / EARTH_RADIUS_NM
+    fun crossTrackNm(boat: GeoPoint, legOrigin: GeoPoint, target: GeoPoint): Double =
+        crossTrackNm(
+            boat.latitude, boat.longitude,
+            legOrigin.latitude, legOrigin.longitude,
+            target.latitude, target.longitude,
+        )
+
+    /** Écart latéral signé en milles, version en degrés décimaux (testable sans GeoPoint). */
+    fun crossTrackNm(
+        boatLat: Double, boatLon: Double,
+        originLat: Double, originLon: Double,
+        targetLat: Double, targetLon: Double,
+    ): Double {
+        val angular = distanceNm(originLat, originLon, boatLat, boatLon) / EARTH_RADIUS_NM
         if (angular < 1e-12) return 0.0
-        val thetaBoat = Math.toRadians(initialBearingDeg(legOrigin, boat))
-        val thetaRoute = Math.toRadians(initialBearingDeg(legOrigin, target))
+        val thetaBoat = Math.toRadians(initialBearingDeg(originLat, originLon, boatLat, boatLon))
+        val thetaRoute = Math.toRadians(initialBearingDeg(originLat, originLon, targetLat, targetLon))
         return asin(sin(angular) * sin(thetaBoat - thetaRoute)) * EARTH_RADIUS_NM
     }
 }

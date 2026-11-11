@@ -52,6 +52,7 @@ import org.osmdroid.views.overlay.Polyline
 import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider
 import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
 import java.io.File
+import kotlin.math.roundToInt
 
 class MainActivity : AppCompatActivity() {
 
@@ -1197,6 +1198,7 @@ class MainActivity : AppCompatActivity() {
             vm.sendNavRmb("", NavSender.rmbVoid())
             updateConnections()
         }
+        vm.setGuidance(null)
         binding.fabNavMode.setIconResource(R.drawable.ic_play)
         binding.fabNavMode.text = getString(R.string.fab_start_navigation)
         updateInfoPill()
@@ -1346,6 +1348,22 @@ class MainActivity : AppCompatActivity() {
             )
         }
 
+        // Guidage affiché dans le panneau pilote : cap à tenir vers le prochain waypoint, XTE, distances.
+        if (here != null && targetWp != null && !distToNextWp.isNaN()) {
+            val legOrigin = waypoints.getOrNull(nextWaypointIndex - 1) ?: here
+            vm.setGuidance(
+                RouteGuidance(
+                    bearingDeg = NavSender.initialBearingDeg(here, targetWp).roundToInt().mod(360),
+                    xteNm = NavSender.crossTrackNm(here, legOrigin, targetWp),
+                    distToNextNm = distToNextWp,
+                    remainingNm = distToArrival,
+                    targetLabel = "WPT ${nextWaypointIndex + 1}",
+                )
+            )
+        } else {
+            vm.setGuidance(null)
+        }
+
         val parts = prefs.navBannerFields.map { field ->
             when (field) {
                 AppPrefs.NavField.SPEED ->
@@ -1473,6 +1491,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun clearWaypoints() {
+        vm.setGuidance(null)
         previewMarker?.let { binding.mapView.overlays.remove(it) }
         previewMarker = null
         nextWaypointIndex = 0

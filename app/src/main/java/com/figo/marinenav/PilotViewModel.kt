@@ -30,6 +30,18 @@ import kotlin.math.roundToInt
 
 enum class Link { CONNECTING, CONNECTED, DISCONNECTED }
 
+/**
+ * Guidage vers la route active en mode navigation : relèvement vers le prochain waypoint,
+ * écart de route signé (+ = bateau à droite de la ligne de route) et distances restantes.
+ */
+data class RouteGuidance(
+    val bearingDeg: Int,
+    val xteNm: Double,
+    val distToNextNm: Double,
+    val remainingNm: Double,
+    val targetLabel: String,
+)
+
 data class UiState(
     val host: String,
     val port: Int,
@@ -65,6 +77,8 @@ data class UiState(
     /** Envoi RMB vers le pilote (mode navigation + Track) : libellé du dernier envoi, et son heure. */
     val navTx: String = "",
     val navTxAt: Long = 0L,
+    /** Guidage vers la route active en mode navigation (renseigné par MainActivity), affiché dans le panneau pilote. */
+    val guidance: RouteGuidance? = null,
     /** Cibles AIS reçues de la passerelle (clé = MMSI), affichées sur la carte. */
     val aisTargets: Map<Int, AisTarget> = emptyMap(),
 )
@@ -207,6 +221,7 @@ class PilotViewModel(app: Application) : AndroidViewModel(app) {
                     waterTempAt = 0L,
                     depthM = null,
                     depthAt = 0L,
+                    guidance = null,
                 )
             }
             stalkWindAngle = null
@@ -460,6 +475,11 @@ class PilotViewModel(app: Application) : AndroidViewModel(app) {
      * toutes les ~2 s par MainActivity, silencieusement — elle ne pollue ni le « dernier envoi » ni
      * le journal des commandes du panneau. [label] sert uniquement à l'indicateur du panneau pilote.
      */
+    /** Met à jour le guidage de route affiché dans le panneau pilote (null = pas de route active). */
+    fun setGuidance(g: RouteGuidance?) {
+        _ui.update { it.copy(guidance = g) }
+    }
+
     fun sendNavRmb(label: String, sentence: String) {
         if (demoActive) {
             _ui.update {

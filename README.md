@@ -14,6 +14,7 @@ et **Pilote ST2000** (contrôle du pilote Raymarine ST2000+ via la passerelle Wi
   - Les deux sections peuvent être ouvertes ensemble (le panneau défile).
 - **Pilote** : boussole à carte tournante (ou cap en grands chiffres), vitesse fond, Standby (immédiat), Auto / Track / Wind (avec confirmation), ±1° et ±10°.
   Les règles d'activation des boutons sont celles de l'appli pilote d'origine.
+  En **mode navigation**, le panneau affiche en plus le **guidage de la route active** : cap à tenir vers le prochain waypoint (gisement vrai), écart de route XTE (à bâbord / à droite / sur la route), distance jusqu'au waypoint visé et distance restante jusqu'à la destination.
 - **Données NMEA** : rose des vents (apparent / réel), vitesse fond, route fond, cap, températures de l'eau, **profondeur (sondeur, phrases DBT/DPT)**, position, état du pilote.
 - **Profondeur sur la carte** : une pastille affiche la profondeur du sondeur au-dessus du bouton GPS (mesure de moins de 30 s) ; option « Afficher la profondeur au-dessus du bouton GPS » dans **Réglages > Affichage** pour la masquer.
   Bouton « Trames » : journal des trames reçues / envoyées et envoi d'une trame de test.
