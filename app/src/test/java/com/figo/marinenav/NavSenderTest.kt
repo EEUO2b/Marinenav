@@ -46,9 +46,9 @@ class NavSenderTest {
 
     @Test
     fun closingSpeedIsSogProjectedOnBearing() {
-        assertEquals(5.0, NavSender.closingSpeedKn(5.0, 90.0, 90.0), 0.001)   // même route : pleine vitesse
-        assertEquals(0.0, NavSender.closingSpeedKn(5.0, 90.0, 180.0), 0.001)  // perpendiculaire : 0
-        assertEquals(-5.0, NavSender.closingSpeedKn(5.0, 90.0, 270.0), 0.001) // à l'opposé : négative (s'éloigne)
+        assertEquals(5.0, NavSender.closingSpeedKn(5.0, 90.0, 90.0)!!, 0.001)   // même route : pleine vitesse
+        assertEquals(0.0, NavSender.closingSpeedKn(5.0, 90.0, 180.0)!!, 0.001)  // perpendiculaire : 0
+        assertEquals(-5.0, NavSender.closingSpeedKn(5.0, 90.0, 270.0)!!, 0.001) // à l'opposé : négative (s'éloigne)
         assertNull(NavSender.closingSpeedKn(null, 90.0, 90.0))
         assertNull(NavSender.closingSpeedKn(5.0, null, 90.0))
         assertNull(NavSender.closingSpeedKn(5.0, 90.0, null))
