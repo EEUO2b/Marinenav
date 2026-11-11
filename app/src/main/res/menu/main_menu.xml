@@ -28,6 +28,19 @@
         android:icon="@drawable/ic_nmea"
         app:showAsAction="ifRoom" />
 
+    <!-- Échange GPX (waypoints + routes) entre deux applis : directement visibles dans la barre -->
+    <item
+        android:id="@+id/action_export_gpx"
+        android:title="@string/menu_export_gpx"
+        android:icon="@drawable/ic_export_gpx"
+        app:showAsAction="ifRoom" />
+
+    <item
+        android:id="@+id/action_import_gpx"
+        android:title="@string/menu_import_gpx"
+        android:icon="@drawable/ic_import_gpx"
+        app:showAsAction="ifRoom" />
+
     <!-- Mode démo : données simulées pour tester l'affichage et la montre (jamais mémorisé). -->
     <item
         android:id="@+id/action_demo"
@@ -43,17 +56,6 @@
     <item
         android:id="@+id/action_waypoints"
         android:title="@string/menu_waypoints"
-        app:showAsAction="never" />
-
-    <!-- Échange GPX entre deux applis (waypoints + routes) -->
-    <item
-        android:id="@+id/action_export_gpx"
-        android:title="@string/menu_export_gpx"
-        app:showAsAction="never" />
-
-    <item
-        android:id="@+id/action_import_gpx"
-        android:title="@string/menu_import_gpx"
         app:showAsAction="never" />
 
     <item
