@@ -210,6 +210,7 @@ class MainActivity : AppCompatActivity() {
             lifecycleScope.launch { loadCharts(ChartStore.list(this@MainActivity), centerOnChart = false) }
             panel?.onSettingsChanged()
             updateConnections()
+            updateDepthOverlay(vm.ui.value)
             // La taille du bandeau navigation peut avoir changé.
             applyNavBannerScale()
         }
@@ -465,6 +466,7 @@ class MainActivity : AppCompatActivity() {
                 vm.ui.collect {
                     onNmeaState(it)
                     onAisTargets(it.aisTargets)
+                    updateDepthOverlay(it)
                 }
             }
         }
@@ -695,6 +697,17 @@ class MainActivity : AppCompatActivity() {
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         } else {
             window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+    }
+
+    /** Pastille de profondeur au-dessus du bouton GPS : visible si l'option est cochée et la mesure fraîche (< 30 s). */
+    private fun updateDepthOverlay(ui: UiState) {
+        val d = ui.depthM?.takeIf { System.currentTimeMillis() - ui.depthAt < 30_000 }
+        if (prefs.showDepthOnMap && d != null) {
+            binding.txtDepthOverlay.text = getString(R.string.depth_m_fmt, d)
+            binding.txtDepthOverlay.visibility = View.VISIBLE
+        } else {
+            binding.txtDepthOverlay.visibility = View.GONE
         }
     }
 

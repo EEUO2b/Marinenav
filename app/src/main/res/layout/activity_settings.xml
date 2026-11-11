@@ -362,6 +362,7 @@
         <CheckBox android:id="@+id/checkNmeaWindApparent" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/nmea_field_label_wind_apparent" />
         <CheckBox android:id="@+id/checkNmeaWindTrue" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/nmea_field_label_wind_true" />
         <CheckBox android:id="@+id/checkNmeaWaterTemp" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/nmea_field_label_water_temp" />
+        <CheckBox android:id="@+id/checkNmeaDepth" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/nmea_field_label_depth" />
         <CheckBox android:id="@+id/checkNmeaPosition" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/nmea_field_label_position" />
         <CheckBox android:id="@+id/checkNmeaPilot" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/nmea_field_label_pilot" />
         <CheckBox android:id="@+id/checkNmeaWindRose" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/nmea_field_label_wind_rose" />
@@ -411,6 +412,13 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="@string/settings_show_compass" />
+
+        <CheckBox
+            android:id="@+id/checkShowDepthOnMap"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/settings_show_depth_on_map" />
 
         <TextView
             android:id="@+id/txtBlockScale"

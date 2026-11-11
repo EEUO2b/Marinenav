@@ -70,6 +70,7 @@ class SidePanelController(
         AppPrefs.NmeaField.WIND_APPARENT -> "Vent apparent"
         AppPrefs.NmeaField.WIND_TRUE -> "Vent réel"
         AppPrefs.NmeaField.WATER_TEMP -> "Température de l'eau"
+        AppPrefs.NmeaField.DEPTH -> "Profondeur"
         AppPrefs.NmeaField.POSITION -> "Position"
         AppPrefs.NmeaField.PILOT -> "Pilote"
         AppPrefs.NmeaField.WIND_ROSE -> ""
@@ -577,6 +578,11 @@ class SidePanelController(
             "Température de l'eau",
             ui.waterTemp?.takeIf { now - ui.waterTempAt < 30_000 }
                 ?.let { String.format(Locale.FRANCE, "%.1f °C", it) },
+        )
+        set(
+            "Profondeur",
+            ui.depthM?.takeIf { now - ui.depthAt < 30_000 }
+                ?.let { String.format(Locale.FRANCE, "%.1f m", it) },
         )
         val lat = g?.lat
         val lon = g?.lon

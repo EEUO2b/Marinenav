@@ -137,4 +137,21 @@ class NmeaTest {
         val sentence = "\$" + body + "*" + "%02X".format(SeaTalkCodec.checksum(body))
         assertNull(Nmea.parse(sentence))
     }
+
+    @Test
+    fun parseDptGivesMeters() {
+        val body = "GPDPT,12.5"
+        val u = Nmea.parse("\$" + body + "*" + "%02X".format(SeaTalkCodec.checksum(body))) as DepthUpdate
+        assertEquals(12.5, u.meters, 0.001)
+    }
+
+    @Test
+    fun parseDbtPrefersMetersThenFeet() {
+        val withMeters = "SDDBT,41.0,f,12.5,M,6.8,F"
+        val u1 = Nmea.parse("\$" + withMeters + "*" + "%02X".format(SeaTalkCodec.checksum(withMeters))) as DepthUpdate
+        assertEquals(12.5, u1.meters, 0.001)
+        val feetOnly = "SDDBT,33.0,f,,M,"
+        val u2 = Nmea.parse("\$" + feetOnly + "*" + "%02X".format(SeaTalkCodec.checksum(feetOnly))) as DepthUpdate
+        assertEquals(33.0 * 0.3048, u2.meters, 0.001)
+    }
 }
