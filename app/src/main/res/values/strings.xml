@@ -56,14 +56,14 @@
     <string name="waypoint_drag_hint">Déplace le doigt pour repositionner le waypoint, relâche pour valider</string>
 
     <!-- Échange GPX entre deux applis (Réglages > Carte marine) -->
-    <string name="settings_gpx_hint">Échanger waypoints et routes avec une autre installation de l\'appli (fichier GPX)</string>
-    <string name="btn_export_gpx">Exporter waypoints et routes (GPX)</string>
+    <string name="settings_gpx_hint">Échanger waypoints, routes et traces avec une autre installation de l\'appli (fichier GPX)</string>
+    <string name="btn_export_gpx">Exporter waypoints, routes et traces (GPX)</string>
     <string name="btn_import_gpx">Importer un fichier GPX</string>
-    <string name="gpx_nothing_to_export">Aucun waypoint ni route sauvegardé pour l\'instant</string>
-    <string name="gpx_exported_fmt">Export GPX : %1$d waypoints, %2$d routes</string>
+    <string name="gpx_nothing_to_export">Aucun waypoint, route ni trace sauvegardé pour l\'instant</string>
+    <string name="gpx_exported_fmt">Export GPX : %1$d waypoints, %2$d routes, %3$d traces</string>
     <string name="gpx_export_error">Échec de l\'export GPX</string>
-    <string name="gpx_imported_fmt">Import GPX : %1$d waypoints, %2$d routes — les noms existants ont été mis à jour</string>
-    <string name="gpx_import_no_data">Aucun waypoint ni route trouvé dans ce fichier</string>
+    <string name="gpx_imported_fmt">Import GPX : %1$d waypoints, %2$d routes, %3$d traces — les noms existants ont été mis à jour</string>
+    <string name="gpx_import_no_data">Aucun waypoint, route ni trace trouvé dans ce fichier</string>
     <string name="gpx_import_error">Fichier GPX illisible</string>
 
     <string name="track_started">Trace démarrée</string>

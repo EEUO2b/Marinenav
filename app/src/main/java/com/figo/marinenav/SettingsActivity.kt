@@ -67,15 +67,21 @@ class SettingsActivity : AppCompatActivity() {
             val routes = RouteStore.list(this).map { name ->
                 GpxRoute(name, RouteStore.load(this, name).map { GpxPoint(it.point.latitude, it.point.longitude, it.name) })
             }
-            if (wps.isEmpty() && routes.isEmpty()) {
+            val tracks = TrackStore.list(this).map { t ->
+                val parsed = try { GpxExchange.parse(t.file.readText()).tracks.firstOrNull() } catch (e: Exception) { null }
+                val pts = parsed?.points?.takeIf { it.isNotEmpty() }
+                    ?: TrackStore.points(t.file).map { GpxTrackPoint(it.latitude, it.longitude, null) }
+                GpxTrack(t.name, pts)
+            }.filter { it.points.size >= 2 }
+            if (wps.isEmpty() && routes.isEmpty() && tracks.isEmpty()) {
                 Toast.makeText(this, getString(R.string.gpx_nothing_to_export), Toast.LENGTH_LONG).show()
                 return@registerForActivityResult
             }
             try {
                 contentResolver.openOutputStream(uri)?.use { out ->
-                    out.write(GpxExchange.build(wps, routes).toByteArray(Charsets.UTF_8))
+                    out.write(GpxExchange.build(wps, routes, tracks).toByteArray(Charsets.UTF_8))
                 } ?: throw java.io.IOException("écriture impossible")
-                Toast.makeText(this, getString(R.string.gpx_exported_fmt, wps.size, routes.size), Toast.LENGTH_LONG).show()
+                Toast.makeText(this, getString(R.string.gpx_exported_fmt, wps.size, routes.size, tracks.size), Toast.LENGTH_LONG).show()
             } catch (e: Exception) {
                 Toast.makeText(this, getString(R.string.gpx_export_error), Toast.LENGTH_LONG).show()
             }
@@ -89,7 +95,7 @@ class SettingsActivity : AppCompatActivity() {
                 val text = contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
                     ?: throw java.io.IOException("lecture impossible")
                 val data = GpxExchange.parse(text)
-                if (data.waypoints.isEmpty() && data.routes.isEmpty()) {
+                if (data.waypoints.isEmpty() && data.routes.isEmpty() && data.tracks.isEmpty()) {
                     Toast.makeText(this, getString(R.string.gpx_import_no_data), Toast.LENGTH_LONG).show()
                     return@registerForActivityResult
                 }
@@ -98,7 +104,8 @@ class SettingsActivity : AppCompatActivity() {
                 data.routes.forEach { r ->
                     RouteStore.save(this, r.name, r.points.map { GeoPoint(it.lat, it.lon) }, r.points.map { it.name })
                 }
-                Toast.makeText(this, getString(R.string.gpx_imported_fmt, data.waypoints.size, data.routes.size), Toast.LENGTH_LONG).show()
+                data.tracks.forEach { t -> TrackStore.save(this, t.name, t.points) }
+                Toast.makeText(this, getString(R.string.gpx_imported_fmt, data.waypoints.size, data.routes.size, data.tracks.size), Toast.LENGTH_LONG).show()
             } catch (e: Exception) {
                 Toast.makeText(this, getString(R.string.gpx_import_error), Toast.LENGTH_LONG).show()
             }

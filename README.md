@@ -29,7 +29,7 @@ et **Pilote ST2000** (contrôle du pilote Raymarine ST2000+ via la passerelle Wi
 - **Réglages > Navigation** : choix de l'icône du bateau sur la carte — voile (icône de base), voilier ou bateau à moteur (la rotation suit toujours le cap) — et **taille du bandeau de navigation** (70–200 %).
 - La passerelle NMEA lit désormais aussi la position dans RMC **et** GGA, plus VTG, HDT/HDM/HDG, MWV/VWR/VWT et MTW.
 - **Cibles AIS** (phrases `!AIVDM` / `!AIVDO` reçues de la passerelle) : chaque navire est affiché sur la carte sous forme de **triangle orienté** dans sa direction (cap vrai, sinon route fond), avec son nom à côté quand il est connu ; gris quand il est à l'ancre ou amarré. Un **appui sur le triangle** ouvre sa fiche : MMSI, position, indicatif, type de navire, route et vitesse, cap, état de navigation, destination, dimensions, tirant d'eau et ancienneté de la position. Les cibles sans message depuis 5 minutes disparaissent. En **mode démo**, deux cibles fictives (un cargo et un voilier à l'ancre) permettent de tester l'affichage.
-- **Échange GPX entre deux applis** (Réglages > Carte marine : « Exporter waypoints et routes (GPX) » / « Importer un fichier GPX ») : l'export écrit tous les waypoints et routes sauvegardés dans un fichier GPX standard, à l'emplacement choisi via le sélecteur de fichiers (Téléchargements, carte SD, cloud…) ; l'import relit ce fichier et recrée waypoints et routes, un nom déjà existant étant mis à jour. Permet de transférer WP et routes entre MarineNav et Marinavbeta, ou entre téléphone et tablette, sans compte ni réseau.
+- **Échange GPX entre deux applis** (Réglages > Carte marine : « Exporter waypoints, routes et traces (GPX) » / « Importer un fichier GPX ») : l'export écrit tous les waypoints, routes et traces sauvegardés dans un fichier GPX standard, à l'emplacement choisi via le sélecteur de fichiers (Téléchargements, carte SD, cloud…) ; l'import relit ce fichier (y compris ceux produits par d'autres applis GPS) et recrée waypoints, routes et traces — horodatages des traces compris — un nom déjà existant étant mis à jour. Permet de transférer WP, routes et traces entre MarineNav et Marinavbeta, ou entre téléphone et tablette, sans compte ni réseau.
 
 ## Valeurs par défaut de connexion
 
@@ -101,9 +101,10 @@ app/src/main/java/com/figo/marinenav/
   PilotPalette.kt          couleurs clair/sombre et choix du thème
   PhoneGps.kt              GPS interne du téléphone
   GarminBridge.kt          pont Bluetooth vers la montre Garmin
-  GpxExchange.kt           échange GPX (export/import waypoints + routes) entre deux installations
+  GpxExchange.kt           échange GPX (export/import waypoints + routes + traces) entre deux installations
+  TrackStore.kt / GpxWriter.kt   traces GPX : liste, renommage, écriture de fichier
   AppPrefs.kt / SettingsActivity.kt   réglages
-  (RouteStore, TrackStore, WaypointStore, ChartStore, AutoRouter, MbtilesInfo, GpxWriter : inchangés)
+  (RouteStore, WaypointStore, ChartStore, AutoRouter, MbtilesInfo : inchangés)
 
 app/src/beta/res/values/strings.xml   label « Marinavbeta » (variante beta uniquement)
 ```
