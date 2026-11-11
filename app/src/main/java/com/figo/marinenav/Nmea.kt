@@ -27,6 +27,9 @@ data class WindUpdate(val angleDeg: Double, val speedKnots: Double, val apparent
 /** Température de l'eau en degrés Celsius (phrase MTW). */
 data class WaterTempUpdate(val celsius: Double) : NmeaUpdate
 
+/** Profondeur sous la sonde en mètres (phrases DBT ou DPT du sondeur). */
+data class DepthUpdate(val meters: Double) : NmeaUpdate
+
 /**
  * Dernier état GPS connu. [cog] est la route fond en degrés vrais, [sog] la vitesse fond en nœuds,
  * [lat] et [lon] la position en degrés décimaux (null tant qu'aucune position n'a été reçue).
@@ -67,7 +70,8 @@ object Nmea {
 
     /**
      * Décode RMC (route, vitesse fond et position), VTG (route et vitesse), GGA (position),
-     * HDT / HDM / HDG (cap compas), MWV / VWR / VWT (vent) et MTW (température de l'eau).
+     * HDT / HDM / HDG (cap compas), MWV / VWR / VWT (vent), MTW (température de l'eau) et
+     * DBT / DPT (profondeur du sondeur).
      * Le talker (GP, GN, HC, II…) n'a pas d'importance : seuls les trois derniers caractères de
      * l'identifiant comptent.
      */
@@ -114,6 +118,15 @@ object Nmea {
             "VWT" -> windFromRelative(f, apparent = false)
             // $--MTW,température,C
             "MTW" -> if (f.size < 3) null else f[1].toDoubleOrNull()?.let { WaterTempUpdate(it) }
+            // $--DPT,profondeur(m),offset(m)*hh — profondeur sous la sonde, en mètres
+            "DPT" -> if (f.size < 2) null else f[1].toDoubleOrNull()?.let { DepthUpdate(it) }
+            // $--DBT,profondeur(pieds),f,profondeur(m),M,profondeur(saines),F*hh
+            "DBT" -> when {
+                f.size >= 5 && f[4] == "M" && f[3].isNotBlank() -> f[3].toDoubleOrNull()?.let { DepthUpdate(it) }
+                f.size >= 3 && f[2] == "f" -> f[1].toDoubleOrNull()?.let { DepthUpdate(it * 0.3048) }
+                f.size >= 7 && f[6] == "F" -> f[5].toDoubleOrNull()?.let { DepthUpdate(it * 1.8288) }
+                else -> null
+            }
             else -> null
         }
     }

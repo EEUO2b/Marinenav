@@ -193,6 +193,7 @@ class SettingsActivity : AppCompatActivity() {
             ThemeMode.DARK -> binding.radioThemeDark.isChecked = true
         }
         binding.checkShowCompass.isChecked = prefs.showCompass
+        binding.checkShowDepthOnMap.isChecked = prefs.showDepthOnMap
         binding.checkKeepScreenOn.isChecked = prefs.keepScreenOn
         binding.checkShowLogs.isChecked = prefs.showLogs
         binding.checkGarmin.isChecked = prefs.garminEnabled
@@ -240,6 +241,7 @@ class SettingsActivity : AppCompatActivity() {
                 else -> ThemeMode.SYSTEM
             }
             prefs.showCompass = binding.checkShowCompass.isChecked
+            prefs.showDepthOnMap = binding.checkShowDepthOnMap.isChecked
             prefs.keepScreenOn = binding.checkKeepScreenOn.isChecked
             prefs.showLogs = binding.checkShowLogs.isChecked
             prefs.garminEnabled = binding.checkGarmin.isChecked
@@ -301,7 +303,7 @@ class SettingsActivity : AppCompatActivity() {
      * (et donc que [AppPrefs.NavField]) : c'est cet ordre qui détermine l'ordre d'affichage dans
      * le bandeau une fois les cases sauvegardées.
      */
-    /** Les 9 cases du volet NMEA, dans le même ordre que les valeurs de AppPrefs.NmeaField. */
+    /** Les 10 cases du volet NMEA, dans le même ordre que les valeurs de AppPrefs.NmeaField. */
     private fun setupNmeaFieldCheckboxes() {
         val selected = prefs.nmeaPanelFields.toSet()
         nmeaFieldCheckboxPairs().forEach { (box, field) -> box.isChecked = field in selected }
@@ -314,6 +316,7 @@ class SettingsActivity : AppCompatActivity() {
         binding.checkNmeaWindApparent to AppPrefs.NmeaField.WIND_APPARENT,
         binding.checkNmeaWindTrue to AppPrefs.NmeaField.WIND_TRUE,
         binding.checkNmeaWaterTemp to AppPrefs.NmeaField.WATER_TEMP,
+        binding.checkNmeaDepth to AppPrefs.NmeaField.DEPTH,
         binding.checkNmeaPosition to AppPrefs.NmeaField.POSITION,
         binding.checkNmeaPilot to AppPrefs.NmeaField.PILOT,
         binding.checkNmeaWindRose to AppPrefs.NmeaField.WIND_ROSE,

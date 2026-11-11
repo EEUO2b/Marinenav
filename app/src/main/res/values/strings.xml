@@ -157,6 +157,8 @@
     <string name="settings_theme_light">Clair</string>
     <string name="settings_theme_dark">Sombre</string>
     <string name="settings_show_compass">Afficher la boussole (sinon le cap s\'affiche en grands chiffres)</string>
+    <string name="settings_show_depth_on_map">Afficher la profondeur (sondeur) au-dessus du bouton GPS</string>
+    <string name="depth_m_fmt">%1$.1f m</string>
     <string name="settings_block_scale_fmt">Taille du bloc (boussole, cap, vitesse) : %1$d %%</string>
     <string name="settings_compass_scale_fmt">Taille de la boussole dans le bloc : %1$d %%</string>
     <string name="settings_show_logs">Messages de diagnostic sous les boutons du pilote</string>
@@ -265,6 +267,7 @@
     <string name="nmea_field_label_wind_apparent">Vent apparent</string>
     <string name="nmea_field_label_wind_true">Vent réel</string>
     <string name="nmea_field_label_water_temp">Température de l\'eau</string>
+    <string name="nmea_field_label_depth">Profondeur</string>
     <string name="nmea_field_label_position">Position</string>
     <string name="nmea_field_label_pilot">Pilote</string>
     <string name="nmea_field_label_wind_rose">Rose des vents</string>

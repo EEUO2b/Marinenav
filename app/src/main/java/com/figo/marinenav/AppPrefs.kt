@@ -88,7 +88,7 @@ class AppPrefs(context: Context) {
 
     /** Lignes affichables dans le volet « Données NMEA » du panneau latéral. */
     enum class NmeaField {
-        SPEED, COG, HEADING, WIND_APPARENT, WIND_TRUE, WATER_TEMP, POSITION, PILOT, WIND_ROSE;
+        SPEED, COG, HEADING, WIND_APPARENT, WIND_TRUE, WATER_TEMP, DEPTH, POSITION, PILOT, WIND_ROSE;
     }
 
     /**
@@ -152,6 +152,11 @@ class AppPrefs(context: Context) {
     var showCompass: Boolean
         get() = prefs.getBoolean(KEY_SHOW_COMPASS, true)
         set(value) = prefs.edit().putBoolean(KEY_SHOW_COMPASS, value).apply()
+
+    /** Pastille de profondeur (sondeur) au-dessus du bouton GPS sur la carte. */
+    var showDepthOnMap: Boolean
+        get() = prefs.getBoolean(KEY_SHOW_DEPTH_ON_MAP, true)
+        set(value) = prefs.edit().putBoolean(KEY_SHOW_DEPTH_ON_MAP, value).apply()
 
     /** Taille de la boussole dans le bloc (1,0 = normale). */
     var compassScale: Float
@@ -255,6 +260,7 @@ class AppPrefs(context: Context) {
         private const val KEY_NMEA_OPEN = "nmea_panel_open"
         private const val KEY_SHOW_LOGS = "pilot_show_logs"
         private const val KEY_SHOW_COMPASS = "pilot_show_compass"
+        private const val KEY_SHOW_DEPTH_ON_MAP = "show_depth_on_map"
         private const val KEY_COMPASS_SCALE = "pilot_compass_scale"
         private const val KEY_NAV_BANNER_SCALE = "nav_banner_scale"
         private const val KEY_BLOCK_SCALE = "pilot_block_scale"

@@ -7,14 +7,15 @@ et **Pilote ST2000** (contrôle du pilote Raymarine ST2000+ via la passerelle Wi
 
 - **Une seule liaison** avec la passerelle du bateau (TCP ou UDP). Elle sert à la position sur la carte, au pilote et à l'affichage NMEA.
   Elle n'est ouverte que si quelque chose en a besoin : source de position = passerelle, panneau pilote ou NMEA ouvert, ou montre Garmin activée.
-- **Panneau latéral à la demande** : deux icônes dans la barre de la carte ouvrent le panneau « Pilote automatique » et le panneau « Données NMEA ». Dans **Réglages > Affichage**, tu choisis les éléments du volet NMEA (vitesse/route/cap, vents, température, position, pilote, rose des vents).
+- **Panneau latéral à la demande** : deux icônes dans la barre de la carte ouvrent le panneau « Pilote automatique » et le panneau « Données NMEA ». Dans **Réglages > Affichage**, tu choisis les éléments du volet NMEA (vitesse/route/cap, vents, température, **profondeur**, position, pilote, rose des vents).
   - En **paysage** : le panneau prend environ 45 % de la largeur, à droite de la carte.
   - En **portrait** : il s'affiche sous la carte.
   - Fermé, la carte reprend tout l'écran.
   - Les deux sections peuvent être ouvertes ensemble (le panneau défile).
 - **Pilote** : boussole à carte tournante (ou cap en grands chiffres), vitesse fond, Standby (immédiat), Auto / Track / Wind (avec confirmation), ±1° et ±10°.
   Les règles d'activation des boutons sont celles de l'appli pilote d'origine.
-- **Données NMEA** : rose des vents (apparent / réel), vitesse fond, route fond, cap, températures de l'eau, position, état du pilote.
+- **Données NMEA** : rose des vents (apparent / réel), vitesse fond, route fond, cap, températures de l'eau, **profondeur (sondeur, phrases DBT/DPT)**, position, état du pilote.
+- **Profondeur sur la carte** : une pastille affiche la profondeur du sondeur au-dessus du bouton GPS (mesure de moins de 30 s) ; option « Afficher la profondeur au-dessus du bouton GPS » dans **Réglages > Affichage** pour la masquer.
   Bouton « Trames » : journal des trames reçues / envoyées et envoi d'une trame de test.
 - La séparation carte | panneau se fait glisser au doigt pour agrandir ou réduire le panneau (proportion mémorisée séparément en paysage et en portrait).
 - **Mode navigation** : la carte se centre sur la position du bateau et le suit. Faire glisser ou zoomer la carte suspend le suivi 15 s ; il reprend seul, ou tout de suite avec « Position GPS ».
@@ -27,7 +28,7 @@ et **Pilote ST2000** (contrôle du pilote Raymarine ST2000+ via la passerelle Wi
 - L'écran reste allumé tant que le panneau pilote est ouvert.
 - **Réglages** : connexion (adresse, port, TCP/UDP, port d'écoute UDP), thème Auto/Clair/Sombre, boussole, tailles, messages de diagnostic, montre Garmin.
 - **Réglages > Navigation** : choix de l'icône du bateau sur la carte — voile (icône de base), voilier ou bateau à moteur (la rotation suit toujours le cap) — et **taille du bandeau de navigation** (70–200 %).
-- La passerelle NMEA lit désormais aussi la position dans RMC **et** GGA, plus VTG, HDT/HDM/HDG, MWV/VWR/VWT et MTW.
+- La passerelle NMEA lit désormais aussi la position dans RMC **et** GGA, plus VTG, HDT/HDM/HDG, MWV/VWR/VWT, MTW et DBT/DPT (profondeur).
 - **Cibles AIS** (phrases `!AIVDM` / `!AIVDO` reçues de la passerelle) : chaque navire est affiché sur la carte sous forme de **triangle orienté** dans sa direction (cap vrai, sinon route fond), avec son nom à côté quand il est connu ; gris quand il est à l'ancre ou amarré. Un **appui sur le triangle** ouvre sa fiche : MMSI, position, indicatif, type de navire, route et vitesse, cap, état de navigation, destination, dimensions, tirant d'eau et ancienneté de la position. Les cibles sans message depuis 5 minutes disparaissent. En **mode démo**, deux cibles fictives (un cargo et un voilier à l'ancre) permettent de tester l'affichage.
 - **Échange GPX entre deux applis** (Réglages > Carte marine : « Exporter waypoints, routes et traces (GPX) » / « Importer un fichier GPX ») : l'export écrit tous les waypoints, routes et traces sauvegardés dans un fichier GPX standard, à l'emplacement choisi via le sélecteur de fichiers (Téléchargements, carte SD, cloud…) ; l'import relit ce fichier (y compris ceux produits par d'autres applis GPS) et recrée waypoints, routes et traces — horodatages des traces compris — un nom déjà existant étant mis à jour. Permet de transférer WP, routes et traces entre MarineNav et Marinavbeta, ou entre téléphone et tablette, sans compte ni réseau.
 

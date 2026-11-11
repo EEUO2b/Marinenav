@@ -22,6 +22,7 @@ data class DemoSnapshot(
     val trueAngle: Int,
     val trueSpeed: Double,
     val waterTemp: Double,
+    val depthM: Double,
 )
 
 /**
@@ -201,5 +202,6 @@ class DemoSimulator(startLat: Double, startLon: Double) {
         trueAngle = twa.roundToInt().mod(360),
         trueSpeed = tws,
         waterTemp = 21.4 + 0.3 * sin(t / 60.0),
+        depthM = 12.5 + 2.0 * sin(t / 90.0),
     )
 }

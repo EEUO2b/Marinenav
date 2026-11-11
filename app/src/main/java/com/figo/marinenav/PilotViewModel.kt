@@ -55,6 +55,9 @@ data class UiState(
     /** Température de l'eau en °C (phrase NMEA MTW). */
     val waterTemp: Double? = null,
     val waterTempAt: Long = 0L,
+    /** Profondeur sous la sonde en mètres (phrases NMEA DBT/DPT du sondeur). */
+    val depthM: Double? = null,
+    val depthAt: Long = 0L,
     /** Mode démo actif : toutes les valeurs sont simulées (voir [DemoSimulator]), rien ne vient du bateau. */
     val demo: Boolean = false,
     /** Dernière commande reçue de la montre Garmin, avec son heure (vide = aucune). */
@@ -202,6 +205,8 @@ class PilotViewModel(app: Application) : AndroidViewModel(app) {
                     windTrue = null,
                     waterTemp = null,
                     waterTempAt = 0L,
+                    depthM = null,
+                    depthAt = 0L,
                 )
             }
             stalkWindAngle = null
@@ -307,6 +312,8 @@ class PilotViewModel(app: Application) : AndroidViewModel(app) {
                 windTrue = WindData(snap.trueAngle, snap.trueSpeed, now),
                 waterTemp = snap.waterTemp,
                 waterTempAt = now,
+                depthM = snap.depthM,
+                depthAt = now,
                 aisTargets = demoAisTargets(snap, now),
             )
         }
@@ -733,6 +740,7 @@ class PilotViewModel(app: Application) : AndroidViewModel(app) {
                     n = if (nmea.apparent) n.copy(windApparent = w) else n.copy(windTrue = w)
                 }
                 is WaterTempUpdate -> n = n.copy(waterTemp = nmea.celsius, waterTempAt = now)
+                is DepthUpdate -> n = n.copy(depthM = nmea.meters, depthAt = now)
                 null -> Unit
             }
             // Vent apparent en SeaTalk brut : seulement si aucune phrase NMEA de vent n'est arrivée pour cette ligne.
