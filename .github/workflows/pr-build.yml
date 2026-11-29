@@ -40,3 +40,6 @@ jobs:
           name: marinenav-debug-apks
           path: app/build/outputs/apk/**/*.apk
           if-no-files-found: error
+        # Best-effort : si le quota de stockage d'artefacts du compte est atteint, l'upload
+        # échoue mais ne doit pas faire échouer le build (compilation + tests déjà passés).
+        continue-on-error: true
