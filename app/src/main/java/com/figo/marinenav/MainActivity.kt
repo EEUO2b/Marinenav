@@ -152,9 +152,16 @@ class MainActivity : AppCompatActivity() {
     private var currentChartFiles: List<File> = emptyList()
     private var currentChartInfos: List<MbtilesInfo> = emptyList()
     // 0 = inactif, 1 = en attente du point de départ, 2 = en attente du point d'arrivée,
-    // 3 = en attente de la destination de « Aller vers » (départ = position du bateau)
+    // 3 = en attente de la destination de « Aller vers » (départ = position du bateau),
+    // 4 = mesure de distance : en attente du 1er point, 5 = en attente du 2ème point
     private var autoRouteStep = 0
     private var autoRouteStart: GeoPoint? = null
+
+    // Mesure de distance entre deux points touchés sur la carte (menu ⋮ > « Mesurer une distance… ») :
+    // la ligne et les deux repères restent affichés jusqu'à la prochaine mesure ou « Effacer la mesure ».
+    private var measureStart: GeoPoint? = null
+    private var measureLine: Polyline? = null
+    private val measureMarkers = mutableListOf<Marker>()
 
     // Index du waypoint en cours de déplacement par simple touche sur la carte (bouton « Déplacer »).
 
@@ -272,6 +279,10 @@ class MainActivity : AppCompatActivity() {
                     startGoToPicker()
                     true
                 }
+                R.id.action_measure -> {
+                    startMeasurePicker()
+                    true
+                }
                 R.id.action_anchor -> {
                     showAnchorDialog()
                     true
@@ -356,6 +367,19 @@ class MainActivity : AppCompatActivity() {
                     3 -> {
                         autoRouteStep = 0
                         goTo(point)
+                        true
+                    }
+                    4 -> {
+                        measureStart = point
+                        autoRouteStep = 5
+                        Toast.makeText(this@MainActivity, getString(R.string.measure_tap_second), Toast.LENGTH_SHORT).show()
+                        true
+                    }
+                    5 -> {
+                        autoRouteStep = 0
+                        val start = measureStart
+                        measureStart = null
+                        if (start != null) showMeasureResult(start, point)
                         true
                     }
                     else -> false
@@ -1662,6 +1686,66 @@ class MainActivity : AppCompatActivity() {
         }
         autoRouteStep = 3
         Toast.makeText(this, getString(R.string.goto_tap_destination), Toast.LENGTH_LONG).show()
+    }
+
+    // --- Mesure de distance entre deux points touchés sur la carte ---
+
+    /** « Mesurer une distance… » (menu ⋮) : touche deux points sur la carte, affiche distance et relèvement. */
+    private fun startMeasurePicker() {
+        clearMeasure()
+        autoRouteStep = 4
+        measureStart = null
+        Toast.makeText(this, getString(R.string.measure_tap_first), Toast.LENGTH_SHORT).show()
+    }
+
+    /** Trace la ligne entre les deux points et affiche le résultat : distance orthodromique et relèvement vrai. */
+    private fun showMeasureResult(a: GeoPoint, b: GeoPoint) {
+        val distNm = NavSender.distanceNm(a, b)
+        val bearingDeg = NavSender.initialBearingDeg(a, b)
+        clearMeasure()
+        val line = Polyline().apply {
+            outlinePaint.color = Color.parseColor("#00BCD4") // cyan : ni la route (orange), ni les traces (bleu/violet)
+            outlinePaint.strokeWidth = 6f
+            setPoints(listOf(a, b))
+        }
+        binding.mapView.overlays.add(line)
+        measureLine = line
+        listOf(a, b).forEach { p ->
+            val marker = Marker(binding.mapView).apply {
+                position = p
+                icon = ContextCompat.getDrawable(this@MainActivity, R.drawable.ic_waypoint)
+                setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+                // Comme pour les waypoints de route, le tap n'est pas consommé par le marqueur.
+                setOnMarkerClickListener { _, _ -> false }
+            }
+            binding.mapView.overlays.add(marker)
+            measureMarkers.add(marker)
+        }
+        binding.mapView.invalidate()
+        val cruisingSpeed = prefs.cruisingSpeedKn
+        val message = if (cruisingSpeed > 0f) {
+            getString(R.string.measure_result_fmt, distNm, bearingDeg, formatDuration(distNm / cruisingSpeed))
+        } else {
+            getString(R.string.measure_result_simple_fmt, distNm, bearingDeg)
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.measure_title)
+            .setMessage(message)
+            .setPositiveButton(android.R.string.ok, null)
+            .setNegativeButton(R.string.measure_clear) { _, _ ->
+                clearMeasure()
+                Toast.makeText(this, getString(R.string.measure_cleared), Toast.LENGTH_SHORT).show()
+            }
+            .show()
+    }
+
+    /** Retire de la carte la ligne et les repères de la dernière mesure de distance. */
+    private fun clearMeasure() {
+        measureLine?.let { binding.mapView.overlays.remove(it) }
+        measureLine = null
+        measureMarkers.forEach { binding.mapView.overlays.remove(it) }
+        measureMarkers.clear()
+        binding.mapView.invalidate()
     }
 
     /** Route automatique de la position GPS du bateau jusqu'à [destination]. */
