@@ -73,6 +73,8 @@ jobs:
           name: marinenav-apks
           path: app/build/outputs/apk/**/*.apk
           if-no-files-found: error
+          # Rétention courte : les APK encombrent vite le quota d'artefacts du compte.
+          retention-days: 7
         # Best-effort : si le quota de stockage d'artefacts du compte est atteint, l'upload
         # échoue mais ne doit pas faire échouer le build (compilation déjà passée).
         continue-on-error: true
