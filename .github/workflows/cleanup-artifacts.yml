@@ -1,0 +1,48 @@
+name: Nettoyage des artefacts anciens
+
+# Le quota de stockage Actions du compte (500 Mo sur le plan Free, partagé entre
+# tous les dépôts et partagé aussi avec GitHub Packages) était plein à cause des
+# artefacts APK historiques : plus aucun upload n'était possible
+# (« Artifact storage quota has been hit »). Ce workflow supprime les artefacts
+# de plus de 7 jours — même rétention que `retention-days: 7` des uploads d'APK.
+# Il se déclenche à chaque push (donc immédiatement en le poussant) et à la main.
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  actions: write   # indispensable pour supprimer des artefacts via l'API
+  contents: read
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Supprimer les artefacts de plus de 7 jours
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000
+            const artifacts = await github.paginate(
+              github.rest.actions.listArtifactsForRepo,
+              { owner: context.repo.owner, repo: context.repo.repo, per_page: 100 }
+            )
+            let deleted = 0
+            let freedBytes = 0
+            for (const a of artifacts) {
+              if (new Date(a.created_at).getTime() < cutoff) {
+                await github.rest.actions.deleteArtifact({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  artifact_id: a.id,
+                })
+                deleted++
+                freedBytes += a.size_in_bytes
+              }
+            }
+            console.log(
+              `${deleted} artefact(s) supprimé(s), ` +
+              `${(freedBytes / 1e6).toFixed(1)} Mo libérés ` +
+              `(créés avant ${new Date(cutoff).toISOString()}, ${artifacts.length} artefact(s) au total)`
+            )
