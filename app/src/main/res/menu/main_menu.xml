@@ -65,7 +65,7 @@
         android:title="@string/menu_goto"
         app:showAsAction="never" />
 
-    <!-- Mesure de distance entre deux points touchés sur la carte (fonctionne aussi en mode navigation) -->
+    <!-- Mesure de distance : pose deux repères déplaçables au doigt, reliés par une ligne (aussi en mode navigation) -->
     <item
         android:id="@+id/action_measure"
         android:title="@string/menu_measure"

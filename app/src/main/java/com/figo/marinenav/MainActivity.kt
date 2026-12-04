@@ -152,16 +152,18 @@ class MainActivity : AppCompatActivity() {
     private var currentChartFiles: List<File> = emptyList()
     private var currentChartInfos: List<MbtilesInfo> = emptyList()
     // 0 = inactif, 1 = en attente du point de départ, 2 = en attente du point d'arrivée,
-    // 3 = en attente de la destination de « Aller vers » (départ = position du bateau),
-    // 4 = mesure de distance : en attente du 1er point, 5 = en attente du 2ème point
+    // 3 = en attente de la destination de « Aller vers » (départ = position du bateau)
     private var autoRouteStep = 0
     private var autoRouteStart: GeoPoint? = null
 
-    // Mesure de distance entre deux points touchés sur la carte (menu ⋮ > « Mesurer une distance… ») :
-    // la ligne et les deux repères restent affichés jusqu'à la prochaine mesure ou « Effacer la mesure ».
-    private var measureStart: GeoPoint? = null
+    // Mesure de distance (menu ⋮ > « Mesurer une distance… ») : deux repères posés sur la carte et
+    // déplaçables au doigt ; une ligne les relie et le bandeau affiche distance + relèvement en direct.
+    private var measureActive = false
+    private val measurePoints = mutableListOf<GeoPoint>()
     private var measureLine: Polyline? = null
     private val measureMarkers = mutableListOf<Marker>()
+    // Index du repère de mesure en cours de déplacement au doigt (0 ou 1).
+    private var measureDragIndex: Int? = null
 
     // Index du waypoint en cours de déplacement par simple touche sur la carte (bouton « Déplacer »).
 
@@ -280,7 +282,8 @@ class MainActivity : AppCompatActivity() {
                     true
                 }
                 R.id.action_measure -> {
-                    startMeasurePicker()
+                    toggleMeasure()
+                    item.setTitle(if (measureActive) R.string.menu_measure_stop else R.string.menu_measure)
                     true
                 }
                 R.id.action_anchor -> {
@@ -325,6 +328,13 @@ class MainActivity : AppCompatActivity() {
         val mapEvents = MapEventsOverlay(object : MapEventsReceiver {
             override fun singleTapConfirmedHelper(p: GeoPoint?): Boolean {
                 val point = p ?: return false
+                // Tap sur un repère de mesure : affiche sa bulle (distance + relèvement entre les deux).
+                if (measureActive) {
+                    findMeasureMarkerIndex(point)?.let { i ->
+                        measureMarkers.getOrNull(i)?.showInfoWindow()
+                        return true
+                    }
+                }
                 // Sélection d'un waypoint existant : même zone de tolérance généreuse que pour
                 // démarrer un glisser (voir findNearbyWaypointIndex), plutôt que la détection
                 // native d'osmdroid qui ne réagit que sur les pixels exacts de l'icône. On ne le
@@ -369,19 +379,6 @@ class MainActivity : AppCompatActivity() {
                         goTo(point)
                         true
                     }
-                    4 -> {
-                        measureStart = point
-                        autoRouteStep = 5
-                        Toast.makeText(this@MainActivity, getString(R.string.measure_tap_second), Toast.LENGTH_SHORT).show()
-                        true
-                    }
-                    5 -> {
-                        autoRouteStep = 0
-                        val start = measureStart
-                        measureStart = null
-                        if (start != null) showMeasureResult(start, point)
-                        true
-                    }
                     else -> false
                 }
             }
@@ -403,11 +400,21 @@ class MainActivity : AppCompatActivity() {
         })
         binding.mapView.overlays.add(0, mapEvents)
 
-        // Tant qu'on déplace un waypoint (voir ci-dessus), on intercepte nous-mêmes le glissé du
-        // doigt pour repositionner le marqueur, au lieu de laisser la carte se déplacer.
+        // Tant qu'on déplace un waypoint ou un repère de mesure (voir ci-dessus), on intercepte
+        // nous-mêmes le glissé du doigt pour repositionner le marqueur, au lieu de laisser la carte
+        // se déplacer. En mesure, un simple toucher posé sur un repère démarre directement le drag.
         binding.mapView.setOnTouchListener { _, event ->
             val idx = draggingIndex
-            if (idx == null && !anchorDragging) {
+            val midx = measureDragIndex
+            if (idx == null && !anchorDragging && midx == null) {
+                if (measureActive && event.action == MotionEvent.ACTION_DOWN) {
+                    val raw = binding.mapView.projection.fromPixels(event.x.toInt(), event.y.toInt())
+                    val hit = findMeasureMarkerIndex(GeoPoint(raw.latitude, raw.longitude))
+                    if (hit != null) {
+                        measureDragIndex = hit
+                        return@setOnTouchListener true
+                    }
+                }
                 false
             } else {
                 when (event.action) {
@@ -420,6 +427,11 @@ class MainActivity : AppCompatActivity() {
                             waypoints[idx] = geoPoint
                             waypointMarkers.getOrNull(idx)?.position = geoPoint
                             routeLine?.setPoints(waypoints)
+                        } else if (midx != null) {
+                            // Déplacement d'un repère de mesure : ligne + bandeau mis à jour en direct.
+                            measurePoints[midx] = geoPoint
+                            measureMarkers.getOrNull(midx)?.position = geoPoint
+                            updateMeasureOverlay()
                         } else {
                             // Déplacement du point d'ancrage de l'alarme de mouillage.
                             AnchorWatchService.relocateAnchor(geoPoint.latitude, geoPoint.longitude)
@@ -433,6 +445,9 @@ class MainActivity : AppCompatActivity() {
                             draggingIndex = null
                             refreshWaypointSnippets()
                             updateInfoPill()
+                        } else if (midx != null) {
+                            measureDragIndex = null
+                            updateMeasureOverlay()
                         } else {
                             anchorDragging = false
                             Toast.makeText(this, getString(R.string.anchor_moved), Toast.LENGTH_SHORT).show()
@@ -1284,6 +1299,12 @@ class MainActivity : AppCompatActivity() {
      *  caractéristiques de la route en préparation (distance, durée estimée), ou rien du tout. */
     private fun updateInfoPill() {
         when {
+            // Mesure de distance active : le bandeau affiche la mesure en direct (prioritaire).
+            measureActive -> {
+                binding.navInfoText.visibility = View.VISIBLE
+                applyNavBannerScale()
+                binding.navInfoText.text = measureBannerText()
+            }
             navigationActive -> {
                 binding.navInfoText.visibility = View.VISIBLE
                 updateNavigationInfo()
@@ -1412,7 +1433,9 @@ class MainActivity : AppCompatActivity() {
                     getString(R.string.nav_field_eta_clock_fmt, formatClockAfter(timeToArrival))
             }
         }
-        binding.navInfoText.text = if (parts.isNotEmpty()) {
+        binding.navInfoText.text = if (measureActive) {
+            measureBannerText()
+        } else if (parts.isNotEmpty()) {
             parts.joinToString("   •   ")
         } else {
             getString(R.string.settings_nav_fields_empty)
@@ -1688,64 +1711,119 @@ class MainActivity : AppCompatActivity() {
         Toast.makeText(this, getString(R.string.goto_tap_destination), Toast.LENGTH_LONG).show()
     }
 
-    // --- Mesure de distance entre deux points touchés sur la carte ---
+    // --- Mesure de distance entre deux repères déplaçables sur la carte ---
 
-    /** « Mesurer une distance… » (menu ⋮) : touche deux points sur la carte, affiche distance et relèvement. */
-    private fun startMeasurePicker() {
-        clearMeasure()
-        autoRouteStep = 4
-        measureStart = null
-        Toast.makeText(this, getString(R.string.measure_tap_first), Toast.LENGTH_SHORT).show()
-    }
-
-    /** Trace la ligne entre les deux points et affiche le résultat : distance orthodromique et relèvement vrai. */
-    private fun showMeasureResult(a: GeoPoint, b: GeoPoint) {
-        val distNm = NavSender.distanceNm(a, b)
-        val bearingDeg = NavSender.initialBearingDeg(a, b)
-        clearMeasure()
+    /** « Mesurer une distance… » (menu ⋮) : pose deux repères déplaçables au doigt ; un second clic arrête la mesure. */
+    private fun toggleMeasure() {
+        if (measureActive) {
+            stopMeasure()
+            return
+        }
+        clearMeasureOverlays()
+        // Deux repères posés au centre de la carte, écartés de ±60 dp pour voir la ligne tout de suite.
+        val centerPx = Point()
+        binding.mapView.projection.toPixels(binding.mapView.mapCenter, centerPx)
+        val offset = (60f * resources.displayMetrics.density).toInt()
+        val p1 = binding.mapView.projection.fromPixels(centerPx.x - offset, centerPx.y)
+        val p2 = binding.mapView.projection.fromPixels(centerPx.x + offset, centerPx.y)
+        measurePoints.clear()
+        measurePoints.add(GeoPoint(p1.latitude, p1.longitude))
+        measurePoints.add(GeoPoint(p2.latitude, p2.longitude))
+        measureActive = true
         val line = Polyline().apply {
             outlinePaint.color = Color.parseColor("#00BCD4") // cyan : ni la route (orange), ni les traces (bleu/violet)
             outlinePaint.strokeWidth = 6f
-            setPoints(listOf(a, b))
         }
         binding.mapView.overlays.add(line)
         measureLine = line
-        listOf(a, b).forEach { p ->
+        measurePoints.forEachIndexed { i, p ->
             val marker = Marker(binding.mapView).apply {
                 position = p
+                title = getString(if (i == 0) R.string.measure_point_1 else R.string.measure_point_2)
                 icon = ContextCompat.getDrawable(this@MainActivity, R.drawable.ic_waypoint)
                 setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
-                // Comme pour les waypoints de route, le tap n'est pas consommé par le marqueur.
+                // Comme pour les waypoints de route, le tap est géré par le MapEventsOverlay.
                 setOnMarkerClickListener { _, _ -> false }
             }
             binding.mapView.overlays.add(marker)
             measureMarkers.add(marker)
         }
-        binding.mapView.invalidate()
-        val cruisingSpeed = prefs.cruisingSpeedKn
-        val message = if (cruisingSpeed > 0f) {
-            getString(R.string.measure_result_fmt, distNm, bearingDeg, formatDuration(distNm / cruisingSpeed))
-        } else {
-            getString(R.string.measure_result_simple_fmt, distNm, bearingDeg)
-        }
-        AlertDialog.Builder(this)
-            .setTitle(R.string.measure_title)
-            .setMessage(message)
-            .setPositiveButton(android.R.string.ok, null)
-            .setNegativeButton(R.string.measure_clear) { _, _ ->
-                clearMeasure()
-                Toast.makeText(this, getString(R.string.measure_cleared), Toast.LENGTH_SHORT).show()
-            }
-            .show()
+        updateMeasureOverlay()
+        Toast.makeText(this, getString(R.string.measure_drag_hint), Toast.LENGTH_LONG).show()
     }
 
-    /** Retire de la carte la ligne et les repères de la dernière mesure de distance. */
-    private fun clearMeasure() {
+    /** Arrête la mesure : retire la ligne et les deux repères de la carte. */
+    private fun stopMeasure() {
+        measureActive = false
+        measureDragIndex = null
+        clearMeasureOverlays()
+        updateInfoPill()
+    }
+
+    /** Retire de la carte la ligne et les repères de la mesure. */
+    private fun clearMeasureOverlays() {
         measureLine?.let { binding.mapView.overlays.remove(it) }
         measureLine = null
         measureMarkers.forEach { binding.mapView.overlays.remove(it) }
         measureMarkers.clear()
         binding.mapView.invalidate()
+    }
+
+    /** Met à jour la ligne, les bulles des repères et le bandeau (distance + relèvement en direct). */
+    private fun updateMeasureOverlay() {
+        if (!measureActive) return
+        measureLine?.setPoints(measurePoints.toList())
+        val snippet = measureSnippet()
+        measureMarkers.forEach { it.snippet = snippet }
+        binding.mapView.invalidate()
+        updateInfoPill()
+    }
+
+    /** Texte de la bulle des deux repères : distance orthodromique et relèvement vrai entre eux. */
+    private fun measureSnippet(): String {
+        val a = measurePoints.getOrNull(0) ?: return ""
+        val b = measurePoints.getOrNull(1) ?: return ""
+        return getString(
+            R.string.measure_snippet_fmt,
+            NavSender.distanceNm(a, b),
+            NavSender.initialBearingDeg(a, b),
+        )
+    }
+
+    /** Texte du bandeau quand la mesure est active : distance, relèvement, durée estimée. */
+    private fun measureBannerText(): String {
+        val a = measurePoints.getOrNull(0) ?: return ""
+        val b = measurePoints.getOrNull(1) ?: return ""
+        val distNm = NavSender.distanceNm(a, b)
+        val bearingDeg = NavSender.initialBearingDeg(a, b)
+        val cruisingSpeed = prefs.cruisingSpeedKn
+        return if (cruisingSpeed > 0f) {
+            getString(R.string.measure_banner_fmt, distNm, bearingDeg, formatDuration(distNm / cruisingSpeed))
+        } else {
+            getString(R.string.measure_banner_simple_fmt, distNm, bearingDeg)
+        }
+    }
+
+    /** Index du repère de mesure le plus proche de [geoPoint] (tolérance en pixels, comme les waypoints). */
+    private fun findMeasureMarkerIndex(geoPoint: GeoPoint): Int? {
+        val projection = binding.mapView.projection
+        val thresholdPx = 56f * resources.displayMetrics.density
+        val touchPx = Point()
+        projection.toPixels(geoPoint, touchPx)
+        var bestIndex: Int? = null
+        var bestDistSq = Float.MAX_VALUE
+        for (i in measurePoints.indices) {
+            val markerPx = Point()
+            projection.toPixels(measurePoints[i], markerPx)
+            val dx = (touchPx.x - markerPx.x).toFloat()
+            val dy = (touchPx.y - markerPx.y).toFloat()
+            val distSq = dx * dx + dy * dy
+            if (distSq <= thresholdPx * thresholdPx && distSq < bestDistSq) {
+                bestDistSq = distSq
+                bestIndex = i
+            }
+        }
+        return bestIndex
     }
 
     /** Route automatique de la position GPS du bateau jusqu'à [destination]. */
