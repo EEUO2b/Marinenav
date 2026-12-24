@@ -694,7 +694,7 @@ class MainActivity : AppCompatActivity() {
             val line = Polyline(binding.mapView).apply {
                 outlinePaint.color = Color.rgb(217, 35, 35)
                 outlinePaint.strokeWidth = 5f
-                setPathEffect(android.graphics.DashPathEffect(floatArrayOf(18f, 12f), 0f))
+                outlinePaint.pathEffect = android.graphics.DashPathEffect(floatArrayOf(18f, 12f), 0f)
             }
             mobLine = line
             binding.mapView.overlays.add(line)
@@ -706,7 +706,7 @@ class MainActivity : AppCompatActivity() {
         if (here != null) {
             mobLine?.setPoints(listOf(here, mobPoint))
             val distM = here.distanceToAsDouble(mobPoint)
-            val bearing = ((here.bearingToAsDouble(mobPoint).toInt() % 360) + 360) % 360
+            val bearing = bearingDeg(here.latitude, here.longitude, mobPoint.latitude, mobPoint.longitude)
             val distText = if (distM < 1000) {
                 getString(R.string.mob_info_dist_m_fmt, distM.toInt())
             } else {
@@ -719,6 +719,17 @@ class MainActivity : AppCompatActivity() {
             binding.mobInfoText.visibility = View.GONE
         }
         binding.mapView.invalidate()
+    }
+
+    /** Relèvement initial (degrés, 0 = nord) du point (lat1, lon1) vers le point (lat2, lon2). */
+    private fun bearingDeg(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Int {
+        val phi1 = Math.toRadians(lat1)
+        val phi2 = Math.toRadians(lat2)
+        val dLambda = Math.toRadians(lon2 - lon1)
+        val y = Math.sin(dLambda) * Math.cos(phi2)
+        val x = Math.cos(phi1) * Math.sin(phi2) -
+            Math.sin(phi1) * Math.cos(phi2) * Math.cos(dLambda)
+        return ((Math.toDegrees(Math.atan2(y, x)) % 360.0) + 360.0).toInt() % 360
     }
 
     /** La position du bateau vient de la passerelle (réglage) ou du bateau simulé (mode démo). */
