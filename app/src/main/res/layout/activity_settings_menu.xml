@@ -70,6 +70,16 @@
             android:textSize="16sp"
             android:text="@string/settings_anchor_title" />
 
+        <Button
+            android:id="@+id/btnSectionMob"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="start|center_vertical"
+            android:padding="16dp"
+            android:textSize="16sp"
+            android:text="@string/settings_mob_title" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

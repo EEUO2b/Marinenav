@@ -122,6 +122,10 @@ class MainActivity : AppCompatActivity() {
     // Alarme de mouillage : marqueur du point d'ancrage et cercle du rayon affichés sur la carte.
     private var anchorMarker: Marker? = null
     private var anchorCircle: Polygon? = null
+
+    // MOB (Man Over Board) : marqueur de la position marquée + ligne vers le bateau.
+    private var mobMarker: Marker? = null
+    private var mobLine: Polyline? = null
     private var pendingAnchorRadius = 60f
     private var pendingAnchorGrace = 5
     // Vrai pendant qu'on déplace le point d'ancrage avec le doigt sur la carte.
@@ -447,6 +451,29 @@ class MainActivity : AppCompatActivity() {
             setNavMenuExpanded(false)
         }
 
+        // Bouton d'urgence MOB : appui court = déclencher un MOB à la position actuelle ;
+        // appui long = annuler le MOB en cours.
+        binding.fabMob.setOnClickListener {
+            if (vm.mob.value != null) {
+                vm.clearMob()
+                Toast.makeText(this, getString(R.string.mob_cleared), Toast.LENGTH_SHORT).show()
+            } else {
+                if (currentPosition() == null) {
+                    Toast.makeText(this, getString(R.string.mob_no_position), Toast.LENGTH_LONG).show()
+                } else {
+                    vm.triggerMob("MOB manuel")
+                    Toast.makeText(this, getString(R.string.mob_triggered), Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+        binding.fabMob.setOnLongClickListener {
+            if (vm.mob.value != null) {
+                vm.clearMob()
+                Toast.makeText(this, getString(R.string.mob_cleared), Toast.LENGTH_SHORT).show()
+                true
+            } else false
+        }
+
         // Recharge automatiquement les cartes déjà chargées lors d'une session précédente.
         // Sans recentrage sur le centre de la carte : au démarrage, l'affichage reste sur le
         // dernier point GPS connu, ou sur Bastia par défaut.
@@ -468,6 +495,7 @@ class MainActivity : AppCompatActivity() {
                     onNmeaState(it)
                     onAisTargets(it.aisTargets)
                     updateDepthOverlay(it)
+                    updateMobOverlay(it.mob)
                 }
             }
         }
@@ -638,6 +666,57 @@ class MainActivity : AppCompatActivity() {
             anchorMarker?.let { binding.mapView.overlays.remove(it) }
             anchorCircle = null
             anchorMarker = null
+        }
+        binding.mapView.invalidate()
+    }
+
+    /**
+     * Affiche (ou retire) le MOB sur la carte : marqueur rouge à la position marquée, ligne
+     * pointillée vers le bateau, et pastille d'info (distance + relèvement) en haut de l'écran.
+     */
+    private fun updateMobOverlay(mob: MobEvent?) {
+        if (mob == null) {
+            mobMarker?.let { binding.mapView.overlays.remove(it) }
+            mobLine?.let { binding.mapView.overlays.remove(it) }
+            mobMarker = null
+            mobLine = null
+            binding.mobInfoText.visibility = View.GONE
+            binding.mapView.invalidate()
+            return
+        }
+        val mobPoint = GeoPoint(mob.latitude, mob.longitude)
+        if (mobMarker == null) {
+            val marker = Marker(binding.mapView)
+            marker.icon = ContextCompat.getDrawable(this, R.drawable.ic_mob)
+            marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+            mobMarker = marker
+            binding.mapView.overlays.add(marker)
+            val line = Polyline(binding.mapView).apply {
+                outlinePaint.color = Color.rgb(217, 35, 35)
+                outlinePaint.strokeWidth = 5f
+                setPathEffect(android.graphics.DashPathEffect(floatArrayOf(18f, 12f), 0f))
+            }
+            mobLine = line
+            binding.mapView.overlays.add(line)
+        }
+        mobMarker?.position = mobPoint
+        mobMarker?.title = getString(R.string.mob_marker_title)
+        mobMarker?.snippet = mob.reason
+        val here = currentPosition()
+        if (here != null) {
+            mobLine?.setPoints(listOf(here, mobPoint))
+            val distM = here.distanceToAsDouble(mobPoint)
+            val bearing = ((here.bearingToAsDouble(mobPoint).toInt() % 360) + 360) % 360
+            val distText = if (distM < 1000) {
+                getString(R.string.mob_info_dist_m_fmt, distM.toInt())
+            } else {
+                getString(R.string.mob_info_dist_nm_fmt, distM / 1852.0)
+            }
+            binding.mobInfoText.text = getString(R.string.mob_info_fmt, distText, bearing)
+            binding.mobInfoText.visibility = View.VISIBLE
+        } else {
+            mobLine?.setPoints(listOf(mobPoint))
+            binding.mobInfoText.visibility = View.GONE
         }
         binding.mapView.invalidate()
     }

@@ -9,5 +9,7 @@
     <!-- Bouton Position GPS : vert = position reçue, rouge = aucune position. -->
     <color name="gps_active_green">#3DB87A</color>
     <color name="gps_inactive_red">#E5484D</color>
+    <!-- Bouton d'urgence MOB : rouge vif. -->
+    <color name="mob_red">#D92323</color>
     <color name="white">#FFFFFF</color>
 </resources>

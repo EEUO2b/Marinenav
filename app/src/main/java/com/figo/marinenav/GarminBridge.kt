@@ -41,6 +41,8 @@ class GarminBridge(
     private val onCommand: (PilotCommand) -> Unit,
     /** Appelé pour un virement de bord (true = bâbord/gauche, false = tribord/droite) — PilotViewModel.tack(). */
     private val onTack: (Boolean) -> Unit,
+    /** Appelé quand la montre demande un MOB (Man Over Board) — PilotViewModel.triggerMob(). */
+    private val onMob: () -> Unit = {},
     /** Diagnostic : message reçu de la montre mais non interprétable — tracé dans le journal. */
     private val onUnknown: (String) -> Unit = {},
 ) {
@@ -176,6 +178,7 @@ class GarminBridge(
                     when (cmdName) {
                         "TACK_PORT" -> onTack(true)
                         "TACK_STARBOARD" -> onTack(false)
+                        "MOB" -> onMob()
                         else -> {
                             val cmd = runCatching { PilotCommand.valueOf(cmdName) }.getOrNull()
                             if (cmd != null) onCommand(cmd) else onUnknown("commande inconnue : $cmdName")

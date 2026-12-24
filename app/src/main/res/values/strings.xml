@@ -280,4 +280,22 @@
     <string name="nmea_field_label_position">Position</string>
     <string name="nmea_field_label_pilot">Pilote</string>
     <string name="nmea_field_label_wind_rose">Rose des vents</string>
+    <!-- MOB (Man Over Board) -->
+    <string name="mob_button_label">MOB — Homme à la mer</string>
+    <string name="mob_triggered">MOB déclenché à la position actuelle</string>
+    <string name="mob_cleared">MOB annulé</string>
+    <string name="mob_no_position">MOB impossible : aucune position GPS</string>
+    <string name="mob_marker_title">MOB — Homme à la mer</string>
+    <string name="mob_info_fmt">MOB : %1$s à %2$d°</string>
+    <string name="mob_info_dist_m_fmt">%1$d m</string>
+    <string name="mob_info_dist_nm_fmt">%1$.2f NM</string>
+    <string name="settings_mob_title">MOB (Homme à la mer)</string>
+    <string name="settings_mob_auto">MOB automatique sur perte Bluetooth</string>
+    <string name="settings_mob_bt_device">Périphérique Bluetooth surveillé</string>
+    <string name="settings_mob_bt_none">Aucun périphérique choisi</string>
+    <string name="settings_mob_bt_choose">Choisir un périphérique appairé…</string>
+    <string name="settings_mob_bt_connected">connecté</string>
+    <string name="settings_mob_bt_disconnected">déconnecté</string>
+    <string name="settings_mob_delay">Délai avant MOB auto : %1$d s</string>
+    <string name="settings_mob_bt_permission_needed">Autorisez l’accès Bluetooth pour choisir un périphérique</string>
 </resources>

@@ -235,6 +235,28 @@ class AppPrefs(context: Context) {
         get() = prefs.getInt(KEY_ANCHOR_LAST_GRACE, 5)
         set(value) = prefs.edit().putInt(KEY_ANCHOR_LAST_GRACE, value).apply()
 
+    // --- MOB (Man Over Board) ---
+
+    /** MOB automatique activé : perte du périphérique Bluetooth choisi déclenche un MOB après le délai. */
+    var mobAutoEnabled: Boolean
+        get() = prefs.getBoolean(KEY_MOB_AUTO, false)
+        set(value) = prefs.edit().putBoolean(KEY_MOB_AUTO, value).apply()
+
+    /** Adresse MAC du périphérique Bluetooth surveillé pour le MOB auto (vide = aucun). */
+    var mobBtAddress: String
+        get() = prefs.getString(KEY_MOB_BT_ADDRESS, "") ?: ""
+        set(value) = prefs.edit().putString(KEY_MOB_BT_ADDRESS, value).apply()
+
+    /** Nom lisible du périphérique Bluetooth surveillé (pour l'affichage dans les réglages). */
+    var mobBtName: String
+        get() = prefs.getString(KEY_MOB_BT_NAME, "") ?: ""
+        set(value) = prefs.edit().putString(KEY_MOB_BT_NAME, value).apply()
+
+    /** Délai en secondes entre la perte du périphérique Bluetooth et le déclenchement du MOB auto. */
+    var mobAutoDelaySec: Int
+        get() = prefs.getInt(KEY_MOB_AUTO_DELAY, 30).coerceIn(5, 300)
+        set(value) = prefs.edit().putInt(KEY_MOB_AUTO_DELAY, value.coerceIn(5, 300)).apply()
+
     // --- Dernière position connue (pour ouvrir la carte au bon endroit au démarrage) ---
 
     /** Dernier point GPS connu, mémorisé à la fermeture de la carte. NaN = aucun. */
@@ -292,5 +314,9 @@ class AppPrefs(context: Context) {
         private const val KEY_BOAT_LENGTH = "boat_length_m"
         private const val KEY_BOAT_DRAFT = "boat_draft_m"
         private const val KEY_CRUISING_SPEED = "cruising_speed_kn"
+        private const val KEY_MOB_AUTO = "mob_auto_enabled"
+        private const val KEY_MOB_BT_ADDRESS = "mob_bt_address"
+        private const val KEY_MOB_BT_NAME = "mob_bt_name"
+        private const val KEY_MOB_AUTO_DELAY = "mob_auto_delay_sec"
     }
 }

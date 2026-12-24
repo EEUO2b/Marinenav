@@ -1,7 +1,10 @@
 package com.figo.marinenav
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.provider.OpenableColumns
 import android.os.Bundle
 import android.view.Gravity
@@ -35,7 +38,21 @@ class SettingsActivity : AppCompatActivity() {
         const val SECTION_DISPLAY = "display"
         const val SECTION_WATCH = "watch"
         const val SECTION_ANCHOR = "anchor"
+        const val SECTION_MOB = "mob"
     }
+
+    // Demande l'autorisation Bluetooth (Android 12+) si besoin, puis ouvre le choix du périphérique.
+    private val requestBtPermission =
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+            val granted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                result[Manifest.permission.BLUETOOTH_CONNECT] == true
+            } else {
+                result[Manifest.permission.BLUETOOTH] == true
+            }
+            if (granted) showMobDevicePicker() else Toast.makeText(
+                this, getString(R.string.settings_mob_bt_permission_needed), Toast.LENGTH_LONG
+            ).show()
+        }
 
     // Sélection multiple : on peut charger plusieurs cartes MBTiles d'un coup, par ex. une carte
     // détaillée d'un mouillage posée sur une carte plus large qui couvre le reste de la zone.
@@ -130,6 +147,7 @@ class SettingsActivity : AppCompatActivity() {
             menu.btnSectionDisplay.setOnClickListener { open(SECTION_DISPLAY) }
             menu.btnSectionWatch.setOnClickListener { open(SECTION_WATCH) }
             menu.btnSectionAnchor.setOnClickListener { open(SECTION_ANCHOR) }
+            menu.btnSectionMob.setOnClickListener { open(SECTION_MOB) }
             return
         }
 
@@ -143,6 +161,7 @@ class SettingsActivity : AppCompatActivity() {
                 SECTION_DISPLAY -> R.string.settings_display_title
                 SECTION_WATCH -> R.string.settings_garmin_title
                 SECTION_ANCHOR -> R.string.settings_anchor_title
+                SECTION_MOB -> R.string.settings_mob_title
                 else -> R.string.menu_settings
             }
         )
@@ -155,6 +174,7 @@ class SettingsActivity : AppCompatActivity() {
             SECTION_DISPLAY to binding.sectionDisplay,
             SECTION_WATCH to binding.sectionWatch,
             SECTION_ANCHOR to binding.sectionAnchor,
+            SECTION_MOB to binding.sectionMob,
         )
         sectionViews.forEach { (key, view) ->
             view.visibility = if (key == section) View.VISIBLE else View.GONE
@@ -197,6 +217,24 @@ class SettingsActivity : AppCompatActivity() {
         binding.checkKeepScreenOn.isChecked = prefs.keepScreenOn
         binding.checkShowLogs.isChecked = prefs.showLogs
         binding.checkGarmin.isChecked = prefs.garminEnabled
+        binding.checkMobAuto.isChecked = prefs.mobAutoEnabled
+        refreshMobDeviceLabel()
+        setupMobDelaySeekBar()
+        binding.btnMobBtChoose.setOnClickListener {
+            val needed = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                arrayOf(Manifest.permission.BLUETOOTH_CONNECT)
+            } else {
+                arrayOf(Manifest.permission.BLUETOOTH)
+            }
+            if (needed.all {
+                    androidx.core.content.ContextCompat.checkSelfPermission(this, it) ==
+                        PackageManager.PERMISSION_GRANTED
+                }) {
+                showMobDevicePicker()
+            } else {
+                requestBtPermission.launch(needed)
+            }
+        }
         binding.checkAnchorSms.isChecked = prefs.anchorSmsEnabled
         binding.editAnchorSmsNumber.setText(prefs.anchorSmsNumber)
         binding.checkAnchorEmail.isChecked = prefs.anchorEmailEnabled
@@ -245,6 +283,8 @@ class SettingsActivity : AppCompatActivity() {
             prefs.keepScreenOn = binding.checkKeepScreenOn.isChecked
             prefs.showLogs = binding.checkShowLogs.isChecked
             prefs.garminEnabled = binding.checkGarmin.isChecked
+            prefs.mobAutoEnabled = binding.checkMobAuto.isChecked
+            prefs.mobAutoDelaySec = 5 + binding.seekMobDelay.progress * 5
             prefs.anchorSmsEnabled = binding.checkAnchorSms.isChecked
             prefs.anchorSmsNumber = binding.editAnchorSmsNumber.text?.toString()?.trim() ?: ""
             prefs.anchorEmailEnabled = binding.checkAnchorEmail.isChecked
@@ -276,6 +316,71 @@ class SettingsActivity : AppCompatActivity() {
             prefs.nmeaPanelFields = nmeaFieldCheckboxPairs().filter { it.first.isChecked }.map { it.second }
             finish()
         }
+    }
+
+    /** Libellé du périphérique Bluetooth surveillé pour le MOB auto (nom + état de connexion). */
+    private fun refreshMobDeviceLabel() {
+        val name = prefs.mobBtName
+        val address = prefs.mobBtAddress
+        binding.txtMobBtDevice.text = when {
+            address.isEmpty() -> getString(R.string.settings_mob_bt_none)
+            else -> {
+                val state = if (mobDeviceConnected(address)) {
+                    getString(R.string.settings_mob_bt_connected)
+                } else {
+                    getString(R.string.settings_mob_bt_disconnected)
+                }
+                "$name ($address) — $state"
+            }
+        }
+    }
+
+    private fun mobDeviceConnected(address: String): Boolean {
+        val bt = android.bluetooth.BluetoothAdapter.getDefaultAdapter() ?: return false
+        return try {
+            val device = bt.getRemoteDevice(address)
+            val m = android.bluetooth.BluetoothDevice::class.java.getMethod("isConnected")
+            m.invoke(device) as? Boolean ?: false
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    /** Liste les périphériques Bluetooth appairés et mémorise le choix dans les préférences. */
+    private fun showMobDevicePicker() {
+        val devices = MobManager.bondedDevices(this)
+        if (devices.isEmpty()) {
+            Toast.makeText(this, getString(R.string.settings_mob_bt_none), Toast.LENGTH_LONG).show()
+            return
+        }
+        val labels = devices.map { it.first }.toTypedArray()
+        val current = prefs.mobBtAddress
+        val checked = devices.indexOfFirst { it.second == current }.takeIf { it >= 0 } ?: -1
+        android.app.AlertDialog.Builder(this)
+            .setTitle(R.string.settings_mob_bt_device)
+            .setSingleChoiceItems(labels, checked) { dialog, which ->
+                prefs.mobBtAddress = devices[which].second
+                prefs.mobBtName = devices[which].first
+                refreshMobDeviceLabel()
+                dialog.dismiss()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    /** Curseur du délai avant MOB auto : 5 s à 280 s par pas de 5 s. */
+    private fun setupMobDelaySeekBar() {
+        binding.seekMobDelay.progress = ((prefs.mobAutoDelaySec - 5) / 5).coerceIn(0, binding.seekMobDelay.max)
+        binding.txtMobDelay.text = getString(R.string.settings_mob_delay, 5 + binding.seekMobDelay.progress * 5)
+        binding.seekMobDelay.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(bar: SeekBar?, progress: Int, fromUser: Boolean) {
+                binding.txtMobDelay.text = getString(R.string.settings_mob_delay, 5 + progress * 5)
+            }
+
+            override fun onStartTrackingTouch(bar: SeekBar?) {}
+
+            override fun onStopTrackingTouch(bar: SeekBar?) {}
+        })
     }
 
     /** Curseurs de taille du bloc pilote (70-150 %) et de la boussole (50-140 %), avec leur valeur en clair. */
