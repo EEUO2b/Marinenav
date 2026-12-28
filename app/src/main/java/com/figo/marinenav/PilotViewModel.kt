@@ -118,8 +118,13 @@ class PilotViewModel(app: Application) : AndroidViewModel(app) {
         context = app,
         prefs = prefs,
         currentPosition = {
-            val g = _ui.value.gps
-            if (g != null && g.fix && g.lat != null && g.lon != null) g.lat to g.lon else null
+            // Source prioritaire : la position réelle de la carte (fournie par MainActivity,
+            // toujours active quelle que soit l'ouverture des volets). Repli : le dernier
+            // fix GPS du flux NMEA.
+            positionProvider() ?: run {
+                val g = _ui.value.gps
+                if (g != null && g.fix && g.lat != null && g.lon != null) g.lat to g.lon else null
+            }
         },
         onMobTriggered = { event -> _ui.update { it.copy(mob = event) } },
         onSmsResult = { sent, reason ->
@@ -129,6 +134,16 @@ class PilotViewModel(app: Application) : AndroidViewModel(app) {
         },
     )
     val mob: StateFlow<MobEvent?> = mobManager.mob
+
+    // Position courante de la carte enregistrée par MainActivity (GPS téléphone ou passerelle) :
+    // indépendante de l'ouverture des volets pilote/NMEA, contrairement au flux _ui.gps.
+    @Volatile
+    private var positionProvider: () -> Pair<Double, Double>? = { null }
+
+    /** Enregistre la source de position réelle de la carte (appelé par MainActivity). */
+    fun setPositionProvider(provider: () -> Pair<Double, Double>?) {
+        positionProvider = provider
+    }
 
     /** Vrai quand la source de position choisie dans les réglages est la passerelle NMEA. */
     @Volatile

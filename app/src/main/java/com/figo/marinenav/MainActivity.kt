@@ -544,6 +544,11 @@ class MainActivity : AppCompatActivity() {
         updateConnections()
         showControls()
         ensureMobSmsPermission()
+        // Le MOB a besoin de la position courante de la carte même quand aucun volet
+        // pilote/NMEA n'est ouvert : on la fournit ici (GPS téléphone ou passerelle).
+        vm.setPositionProvider {
+            currentPosition()?.let { it.latitude to it.longitude }
+        }
     }
 
     // ----- Alarme de mouillage : le GPS du téléphone surveille la position du bateau. -----
