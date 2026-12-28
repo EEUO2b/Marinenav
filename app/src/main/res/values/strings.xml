@@ -157,7 +157,7 @@
     <string name="settings_theme_light">Clair</string>
     <string name="settings_theme_dark">Sombre</string>
     <string name="settings_show_compass">Afficher la boussole (sinon le cap s\'affiche en grands chiffres)</string>
-    <string name="settings_show_depth_on_map">Afficher la profondeur (sondeur) au-dessus du bouton GPS</string>
+    <string name="settings_show_depth_on_map">Afficher la profondeur (sondeur) au-dessus du bouton MOB</string>
     <string name="depth_m_fmt">%1$.1f m</string>
 
     <!-- Guidage de route dans le panneau pilote (mode navigation) ; le XTE est dans le volet NMEA -->
