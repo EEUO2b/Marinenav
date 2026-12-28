@@ -72,6 +72,7 @@ class MainActivity : AppCompatActivity() {
     private var lastMarkerLon = Double.NaN
     private var lastMarkerCog: Int? = null
     private var lastGatewayError: String? = null
+    private var lastMobSmsStatus: String? = null
 
     private var navigationActive = false
     // Vrai quand le mode navigation doit alimenter le pilote en phrases RMB : force la liaison
@@ -216,6 +217,21 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+    // Demande la permission SEND_SMS dès que l'option SMS de détresse est activée (au démarrage
+    // et au retour des réglages) : un MOB auto ou montre ne peut pas la demander au moment du
+    // déclenchement, le SMS serait alors muet.
+    private val mobSmsPermissionOnStartup =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
+    private fun ensureMobSmsPermission() {
+        if (prefs.mobSmsEnabled &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.SEND_SMS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            mobSmsPermissionOnStartup.launch(Manifest.permission.SEND_SMS)
+        }
+    }
+
     private val openSettings =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
             AppCompatDelegate.setDefaultNightMode(prefs.themeMode.nightMode)
@@ -230,6 +246,8 @@ class MainActivity : AppCompatActivity() {
             updateDepthOverlay(vm.ui.value)
             // La taille du bandeau navigation peut avoir changé.
             applyNavBannerScale()
+            // L'option SMS de détresse MOB a peut-être été activée : demander la permission tout de suite.
+            ensureMobSmsPermission()
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -513,6 +531,10 @@ class MainActivity : AppCompatActivity() {
                     onAisTargets(it.aisTargets)
                     updateDepthOverlay(it)
                     updateMobOverlay(it.mob)
+                    if (it.mobSms.isNotEmpty() && it.mobSms != lastMobSmsStatus) {
+                        lastMobSmsStatus = it.mobSms
+                        Toast.makeText(this@MainActivity, it.mobSms, Toast.LENGTH_LONG).show()
+                    }
                 }
             }
         }
@@ -524,6 +546,7 @@ class MainActivity : AppCompatActivity() {
         setupPositionSource()
         updateConnections()
         showControls()
+        ensureMobSmsPermission()
     }
 
     // ----- Alarme de mouillage : le GPS du téléphone surveille la position du bateau. -----

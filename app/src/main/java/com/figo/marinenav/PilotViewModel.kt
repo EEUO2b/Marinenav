@@ -83,6 +83,8 @@ data class UiState(
     val aisTargets: Map<Int, AisTarget> = emptyMap(),
     /** MOB (Man Over Board) en cours : position marquée, affichée sur la carte jusqu'à annulation. */
     val mob: MobEvent? = null,
+    /** Dernier statut d'envoi du SMS de détresse MOB (vide = aucun MOB avec SMS demandé). */
+    val mobSms: String = "",
 )
 
 /**
@@ -120,6 +122,11 @@ class PilotViewModel(app: Application) : AndroidViewModel(app) {
             if (g != null && g.fix && g.lat != null && g.lon != null) g.lat to g.lon else null
         },
         onMobTriggered = { event -> _ui.update { it.copy(mob = event) } },
+        onSmsResult = { sent, reason ->
+            val stamp = LocalTime.now().format(TIME_FORMAT)
+            _ui.update { it.copy(mobSms = reason) }
+            _txLog.update { listOf("$stamp  $reason") + it.take(14) }
+        },
     )
     val mob: StateFlow<MobEvent?> = mobManager.mob
 

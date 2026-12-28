@@ -52,6 +52,8 @@ class MobManager(
     private val currentPosition: () -> Pair<Double, Double>?,
     /** Appelé quand un MOB est déclenché (manuel ou auto) — typiquement pour l'afficher sur la carte. */
     private val onMobTriggered: (MobEvent) -> Unit,
+    /** Résultat de l'envoi du SMS de détresse : (envoyé, raison si échec). */
+    private val onSmsResult: (sent: Boolean, reason: String) -> Unit = { _, _ -> },
 ) {
     private val handler = Handler(Looper.getMainLooper())
 
@@ -138,7 +140,6 @@ class MobManager(
         sendDistressSms(lat, lon)
         onMobTriggered(event)
     }
-
     /** Annule le MOB en cours (retour à la normale) : arrête l'alarme. */
     fun clear() {
         _mob.value = null
@@ -199,20 +200,32 @@ class MobManager(
 
     /**
      * SMS de détresse « MOB » avec la position GPS, envoyé si l'option est cochée dans
-     * Réglages > MOB et que la permission SEND_SMS est accordée.
+     * Réglages > MOB. Le résultat (envoyé / motif d'échec) est remonté via [onSmsResult] :
+     * la permission SEND_SMS doit avoir été accordée au préalable (demandée dans les
+     * réglages ou au déclenchement manuel) — un MOB auto sans permission n'envoie rien.
      */
     private fun sendDistressSms(lat: Double, lon: Double) {
         if (!prefs.mobSmsEnabled) return
         val number = prefs.mobSmsNumber.trim()
-        if (number.isEmpty()) return
+        if (number.isEmpty()) {
+            onSmsResult(false, "SMS MOB : aucun numéro destinataire renseigné")
+            return
+        }
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.SEND_SMS) !=
-            PackageManager.PERMISSION_GRANTED) return
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            onSmsResult(false, "SMS MOB non envoyé : permission SEND_SMS non accordée")
+            return
+        }
         val position = String.format(Locale.US, "%.5f, %.5f", lat, lon)
         val message = context.getString(R.string.mob_distress_sms, position)
         try {
             @Suppress("DEPRECATION")
             SmsManager.getDefault().sendTextMessage(number, null, message, null, null)
-        } catch (_: Exception) { }
+            onSmsResult(true, "SMS MOB envoyé à $number")
+        } catch (e: Exception) {
+            onSmsResult(false, "SMS MOB non envoyé : ${e.message ?: e.javaClass.simpleName}")
+        }
     }
 
     private fun startCountdown() {
