@@ -323,8 +323,8 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.mapView.setMultiTouchControls(true)
-        // Le contrôle de zoom intégré d'osmdroid est désactivé : on utilise nos propres boutons
-        // fabZoomIn/fabZoomOut (à gauche), dont on maîtrise la position sur tous les écrans.
+        // Le contrôle de zoom intégré d'osmdroid est désactivé : le zoom se fait au geste (pinch),
+        // il n'y a plus de boutons + / - à l'écran.
         binding.mapView.setBuiltInZoomControls(false)
         // Au démarrage, la carte se cale sur le dernier point GPS connu de la session
         // précédente, avec son dernier niveau de zoom ; sinon sur Bastia par défaut.
@@ -457,15 +457,12 @@ class MainActivity : AppCompatActivity() {
 
         binding.fabNavigation.setOnClickListener { setNavMenuExpanded(!navMenuExpanded) }
 
-        binding.fabZoomIn.setOnClickListener { binding.mapView.controller.zoomIn() }
-        binding.fabZoomOut.setOnClickListener { binding.mapView.controller.zoomOut() }
-
         binding.fabNavMode.setOnClickListener {
             toggleNavigationMode()
             setNavMenuExpanded(false)
         }
 
-        // Position GPS : bouton toujours visible à côté des boutons de zoom (ex-menu Navigation).
+        // Position GPS : bouton toujours visible en bas à gauche (ex-menu Navigation).
         binding.fabLocate.setOnClickListener {
             val here = currentPosition()
             if (here != null) {

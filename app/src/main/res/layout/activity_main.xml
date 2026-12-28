@@ -138,10 +138,7 @@
                 app:layout_constraintBottom_toTopOf="@id/fabNavigation"
                 app:layout_constraintEnd_toEndOf="parent" />
 
-            <!-- Zoom avant / arrière : boutons à nous plutôt que le contrôle intégré d'osmdroid, pour
-                 être sûrs qu'ils restent à gauche et ne se retrouvent jamais sous les boutons de
-                 navigation de droite (fabNavigation, fabNavMode…), y compris en mode paysage. -->
-            <!-- Profondeur du sondeur, au-dessus du bouton GPS (option Réglages > Affichage) -->
+            <!-- Profondeur du sondeur, au-dessus du bouton MOB (option Réglages > Affichage) -->
             <TextView
                 android:id="@+id/txtDepthOverlay"
                 android:layout_width="wrap_content"
@@ -157,7 +154,7 @@
                 android:textSize="14sp"
                 android:textStyle="bold"
                 android:visibility="gone"
-                app:layout_constraintBottom_toTopOf="@id/fabLocate"
+                app:layout_constraintBottom_toTopOf="@id/fabMob"
                 app:layout_constraintStart_toStartOf="parent" />
 
             <!-- MOB (Man Over Board) : bouton d'urgence rouge. Appui court = déclencher un MOB à la
@@ -176,45 +173,18 @@
                 app:layout_constraintBottom_toTopOf="@id/fabLocate"
                 app:layout_constraintStart_toStartOf="parent" />
 
-            <!-- Position GPS : bouton toujours visible, au-dessus des boutons de zoom
-                 (il était auparavant dans le menu déroulant du bouton Navigation). -->
+            <!-- Position GPS : bouton toujours visible en bas à gauche
+                 (il était auparavant dans le menu déroulant du bouton Navigation).
+                 Le zoom se fait au geste (pinch) : plus de boutons + / -. -->
             <com.google.android.material.floatingactionbutton.FloatingActionButton
                 android:id="@+id/fabLocate"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
-                android:layout_marginBottom="12dp"
+                android:layout_marginBottom="16dp"
                 android:contentDescription="@string/locate_label"
                 app:fabSize="mini"
                 app:srcCompat="@drawable/ic_locate"
-                app:tint="@color/white"
-                app:backgroundTint="@color/marine_blue"
-                app:layout_constraintBottom_toTopOf="@id/fabZoomIn"
-                app:layout_constraintStart_toStartOf="parent" />
-
-            <com.google.android.material.floatingactionbutton.FloatingActionButton
-                android:id="@+id/fabZoomIn"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:layout_marginBottom="12dp"
-                android:contentDescription="@string/zoom_in_label"
-                app:fabSize="mini"
-                app:srcCompat="@drawable/ic_zoom_in"
-                app:tint="@color/white"
-                app:backgroundTint="@color/marine_blue"
-                app:layout_constraintBottom_toTopOf="@id/fabZoomOut"
-                app:layout_constraintStart_toStartOf="parent" />
-
-            <com.google.android.material.floatingactionbutton.FloatingActionButton
-                android:id="@+id/fabZoomOut"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:layout_marginBottom="16dp"
-                android:contentDescription="@string/zoom_out_label"
-                app:fabSize="mini"
-                app:srcCompat="@drawable/ic_zoom_out"
                 app:tint="@color/white"
                 app:backgroundTint="@color/marine_blue"
                 app:layout_constraintBottom_toBottomOf="parent"

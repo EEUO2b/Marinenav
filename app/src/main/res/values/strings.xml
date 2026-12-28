@@ -109,8 +109,6 @@
     <string name="nav_field_time_arrival_fmt">Arrivée : %1$s</string>
     <string name="nav_field_dist_arrival_fmt">Reste : %1$s</string>
     <string name="nav_field_eta_clock_fmt">ETA : %1$s</string>
-    <string name="zoom_in_label">Zoom avant</string>
-    <string name="zoom_out_label">Zoom arrière</string>
     <string name="app_version_label">MarineNav — V2 (carte + pilote ST2000 + données NMEA)</string>
     <string name="menu_waypoints">Waypoints</string>
     <string name="menu_goto">Aller vers…</string>
