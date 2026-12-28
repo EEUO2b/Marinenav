@@ -634,6 +634,27 @@
                 android:layout_height="wrap_content"
                 android:max="55" />
 
+            <CheckBox
+                android:id="@+id/checkMobAlarmSound"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/settings_mob_alarm_sound" />
+
+            <CheckBox
+                android:id="@+id/checkMobSms"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/settings_mob_sms" />
+
+            <EditText
+                android:id="@+id/editMobSmsNumber"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="phone"
+                android:hint="@string/settings_mob_sms_number" />
+
         </LinearLayout>
 <Button
             android:id="@+id/btnSave"

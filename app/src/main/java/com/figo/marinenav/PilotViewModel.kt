@@ -859,7 +859,7 @@ class PilotViewModel(app: Application) : AndroidViewModel(app) {
 
     override fun onCleared() {
         phoneGps.stop()
-        mobManager.stop()
+        mobManager.shutdown()
         job?.cancel()
         demoJob?.cancel()
         stopTransport()

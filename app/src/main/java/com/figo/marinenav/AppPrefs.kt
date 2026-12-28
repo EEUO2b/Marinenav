@@ -257,6 +257,21 @@ class AppPrefs(context: Context) {
         get() = prefs.getInt(KEY_MOB_AUTO_DELAY, 30).coerceIn(5, 300)
         set(value) = prefs.edit().putInt(KEY_MOB_AUTO_DELAY, value.coerceIn(5, 300)).apply()
 
+    /** Alarme sonore déclenchée à chaque MOB (sonnerie d'alarme en boucle jusqu'à annulation). */
+    var mobAlarmSoundEnabled: Boolean
+        get() = prefs.getBoolean(KEY_MOB_ALARM_SOUND, true)
+        set(value) = prefs.edit().putBoolean(KEY_MOB_ALARM_SOUND, value).apply()
+
+    /** SMS de détresse avec la position GPS envoyé automatiquement à chaque MOB. */
+    var mobSmsEnabled: Boolean
+        get() = prefs.getBoolean(KEY_MOB_SMS, false)
+        set(value) = prefs.edit().putBoolean(KEY_MOB_SMS, value).apply()
+
+    /** Numéro destinataire du SMS de détresse MOB. */
+    var mobSmsNumber: String
+        get() = prefs.getString(KEY_MOB_SMS_NUMBER, "") ?: ""
+        set(value) = prefs.edit().putString(KEY_MOB_SMS_NUMBER, value).apply()
+
     // --- Dernière position connue (pour ouvrir la carte au bon endroit au démarrage) ---
 
     /** Dernier point GPS connu, mémorisé à la fermeture de la carte. NaN = aucun. */
@@ -318,5 +333,8 @@ class AppPrefs(context: Context) {
         private const val KEY_MOB_BT_ADDRESS = "mob_bt_address"
         private const val KEY_MOB_BT_NAME = "mob_bt_name"
         private const val KEY_MOB_AUTO_DELAY = "mob_auto_delay_sec"
+        private const val KEY_MOB_ALARM_SOUND = "mob_alarm_sound"
+        private const val KEY_MOB_SMS = "mob_sms_enabled"
+        private const val KEY_MOB_SMS_NUMBER = "mob_sms_number"
     }
 }

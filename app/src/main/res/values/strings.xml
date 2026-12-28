@@ -298,4 +298,8 @@
     <string name="settings_mob_bt_disconnected">déconnecté</string>
     <string name="settings_mob_delay">Délai avant MOB auto : %1$d s</string>
     <string name="settings_mob_bt_permission_needed">Autorisez l’accès Bluetooth pour choisir un périphérique</string>
+    <string name="settings_mob_alarm_sound">Alarme sonore à chaque MOB (jusqu’à annulation)</string>
+    <string name="settings_mob_sms">Envoyer automatiquement un SMS de détresse avec la position GPS</string>
+    <string name="settings_mob_sms_number">Numéro destinataire du SMS de détresse</string>
+    <string name="mob_distress_sms">DÉTRESSE MOB — Homme à la mer. Position GPS : %1$s</string>
 </resources>

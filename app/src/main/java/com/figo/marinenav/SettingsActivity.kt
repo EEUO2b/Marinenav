@@ -218,6 +218,9 @@ class SettingsActivity : AppCompatActivity() {
         binding.checkShowLogs.isChecked = prefs.showLogs
         binding.checkGarmin.isChecked = prefs.garminEnabled
         binding.checkMobAuto.isChecked = prefs.mobAutoEnabled
+        binding.checkMobAlarmSound.isChecked = prefs.mobAlarmSoundEnabled
+        binding.checkMobSms.isChecked = prefs.mobSmsEnabled
+        binding.editMobSmsNumber.setText(prefs.mobSmsNumber)
         refreshMobDeviceLabel()
         setupMobDelaySeekBar()
         binding.btnMobBtChoose.setOnClickListener {
@@ -284,6 +287,9 @@ class SettingsActivity : AppCompatActivity() {
             prefs.showLogs = binding.checkShowLogs.isChecked
             prefs.garminEnabled = binding.checkGarmin.isChecked
             prefs.mobAutoEnabled = binding.checkMobAuto.isChecked
+            prefs.mobAlarmSoundEnabled = binding.checkMobAlarmSound.isChecked
+            prefs.mobSmsEnabled = binding.checkMobSms.isChecked
+            prefs.mobSmsNumber = binding.editMobSmsNumber.text?.toString()?.trim() ?: ""
             prefs.mobAutoDelaySec = 5 + binding.seekMobDelay.progress * 5
             prefs.anchorSmsEnabled = binding.checkAnchorSms.isChecked
             prefs.anchorSmsNumber = binding.editAnchorSmsNumber.text?.toString()?.trim() ?: ""

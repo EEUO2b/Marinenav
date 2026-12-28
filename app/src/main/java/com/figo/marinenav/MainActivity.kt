@@ -204,6 +204,18 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+    // Autorisation SMS pour le SMS de détresse MOB : demandée au moment du déclenchement,
+    // puis le MOB est déclenché dès que la permission est accordée.
+    private val mobSmsPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) {
+                vm.triggerMob("MOB manuel")
+                Toast.makeText(this, getString(R.string.mob_triggered), Toast.LENGTH_LONG).show()
+            } else {
+                Toast.makeText(this, getString(R.string.permission_needed), Toast.LENGTH_LONG).show()
+            }
+        }
+
     private val openSettings =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
             AppCompatDelegate.setDefaultNightMode(prefs.themeMode.nightMode)
@@ -460,6 +472,11 @@ class MainActivity : AppCompatActivity() {
             } else {
                 if (currentPosition() == null) {
                     Toast.makeText(this, getString(R.string.mob_no_position), Toast.LENGTH_LONG).show()
+                } else if (prefs.mobSmsEnabled &&
+                    ContextCompat.checkSelfPermission(this, Manifest.permission.SEND_SMS) !=
+                    PackageManager.PERMISSION_GRANTED
+                ) {
+                    mobSmsPermission.launch(Manifest.permission.SEND_SMS)
                 } else {
                     vm.triggerMob("MOB manuel")
                     Toast.makeText(this, getString(R.string.mob_triggered), Toast.LENGTH_LONG).show()

@@ -8,12 +8,21 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.media.AudioAttributes
+import android.media.AudioManager
+import android.media.MediaPlayer
+import android.media.RingtoneManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
+import android.telephony.SmsManager
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import java.util.Locale
 
 /**
  * Position MOB (Man Over Board) active : lieu et heure du déclenchement.
@@ -55,6 +64,9 @@ class MobManager(
 
     private var countdownRunnable: Runnable? = null
     private var pendingSinceMs: Long = 0L
+
+    // Alarme sonore MOB : sonnerie d'alarme en boucle tant que le MOB est actif.
+    private var alarmPlayer: MediaPlayer? = null
 
     private val btReceiver = object : BroadcastReceiver() {
         override fun onReceive(ctx: Context, intent: Intent) {
@@ -106,23 +118,101 @@ class MobManager(
         cancelCountdown()
     }
 
+    /** Arrêt complet (ViewModel détruit) : coupe aussi l'alarme sonore. */
+    fun shutdown() {
+        stop()
+        stopAlarmSound()
+    }
+
     /** Déclenche un MOB manuellement (bouton écran ou montre) à la dernière position connue. */
     fun triggerManual(reason: String) {
         val pos = currentPosition() ?: return
         trigger(pos.first, pos.second, reason)
     }
 
-    /** Déclenche un MOB (manuel ou auto) à la position donnée. */
+    /** Déclenche un MOB (manuel ou auto) à la position donnée, avec alarme et/ou SMS de détresse. */
     fun trigger(lat: Double, lon: Double, reason: String) {
         val event = MobEvent(lat, lon, System.currentTimeMillis(), reason)
         _mob.value = event
+        if (prefs.mobAlarmSoundEnabled) playAlarmSound()
+        sendDistressSms(lat, lon)
         onMobTriggered(event)
     }
 
-    /** Annule le MOB en cours (retour à la normale). */
+    /** Annule le MOB en cours (retour à la normale) : arrête l'alarme. */
     fun clear() {
         _mob.value = null
+        stopAlarmSound()
         cancelCountdown()
+    }
+
+    /** Sonnerie d'alarme en boucle, au volume maximum du flux alarme, jusqu'à [clear]. */
+    private fun playAlarmSound() {
+        if (alarmPlayer != null) return
+        val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
+            ?: return
+        val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        try {
+            audio.setStreamVolume(AudioManager.STREAM_ALARM, audio.getStreamMaxVolume(AudioManager.STREAM_ALARM), 0)
+        } catch (_: Exception) { }
+        try {
+            alarmPlayer = MediaPlayer().apply {
+                setDataSource(context, uri)
+                setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_ALARM)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build()
+                )
+                isLooping = true
+                prepare()
+                start()
+            }
+        } catch (_: Exception) {
+            alarmPlayer = null
+        }
+        // Vibration en parallèle de la sonnerie.
+        try {
+            val vibrator = if (Build.VERSION.SDK_INT >= 31) {
+                (context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
+            } else {
+                @Suppress("DEPRECATION")
+                context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
+            }
+            if (Build.VERSION.SDK_INT >= 26) {
+                vibrator.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 500, 200, 500), 0))
+            } else {
+                @Suppress("DEPRECATION")
+                vibrator.vibrate(longArrayOf(0, 500, 200, 500), 0)
+            }
+        } catch (_: Exception) { }
+    }
+
+    private fun stopAlarmSound() {
+        try {
+            alarmPlayer?.stop()
+            alarmPlayer?.release()
+        } catch (_: Exception) { }
+        alarmPlayer = null
+    }
+
+    /**
+     * SMS de détresse « MOB » avec la position GPS, envoyé si l'option est cochée dans
+     * Réglages > MOB et que la permission SEND_SMS est accordée.
+     */
+    private fun sendDistressSms(lat: Double, lon: Double) {
+        if (!prefs.mobSmsEnabled) return
+        val number = prefs.mobSmsNumber.trim()
+        if (number.isEmpty()) return
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.SEND_SMS) !=
+            PackageManager.PERMISSION_GRANTED) return
+        val position = String.format(Locale.US, "%.5f, %.5f", lat, lon)
+        val message = context.getString(R.string.mob_distress_sms, position)
+        try {
+            @Suppress("DEPRECATION")
+            SmsManager.getDefault().sendTextMessage(number, null, message, null, null)
+        } catch (_: Exception) { }
     }
 
     private fun startCountdown() {
