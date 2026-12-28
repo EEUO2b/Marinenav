@@ -568,7 +568,93 @@
             android:inputType="textPassword"
             android:hint="@string/settings_anchor_smtp_pass" />
 
-        
+
+        </LinearLayout>
+        <!-- MOB (Man Over Board) : bouton d'urgence + MOB auto sur perte d'un périphérique Bluetooth. -->
+        <LinearLayout
+            android:id="@+id/sectionMob"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="@string/settings_mob_title"
+                android:textStyle="bold"
+                android:textSize="16sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Bouton d'urgence MOB sur la carte (appui court = MOB, appui long = annulation) et commande MOB sur la montre Garmin."
+                android:textSize="12sp"
+                android:alpha="0.7" />
+
+            <CheckBox
+                android:id="@+id/checkMobAuto"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/settings_mob_auto" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/settings_mob_bt_device"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/txtMobBtDevice"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textSize="14sp"
+                android:text="@string/settings_mob_bt_none" />
+
+            <Button
+                android:id="@+id/btnMobBtChoose"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/settings_mob_bt_choose" />
+
+            <TextView
+                android:id="@+id/txtMobDelay"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:textSize="13sp" />
+
+            <SeekBar
+                android:id="@+id/seekMobDelay"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:max="55" />
+
+            <CheckBox
+                android:id="@+id/checkMobAlarmSound"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/settings_mob_alarm_sound" />
+
+            <CheckBox
+                android:id="@+id/checkMobSms"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/settings_mob_sms" />
+
+            <EditText
+                android:id="@+id/editMobSmsNumber"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="phone"
+                android:hint="@string/settings_mob_sms_number" />
+
         </LinearLayout>
 <Button
             android:id="@+id/btnSave"

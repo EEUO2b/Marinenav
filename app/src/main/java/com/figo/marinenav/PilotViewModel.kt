@@ -81,6 +81,10 @@ data class UiState(
     val guidance: RouteGuidance? = null,
     /** Cibles AIS reçues de la passerelle (clé = MMSI), affichées sur la carte. */
     val aisTargets: Map<Int, AisTarget> = emptyMap(),
+    /** MOB (Man Over Board) en cours : position marquée, affichée sur la carte jusqu'à annulation. */
+    val mob: MobEvent? = null,
+    /** Dernier statut d'envoi du SMS de détresse MOB (vide = aucun MOB avec SMS demandé). */
+    val mobSms: String = "",
 )
 
 /**
@@ -104,9 +108,42 @@ class PilotViewModel(app: Application) : AndroidViewModel(app) {
         app = app,
         onCommand = { cmd -> onWatchCommand(cmd) },
         onTack = { toPort -> onWatchTack(toPort) },
+        onMob = { onWatchMob() },
         onUnknown = { text -> onWatchRaw(text) },
     )
     val garminStatus: StateFlow<GarminStatus> = garminBridge.status
+
+    /** Système MOB : bouton d'urgence, MOB montre Garmin et MOB auto sur perte Bluetooth. */
+    val mobManager = MobManager(
+        context = app,
+        prefs = prefs,
+        currentPosition = {
+            // Source prioritaire : la position réelle de la carte (fournie par MainActivity,
+            // toujours active quelle que soit l'ouverture des volets). Repli : le dernier
+            // fix GPS du flux NMEA.
+            positionProvider() ?: run {
+                val g = _ui.value.gps
+                if (g != null && g.fix && g.lat != null && g.lon != null) g.lat to g.lon else null
+            }
+        },
+        onMobTriggered = { event -> _ui.update { it.copy(mob = event) } },
+        onSmsResult = { sent, reason ->
+            val stamp = LocalTime.now().format(TIME_FORMAT)
+            _ui.update { it.copy(mobSms = reason) }
+            _txLog.update { listOf("$stamp  $reason") + it.take(14) }
+        },
+    )
+    val mob: StateFlow<MobEvent?> = mobManager.mob
+
+    // Position courante de la carte enregistrée par MainActivity (GPS téléphone ou passerelle) :
+    // indépendante de l'ouverture des volets pilote/NMEA, contrairement au flux _ui.gps.
+    @Volatile
+    private var positionProvider: () -> Pair<Double, Double>? = { null }
+
+    /** Enregistre la source de position réelle de la carte (appelé par MainActivity). */
+    fun setPositionProvider(provider: () -> Pair<Double, Double>?) {
+        positionProvider = provider
+    }
 
     /** Vrai quand la source de position choisie dans les réglages est la passerelle NMEA. */
     @Volatile
@@ -239,6 +276,26 @@ class PilotViewModel(app: Application) : AndroidViewModel(app) {
     fun setForeground(isForeground: Boolean) {
         foreground = isForeground
         refreshPhoneGps()
+        if (isForeground) mobManager.start() else mobManager.stop()
+    }
+
+    /** Déclenche un MOB manuellement (bouton d'urgence de la carte) à la dernière position connue. */
+    fun triggerMob(reason: String) {
+        mobManager.triggerManual(reason)
+    }
+
+    /** Annule le MOB en cours. */
+    fun clearMob() {
+        mobManager.clear()
+        _ui.update { it.copy(mob = null) }
+    }
+
+    /** MOB demandé par la montre Garmin : tracé dans le journal, puis déclenché. */
+    private fun onWatchMob() {
+        val stamp = LocalTime.now().format(TIME_FORMAT)
+        _ui.update { it.copy(watchCmd = "MOB à $stamp") }
+        _txLog.update { listOf("$stamp  Montre -> MOB") + it.take(14) }
+        triggerMob("MOB montre Garmin")
     }
 
     /** Démarre ou arrête le GPS du téléphone selon la source choisie, l'autorisation et l'état de l'appli. */
@@ -824,6 +881,7 @@ class PilotViewModel(app: Application) : AndroidViewModel(app) {
 
     override fun onCleared() {
         phoneGps.stop()
+        mobManager.shutdown()
         job?.cancel()
         demoJob?.cancel()
         stopTransport()

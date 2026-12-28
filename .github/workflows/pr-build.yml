@@ -35,8 +35,12 @@ jobs:
         run: gradle --no-daemon assembleDebug
 
       - name: Upload des APK
+        # Quota d'artefacts du compte souvent plein : l'upload ne fait pas échouer le build,
+        # et les APK sont purgés au bout de 3 jours pour ne pas encombrer le quota.
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: marinenav-debug-apks
           path: app/build/outputs/apk/**/*.apk
+          retention-days: 3
           if-no-files-found: error
