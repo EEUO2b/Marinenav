@@ -3,6 +3,21 @@
 Application Android de navigation maritime qui fusionne l'ancienne **MarineNav** (carte MBTiles, routes, waypoints, traces)
 et **Pilote ST2000** (contrôle du pilote Raymarine ST2000+ via la passerelle Wi-Fi NMEA/SeaTalk).
 
+## Fonctionnalités
+
+- **Carte marine hors-ligne** : cartes MBTiles locales (plusieurs cartes superposables avec ordre de priorité), zoom au geste (pinch), recentrage sur le bateau.
+- **Position du bateau** : GPS interne du téléphone **ou** passerelle NMEA Wi-Fi (TCP/UDP) — une seule liaison, ouverte seulement si nécessaire.
+- **Routes, waypoints, traces** : création sur la carte (appui long), routes automatiques, traces GPX ; **échange GPX** export/import entre deux applis (téléphone/tablette, stable/beta).
+- **Mode navigation** : la carte suit le bateau, bandeau personnalisable (vitesse, VMC, distances/temps restants, ETA), flèche de cap et ligne vers le prochain waypoint.
+- **Cibles AIS** : triangles orientés sur la carte avec fiche détaillée au toucher (MMSI, route, vitesse, destination…).
+- **Pilote automatique ST2000+** : panneau latéral avec boussole, Standby / Auto / Track / Wind, ±1° / ±10°, virement de bord ; guidage de la route active en mode navigation (cap à tenir, XTE avec visu « autoroute »).
+- **Données NMEA** : volet personnalisable (vitesse, route, cap, vents apparent/réel + rose des vents, température de l'eau, **profondeur**, position, état du pilote) + journal des trames.
+- **Profondeur sur la carte** : pastille au-dessus du bouton MOB (option dans Réglages > Affichage).
+- **Montre Garmin** : commandes du pilote et affichage des données depuis la montre (PiloteWatch).
+- **MOB (Man Over Board)** : bouton d'urgence rouge sur la carte (appui court = MOB, appui long = annulation), commande MOB depuis la montre, **MOB automatique** sur perte d'un périphérique Bluetooth choisi (délai réglable) ; position marquée sur la carte avec distance/relèvement, **alarme sonore** et **SMS de détresse** avec position GPS en option (Réglages > MOB).
+- **Alarme de mouillage** : surveillance du rayon d'ancre avec alarme sonore + SMS/e-mail d'alerte.
+- **Mode démo** : bateau et pilote simulés pour tester sans équipement.
+
 ## Ce qui a changé
 
 - **Une seule liaison** avec la passerelle du bateau (TCP ou UDP). Elle sert à la position sur la carte, au pilote et à l'affichage NMEA.
@@ -16,7 +31,7 @@ et **Pilote ST2000** (contrôle du pilote Raymarine ST2000+ via la passerelle Wi
   Les règles d'activation des boutons sont celles de l'appli pilote d'origine.
   En **mode navigation**, le panneau affiche en plus le **guidage de la route active** : cap à tenir vers le prochain waypoint (gisement vrai), distance jusqu'au waypoint visé et distance restante jusqu'à la destination. L'écart de route (XTE) est dans le volet **Données NMEA** (ligne optionnelle + visualisation « autoroute » : voie au centre, curseur décalé à gauche/droite selon le XTE, pleine échelle 0,5 NM).)
 - **Données NMEA** : rose des vents (apparent / réel), vitesse fond, route fond, cap, températures de l'eau, **profondeur (sondeur, phrases DBT/DPT)**, position, état du pilote.
-- **Profondeur sur la carte** : une pastille affiche la profondeur du sondeur au-dessus du bouton GPS (mesure de moins de 30 s) ; option « Afficher la profondeur au-dessus du bouton GPS » dans **Réglages > Affichage** pour la masquer.
+- **Profondeur sur la carte** : une pastille affiche la profondeur du sondeur au-dessus du bouton MOB (mesure de moins de 30 s) ; option « Afficher la profondeur au-dessus du bouton MOB » dans **Réglages > Affichage** pour la masquer.
   Bouton « Trames » : journal des trames reçues / envoyées et envoi d'une trame de test.
 - La séparation carte | panneau se fait glisser au doigt pour agrandir ou réduire le panneau (proportion mémorisée séparément en paysage et en portrait).
 - **Mode navigation** : la carte se centre sur la position du bateau et le suit. Faire glisser ou zoomer la carte suspend le suivi 15 s ; il reprend seul, ou tout de suite avec « Position GPS ».
