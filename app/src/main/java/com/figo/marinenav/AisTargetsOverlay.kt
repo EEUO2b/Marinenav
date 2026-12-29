@@ -25,9 +25,11 @@ class AisTargetsOverlay(density: Float) : Overlay() {
     /** Callback appelé quand l'utilisateur appuie sur une cible ; null = aucun traitement. */
     var onTargetTapped: ((AisTarget) -> Unit)? = null
 
+    /** Échelle des icônes (Réglages > Affichage) : 1.0 = taille d'origine. */
+    @Volatile
+    var iconScale: Float = 1f
+
     private val d = density
-    private val size = 13f * d // demi-hauteur du triangle
-    private val halfBase = 9f * d
 
     private val outlinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = 0xFFFFFFFF.toInt()
@@ -62,6 +64,13 @@ class AisTargetsOverlay(density: Float) : Overlay() {
 
     override fun draw(canvas: Canvas, mapView: MapView, shadow: Boolean) {
         if (shadow) return
+        val s = iconScale
+        val size = 13f * d * s // demi-hauteur du triangle
+        val halfBase = 9f * d * s
+        outlinePaint.strokeWidth = 5f * d * s
+        textOutline.strokeWidth = 3.5f * d * s
+        textOutline.textSize = 13f * d * s
+        textFill.textSize = 13f * d * s
         val projection = mapView.projection
         for (t in targets.values) {
             val lat = t.lat ?: continue
@@ -86,7 +95,7 @@ class AisTargetsOverlay(density: Float) : Overlay() {
             // Nom à droite du triangle quand il est connu.
             val label = t.name?.take(20)
             if (label != null) {
-                val lx = cx + halfBase + 4f * d
+                val lx = cx + halfBase + 4f * d * s
                 val ly = cy + textFill.textSize / 3f
                 canvas.drawText(label, lx, ly, textOutline)
                 canvas.drawText(label, lx, ly, textFill)

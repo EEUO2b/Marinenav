@@ -168,6 +168,11 @@ class AppPrefs(context: Context) {
         get() = prefs.getFloat(KEY_NAV_BANNER_SCALE, 1f).coerceIn(0.7f, 2f)
         set(value) = prefs.edit().putFloat(KEY_NAV_BANNER_SCALE, value.coerceIn(0.7f, 2f)).apply()
 
+    /** Échelle des icônes dessinées sur la carte (bateau, waypoints, cibles AIS, ancre, MOB) : 0.5–2.0. */
+    var mapIconScale: Float
+        get() = prefs.getFloat(KEY_MAP_ICON_SCALE, 1f).coerceIn(0.5f, 2f)
+        set(value) = prefs.edit().putFloat(KEY_MAP_ICON_SCALE, value.coerceIn(0.5f, 2f)).apply()
+
     /** Taille de tout le bloc d'instruments du pilote (1,0 = normale). */
     var blockScale: Float
         get() = prefs.getFloat(KEY_BLOCK_SCALE, 1f).coerceIn(0.7f, 1.5f)
@@ -300,6 +305,7 @@ class AppPrefs(context: Context) {
         private const val KEY_SHOW_DEPTH_ON_MAP = "show_depth_on_map"
         private const val KEY_COMPASS_SCALE = "pilot_compass_scale"
         private const val KEY_NAV_BANNER_SCALE = "nav_banner_scale"
+        private const val KEY_MAP_ICON_SCALE = "map_icon_scale"
         private const val KEY_BLOCK_SCALE = "pilot_block_scale"
         private const val KEY_GARMIN = "garmin_enabled"
         private const val KEY_KEEP_SCREEN_ON = "keep_screen_on"

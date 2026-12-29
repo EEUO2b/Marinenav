@@ -428,6 +428,20 @@
             android:text="@string/settings_show_depth_on_map" />
 
         <TextView
+            android:id="@+id/txtMapIconScale"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:textSize="13sp" />
+
+        <SeekBar
+            android:id="@+id/seekMapIconScale"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:max="150" />
+
+        <TextView
             android:id="@+id/txtBlockScale"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

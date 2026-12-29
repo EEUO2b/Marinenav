@@ -7,6 +7,7 @@ import android.location.LocationManager
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.content.res.Configuration as AndroidConfiguration
+import android.graphics.drawable.BitmapDrawable
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -244,8 +245,9 @@ class MainActivity : AppCompatActivity() {
             panel?.onSettingsChanged()
             updateConnections()
             updateDepthOverlay(vm.ui.value)
-            // La taille du bandeau navigation peut avoir changé.
+            // La taille du bandeau navigation et des icônes de la carte peuvent avoir changé.
             applyNavBannerScale()
+            applyIconScale()
             // L'option SMS de détresse MOB a peut-être été activée : demander la permission tout de suite.
             ensureMobSmsPermission()
         }
@@ -340,6 +342,7 @@ class MainActivity : AppCompatActivity() {
         headingOverlay = HeadingArrowOverlay(resources.displayMetrics.density)
         binding.mapView.overlays.add(headingOverlay)
         aisOverlay = AisTargetsOverlay(resources.displayMetrics.density)
+        aisOverlay.iconScale = iconScaleFactor()
         binding.mapView.overlays.add(aisOverlay)
         // Pas de source en ligne par défaut : tant qu'aucun MBTiles n'est chargé, la carte reste vide (grise).
         binding.mapView.setUseDataConnection(false)
@@ -356,7 +359,7 @@ class MainActivity : AppCompatActivity() {
                     // Tap sur une cible AIS : affiche sa fiche d'informations.
                     val touchPx = Point()
                     binding.mapView.projection.toPixels(point, touchPx)
-                    val aisHit = aisOverlay.hitTest(touchPx, binding.mapView, 56f * resources.displayMetrics.density)
+                    val aisHit = aisOverlay.hitTest(touchPx, binding.mapView, 56f * resources.displayMetrics.density * iconScaleFactor())
                     if (aisHit != null) {
                         showAisTargetDialog(aisHit)
                         return true
@@ -544,6 +547,7 @@ class MainActivity : AppCompatActivity() {
         updateConnections()
         showControls()
         ensureMobSmsPermission()
+        applyIconScale()
         // Le MOB a besoin de la position courante de la carte même quand aucun volet
         // pilote/NMEA n'est ouvert : on la fournit ici (GPS téléphone ou passerelle).
         vm.setPositionProvider {
@@ -692,7 +696,8 @@ class MainActivity : AppCompatActivity() {
                 anchorCircle = circle
                 binding.mapView.overlays.add(circle)
                 val marker = Marker(binding.mapView)
-                marker.icon = ContextCompat.getDrawable(this, R.drawable.ic_anchor)
+                marker.icon = scaledIconDrawable(R.drawable.ic_anchor)
+                marker.relatedObject = R.drawable.ic_anchor
                 marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
                 anchorMarker = marker
                 binding.mapView.overlays.add(marker)
@@ -729,7 +734,8 @@ class MainActivity : AppCompatActivity() {
         val mobPoint = GeoPoint(mob.latitude, mob.longitude)
         if (mobMarker == null) {
             val marker = Marker(binding.mapView)
-            marker.icon = ContextCompat.getDrawable(this, R.drawable.ic_mob)
+            marker.icon = scaledIconDrawable(R.drawable.ic_mob)
+            marker.relatedObject = R.drawable.ic_mob
             marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
             mobMarker = marker
             binding.mapView.overlays.add(marker)
@@ -1090,7 +1096,8 @@ class MainActivity : AppCompatActivity() {
      */
     private fun startGatewayClient() {
         val marker = Marker(binding.mapView).apply {
-            icon = ContextCompat.getDrawable(this@MainActivity, prefs.boatIcon.drawable)
+            icon = scaledIconDrawable(prefs.boatIcon.drawable)
+            relatedObject = prefs.boatIcon.drawable
             setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
             isEnabled = false
         }
@@ -1109,6 +1116,33 @@ class MainActivity : AppCompatActivity() {
         return bitmap
     }
 
+    /** Facteur d'échelle des icônes de la carte (Réglages > Affichage), 0.5–2.0. */
+    private fun iconScaleFactor(): Float = prefs.mapIconScale
+
+    /**
+     * Icône de marqueur à l'échelle choisie : le drawable vectoriel est rasterisé à
+     * sa taille intrinsèque × [iconScaleFactor], pour que bateau, waypoints, ancre, MOB
+     * et repère temporaire grandissent/rétrécissent ensemble.
+     */
+    private fun scaledIconDrawable(resId: Int): Drawable {
+        val base = ContextCompat.getDrawable(this, resId)!!
+        val sizePx = (base.intrinsicWidth.coerceAtLeast(1) * iconScaleFactor()).roundToInt()
+        return BitmapDrawable(resources, vectorToBitmap(resId, sizePx))
+    }
+
+    /** Réapplique l'échelle des icônes à tous les marqueurs existants et à l'overlay AIS. */
+    private fun applyIconScale() {
+        val markers = buildList {
+            addAll(waypointMarkers)
+            listOfNotNull(gatewayMarker, anchorMarker, mobMarker, previewMarker).forEach { add(it) }
+        }
+        for (m in markers) {
+            (m.relatedObject as? Int)?.let { m.icon = scaledIconDrawable(it) }
+        }
+        aisOverlay.iconScale = iconScaleFactor()
+        binding.mapView.invalidate()
+    }
+
     // --- Navigation : waypoints et route ---
 
     private fun addWaypoint(point: GeoPoint, announce: Boolean = true, customName: String? = null) {
@@ -1122,7 +1156,8 @@ class MainActivity : AppCompatActivity() {
         val marker = Marker(binding.mapView).apply {
             position = point
             title = customName ?: "Waypoint $index"
-            icon = ContextCompat.getDrawable(this@MainActivity, R.drawable.ic_waypoint)
+            icon = scaledIconDrawable(R.drawable.ic_waypoint)
+            relatedObject = R.drawable.ic_waypoint
             snippet = waypointSnippet(segmentNm, totalNm)
             setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
             // Ne consomme jamais le tap lui-même : c'est le MapEventsOverlay (singleTapConfirmedHelper)
@@ -1853,7 +1888,8 @@ class MainActivity : AppCompatActivity() {
         val marker = Marker(binding.mapView).apply {
             position = sp.point
             title = sp.name
-            icon = ContextCompat.getDrawable(this@MainActivity, R.drawable.ic_waypoint)
+            icon = scaledIconDrawable(R.drawable.ic_waypoint)
+            relatedObject = R.drawable.ic_waypoint
             setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
         }
         binding.mapView.overlays.add(marker)

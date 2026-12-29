@@ -302,6 +302,7 @@ class SettingsActivity : AppCompatActivity() {
             prefs.blockScale = 0.7f + binding.seekBlockScale.progress / 100f
             prefs.compassScale = 0.5f + binding.seekCompassScale.progress / 100f
             prefs.navBannerScale = 0.7f + binding.seekNavBannerScale.progress / 100f
+            prefs.mapIconScale = 0.5f + binding.seekMapIconScale.progress / 100f
 
             prefs.boatName = binding.editBoatName.text?.toString()?.trim() ?: ""
             binding.editBoatLength.text?.toString()?.trim()?.toFloatOrNull()?.let {
@@ -407,6 +408,7 @@ class SettingsActivity : AppCompatActivity() {
         bind(binding.seekBlockScale, binding.txtBlockScale, 0.7f, prefs.blockScale, R.string.settings_block_scale_fmt)
         bind(binding.seekCompassScale, binding.txtCompassScale, 0.5f, prefs.compassScale, R.string.settings_compass_scale_fmt)
         bind(binding.seekNavBannerScale, binding.txtNavBannerScale, 0.7f, prefs.navBannerScale, R.string.settings_nav_banner_scale_fmt)
+        bind(binding.seekMapIconScale, binding.txtMapIconScale, 0.5f, prefs.mapIconScale, R.string.settings_map_icon_scale_fmt)
     }
 
     /**
