@@ -239,6 +239,7 @@ class SettingsActivity : AppCompatActivity() {
             }
         }
         binding.checkAnchorSms.isChecked = prefs.anchorSmsEnabled
+        binding.checkAnchorAlarmSound.isChecked = prefs.anchorAlarmSoundEnabled
         binding.editAnchorSmsNumber.setText(prefs.anchorSmsNumber)
         binding.checkAnchorEmail.isChecked = prefs.anchorEmailEnabled
         binding.editAnchorEmailTo.setText(prefs.anchorEmailTo)
@@ -292,6 +293,7 @@ class SettingsActivity : AppCompatActivity() {
             prefs.mobSmsNumber = binding.editMobSmsNumber.text?.toString()?.trim() ?: ""
             prefs.mobAutoDelaySec = 5 + binding.seekMobDelay.progress * 5
             prefs.anchorSmsEnabled = binding.checkAnchorSms.isChecked
+            prefs.anchorAlarmSoundEnabled = binding.checkAnchorAlarmSound.isChecked
             prefs.anchorSmsNumber = binding.editAnchorSmsNumber.text?.toString()?.trim() ?: ""
             prefs.anchorEmailEnabled = binding.checkAnchorEmail.isChecked
             prefs.anchorEmailTo = binding.editAnchorEmailTo.text?.toString()?.trim() ?: ""

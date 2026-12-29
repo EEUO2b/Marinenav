@@ -157,7 +157,7 @@
     <string name="settings_theme_light">Clair</string>
     <string name="settings_theme_dark">Sombre</string>
     <string name="settings_show_compass">Afficher la boussole (sinon le cap s\'affiche en grands chiffres)</string>
-    <string name="settings_show_depth_on_map">Afficher la profondeur (sondeur) au-dessus du bouton GPS</string>
+    <string name="settings_show_depth_on_map">Afficher la profondeur (sondeur) au-dessus du bouton MOB</string>
     <string name="depth_m_fmt">%1$.1f m</string>
 
     <!-- Guidage de route dans le panneau pilote (mode navigation) ; le XTE est dans le volet NMEA -->
@@ -205,8 +205,9 @@
     <string name="anchor_channel_status">Surveillance de mouillage</string>
     <string name="anchor_channel_alarm">Alarme de mouillage</string>
     <string name="settings_anchor_title">Alarme de mouillage</string>
-    <string name="settings_anchor_hint">À activer dans le menu ⋮ de la carte une fois au mouillage. Si le bateau sort du rayon choisi, l\'alarme sonore se déclenche (et un SMS / e-mail peut être envoyé).</string>
+    <string name="settings_anchor_hint">À activer dans le menu ⋮ de la carte une fois au mouillage. Si le bateau sort du rayon choisi, une alarme peut se déclencher (sonnerie en option ci-dessous, SMS / e-mail optionnels).</string>
     <string name="settings_anchor_sms">Alerte par SMS (vers un seul numéro)</string>
+    <string name="settings_anchor_alarm_sound">Alarme sonore du téléphone (sonnerie + vibration) quand l’alarme se déclenche</string>
     <string name="settings_anchor_sms_number">Numéro pour les SMS (+33…)</string>
     <string name="settings_anchor_email">Alerte par e-mail</string>
     <string name="settings_anchor_email_to">Adresse e-mail destinataire</string>
