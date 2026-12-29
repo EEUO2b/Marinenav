@@ -13,7 +13,7 @@
     <string name="permission_needed">Autorise la localisation pour voir ta position sur la carte</string>
 
     <string name="menu_settings">Réglages</string>
-    <string name="menu_clear_route">Effacer la route</string>
+    <string name="menu_clear_route">Effacer le dernier waypoint</string>
     <string name="menu_start_navigation">Démarrer la navigation</string>
     <string name="menu_stop_navigation">Arrêter la navigation</string>
     <!-- Version courte, utilisée sur le bouton flottant du menu Navigation (peu de place). -->
@@ -121,6 +121,7 @@
     <string name="action_delete">Supprimer</string>
     <string name="confirm_delete_waypoint_fmt">Supprimer définitivement le waypoint « %1$s » ?</string>
     <string name="waypoint_deleted_fmt">Waypoint « %1$s » supprimé</string>
+    <string name="last_waypoint_removed">Dernier waypoint effacé</string>
 
     <string name="menu_tracks">Traces</string>
     <string name="tracks_saved_title">Traces sauvegardées</string>
