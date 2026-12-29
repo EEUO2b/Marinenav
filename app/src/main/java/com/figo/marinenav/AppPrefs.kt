@@ -198,6 +198,11 @@ class AppPrefs(context: Context) {
         get() = prefs.getBoolean(KEY_ANCHOR_SMS, false)
         set(value) = prefs.edit().putBoolean(KEY_ANCHOR_SMS, value).apply()
 
+    /** Alarme sonore (sonnerie + vibration) du téléphone quand l'alarme de mouillage se déclenche. */
+    var anchorAlarmSoundEnabled: Boolean
+        get() = prefs.getBoolean(KEY_ANCHOR_ALARM_SOUND, true)
+        set(value) = prefs.edit().putBoolean(KEY_ANCHOR_ALARM_SOUND, value).apply()
+
     var anchorSmsNumber: String
         get() = prefs.getString(KEY_ANCHOR_SMS_NUMBER, "") ?: ""
         set(value) = prefs.edit().putString(KEY_ANCHOR_SMS_NUMBER, value).apply()
@@ -304,6 +309,7 @@ class AppPrefs(context: Context) {
         private const val KEY_GARMIN = "garmin_enabled"
         private const val KEY_KEEP_SCREEN_ON = "keep_screen_on"
         private const val KEY_ANCHOR_SMS = "anchor_sms"
+        private const val KEY_ANCHOR_ALARM_SOUND = "anchor_alarm_sound"
         private const val KEY_ANCHOR_SMS_NUMBER = "anchor_sms_number"
         private const val KEY_ANCHOR_EMAIL = "anchor_email"
         private const val KEY_ANCHOR_EMAIL_TO = "anchor_email_to"
