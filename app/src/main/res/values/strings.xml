@@ -266,6 +266,7 @@
     <string name="settings_boat_icon_sailboat">Voilier</string>
     <string name="settings_boat_icon_motor">Bateau à moteur (hors-bord)</string>
     <string name="settings_nav_banner_scale_fmt">Taille du bandeau navigation : %1$d %%</string>
+    <string name="settings_map_icon_scale_fmt">Taille des icônes sur la carte (bateau, WP, cibles AIS, ancre, MOB) : %1$d %%</string>
     <!-- Choix des lignes du volet Données NMEA -->
     <string name="settings_nmea_fields_title">Volet « Données NMEA » : éléments affichés</string>
     <string name="nmea_field_label_speed">Vitesse fond</string>
