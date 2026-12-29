@@ -207,6 +207,7 @@
     <string name="settings_anchor_title">Alarme de mouillage</string>
     <string name="settings_anchor_hint">À activer dans le menu ⋮ de la carte une fois au mouillage. Si le bateau sort du rayon choisi, l\'alarme sonore se déclenche (et un SMS / e-mail peut être envoyé).</string>
     <string name="settings_anchor_sms">Alerte par SMS (vers un seul numéro)</string>
+    <string name="settings_anchor_alarm_sound">Alarme sonore du téléphone (sonnerie + vibration) quand l’alarme se déclenche</string>
     <string name="settings_anchor_sms_number">Numéro pour les SMS (+33…)</string>
     <string name="settings_anchor_email">Alerte par e-mail</string>
     <string name="settings_anchor_email_to">Adresse e-mail destinataire</string>

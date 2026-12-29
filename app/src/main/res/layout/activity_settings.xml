@@ -514,6 +514,13 @@
             android:alpha="0.7" />
 
         <CheckBox
+            android:id="@+id/checkAnchorAlarmSound"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/settings_anchor_alarm_sound" />
+
+        <CheckBox
             android:id="@+id/checkAnchorSms"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

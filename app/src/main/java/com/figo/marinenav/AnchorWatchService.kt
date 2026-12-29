@@ -258,8 +258,12 @@ class AnchorWatchService : Service() {
 
     private fun startAlarm() {
         statusText = alarmText()
-        playAlarmSound()
-        startVibration()
+        // Sonnerie + vibration seulement si l'option est activée dans Réglages > Mouillage
+        // (la notification d'alerte, elle, est toujours affichée).
+        if (AppPrefs(this).anchorAlarmSoundEnabled) {
+            playAlarmSound()
+            startVibration()
+        }
         showAlertNotification()
     }
 
