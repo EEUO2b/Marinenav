@@ -69,6 +69,7 @@ class MobManager(
 
     // Alarme sonore MOB : sonnerie d'alarme en boucle tant que le MOB est actif.
     private var alarmPlayer: MediaPlayer? = null
+    private var vibrator: Vibrator? = null
 
     private val btReceiver = object : BroadcastReceiver() {
         override fun onReceive(ctx: Context, intent: Intent) {
@@ -175,17 +176,18 @@ class MobManager(
         }
         // Vibration en parallèle de la sonnerie.
         try {
-            val vibrator = if (Build.VERSION.SDK_INT >= 31) {
+            val v = if (Build.VERSION.SDK_INT >= 31) {
                 (context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
             } else {
                 @Suppress("DEPRECATION")
                 context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
             }
+            vibrator = v
             if (Build.VERSION.SDK_INT >= 26) {
-                vibrator.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 500, 200, 500), 0))
+                v.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 500, 200, 500), 0))
             } else {
                 @Suppress("DEPRECATION")
-                vibrator.vibrate(longArrayOf(0, 500, 200, 500), 0)
+                v.vibrate(longArrayOf(0, 500, 200, 500), 0)
             }
         } catch (_: Exception) { }
     }
@@ -196,6 +198,10 @@ class MobManager(
             alarmPlayer?.release()
         } catch (_: Exception) { }
         alarmPlayer = null
+        try {
+            vibrator?.cancel()
+        } catch (_: Exception) { }
+        vibrator = null
     }
 
     /**
