@@ -1693,7 +1693,8 @@ class MainActivity : AppCompatActivity() {
             routeLine?.setPoints(waypoints)
             nextWaypointIndex = nextWaypointIndex.coerceIn(0, waypoints.lastIndex)
         }
-        if (draggingIndex != null && draggingIndex >= waypoints.size) draggingIndex = null
+        val dragging = draggingIndex
+        if (dragging != null && dragging >= waypoints.size) draggingIndex = null
         vm.setGuidance(null)
         binding.mapView.invalidate()
         updateInfoPill()
