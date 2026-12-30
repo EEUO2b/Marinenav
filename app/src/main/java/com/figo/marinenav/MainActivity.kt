@@ -294,7 +294,7 @@ class MainActivity : AppCompatActivity() {
                     true
                 }
                 R.id.action_clear_route -> {
-                    clearWaypoints()
+                    removeLastWaypoint()
                     true
                 }
                 R.id.action_load_route -> {
@@ -1679,6 +1679,26 @@ class MainActivity : AppCompatActivity() {
         routeLine = null
         binding.mapView.invalidate()
         updateInfoPill()
+    }
+
+    private fun removeLastWaypoint() {
+        if (waypoints.isEmpty()) return
+        waypoints.removeAt(waypoints.lastIndex)
+        waypointMarkers.removeAt(waypointMarkers.lastIndex).let { binding.mapView.overlays.remove(it) }
+        if (waypoints.isEmpty()) {
+            routeLine?.let { binding.mapView.overlays.remove(it) }
+            routeLine = null
+            nextWaypointIndex = 0
+        } else {
+            routeLine?.setPoints(waypoints)
+            nextWaypointIndex = nextWaypointIndex.coerceIn(0, waypoints.lastIndex)
+        }
+        val dragging = draggingIndex
+        if (dragging != null && dragging >= waypoints.size) draggingIndex = null
+        vm.setGuidance(null)
+        binding.mapView.invalidate()
+        updateInfoPill()
+        Toast.makeText(this, getString(R.string.last_waypoint_removed), Toast.LENGTH_SHORT).show()
     }
 
     // --- Trace enregistrée ---
